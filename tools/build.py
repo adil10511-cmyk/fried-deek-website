@@ -121,9 +121,9 @@ BOT=f'''<div id="botWrap">
 <path d="M87 90c0-5 3.4-8 8-8s8 3 8 8c0 3-2 4-4 4l-1-4-2.4 4.4c-1.6.4-3-.4-3.4-2L91.6 88l-1 4.6c-2.2-.2-3.6-.6-3.6-2.6z"/></g>
 </svg>
 <span class="deekyTag"><i></i>Deeky</span></button>
-<a class="fab" id="waFab" href="https://wa.me/923081112238?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">{WA_ICON}</a>
 <div id="botTip" hidden><span>Need help ordering?</span><button id="botTipClose" aria-label="Dismiss">×</button></div>
 </div>
+<a class="fab" id="waFab" href="https://wa.me/923081112238?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">{WA_ICON}</a>
 <div id="chatPanel" role="dialog" aria-label="Deeky, Fried Deek assistant">
 <div class="chatHead"><span class="chatHeadAvatar">FD</span><span class="chatHeadText"><b>Deeky</b><small><i class="onlineDot"></i>Fried Deek Assistant · Online</small></span>
 <span class="chatActions"><button id="chatClear" title="Clear chat" aria-label="Clear chat">↺</button><button id="chatClose" aria-label="Minimize chat">—</button></span></div>
