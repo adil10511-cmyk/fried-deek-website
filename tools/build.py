@@ -89,20 +89,23 @@ BOT='''<div id="botWrap">
 <div class="chatFoot">Menu-trained assistant · Button ko drag karke kahin bhi rakhein</div></div>
 <a class="fab" id="waFab" href="https://wa.me/923081112238?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg></a>'''
 
-# Animated fast-food background: SVG symbols + drifting pieces (transform/opacity only)
-BG = '''<div class="bgfx" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="i-burger" viewBox="0 0 100 100"><path d="M12 48Q15 14 50 12Q85 14 88 48Z" fill="#e89a2e"/><path d="M8 52Q20 64 32 53Q44 65 56 53Q68 65 80 53Q88 60 92 52L92 59L8 59Z" fill="#5da83c"/><rect x="12" y="62" width="76" height="10" rx="5" fill="#6b3410"/><path d="M14 76Q50 90 86 76L82 87Q50 97 18 87Z" fill="#e89a2e"/></symbol>
-<symbol id="i-pizza" viewBox="0 0 100 100"><path d="M50 96L8 22Q50 4 92 22Z" fill="#f4b63f"/><path d="M8 22Q50 4 92 22L88 32Q50 16 12 32Z" fill="#d98a2b"/><circle cx="38" cy="38" r="8" fill="#b91c12"/><circle cx="64" cy="34" r="8" fill="#b91c12"/><circle cx="50" cy="62" r="7" fill="#b91c12"/></symbol>
-<symbol id="i-fries" viewBox="0 0 100 100"><g fill="#f6c453"><rect x="26" y="8" width="9" height="46" rx="3" transform="rotate(-12 30 30)"/><rect x="44" y="4" width="9" height="50" rx="3"/><rect x="62" y="8" width="9" height="46" rx="3" transform="rotate(12 66 30)"/></g><path d="M18 42Q50 58 82 42L74 94Q50 102 26 94Z" fill="#c8160f"/></symbol>
-<symbol id="i-soda" viewBox="0 0 100 100"><rect x="58" y="2" width="7" height="34" rx="3" fill="#e2231a" transform="rotate(14 61 18)"/><path d="M26 28L74 28L68 96Q50 102 32 96Z" fill="#f4f4f6"/><path d="M29 46L71 46L68 96Q50 102 32 96Z" fill="#7a1a08"/><rect x="22" y="22" width="56" height="9" rx="4" fill="#ffc20e"/></symbol>
-<symbol id="i-chicken" viewBox="0 0 100 100"><path d="M24 72Q6 38 34 18Q64 0 82 26Q96 52 70 74Q42 94 24 72Z" fill="#d98a2b"/><rect x="66" y="66" width="10" height="28" rx="5" fill="#fff3cf" transform="rotate(-35 71 80)"/><circle cx="84" cy="90" r="8" fill="#fff3cf"/></symbol>
-</defs></svg>''' + ''.join(
-    f'<span class="floaty" style="--x:{x}%;--y:{y}%;--s:{s}px;--d:{d}s;--dl:{dl}s;--o:{o}"><svg><use href="#i-{k}"/></svg></span>'
-    for k, x, y, s, d, dl, o in [
-        ('burger',4,12,74,26,0,.20),('pizza',88,8,66,30,-6,.18),('fries',14,72,58,24,-3,.16),
-        ('soda',92,64,52,28,-10,.16),('chicken',76,36,60,25,-14,.14),('pizza',30,4,44,32,-8,.12),
-        ('burger',64,84,56,27,-5,.14),('fries',46,90,42,23,-16,.12),('chicken',6,42,48,29,-12,.12),
-        ('soda',36,58,38,31,-18,.10)]) + '<div class="sparkles"></div></div>'
+# Calm premium background (cafe-level): rising embers + steam wisps, no food clutter
+BG = '<div class="bgfx" aria-hidden="true">' + ''.join(
+    f'<span class="ember" style="--x:{x}%;--s:{sz}px;--d:{d}s;--dl:{dl}s;--o:{o}"></span>'
+    for x, sz, d, dl, o in [(6,5,17,0,.7),(14,3,21,-6,.5),(23,4,15,-10,.6),(34,3,19,-3,.45),
+        (46,5,22,-13,.55),(57,3,16,-7,.5),(68,4,20,-2,.6),(78,3,18,-11,.45),
+        (87,5,23,-5,.65),(94,3,15,-9,.5),(40,3,24,-16,.4),(72,3,17,-14,.4)]) \
+    + '<div class="steamWisp w1"></div><div class="steamWisp w2"></div><div class="steamWisp w3"></div></div>'
+
+# Elegant loader, cafe-style: gold cloche lifts, steam curls, serif brand, hairline grows
+LOADER = """<div id="loader" aria-hidden="true"><div class="loaderCloche">
+<span class="loaderSteam"><i></i><i></i><i></i></span>
+<svg viewBox="0 0 120 86" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+<g class="clocheLid"><path d="M16 66a44 40 0 0 1 88 0"/><path d="M28 52a30 28 0 0 1 12-17" opacity=".55"/>
+<circle cx="60" cy="20" r="4.5"/><path d="M60 25v4"/></g>
+<path d="M8 70h104"/><path d="M22 78h76" opacity=".65"/></svg></div>
+<span class="loaderName">FRIED DEEK</span><span class="loaderRule"></span>
+<small class="loaderSub">PREMIUM QUALITY FOODS</small></div>"""
 
 schema = {"@context":"https://schema.org","@type":"Restaurant","name":"Fried Deek","slogan":"flavor on your terms.",
  "description":"Fried Deek — Premium Quality Foods, Lahore. Burgers, pizza, pratha wraps, wings, pasta and free home delivery.",
@@ -121,13 +124,13 @@ def page(fn, title, desc, body, current=''):
     canon = BASE + '/' + ('' if fn == 'index.html' else fn)
     doc = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
-<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{BASE}/images/photos/hero.svg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1c0705">
+<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{BASE}/images/photos/hero.svg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#16100c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Playfair+Display:ital,wght@0,700;1,500&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></head><body data-page="{fn}">
-<div id="loader" aria-hidden="true"><div class="loaderBurger"><svg><use href="#i-burger"/></svg></div><span>Fried Deek</span></div>
+{LOADER}
 {BG}
 {('<a class="topbar" href="' + E(ANNOUNCE.get('link') or 'menu.html') + '">' + E(ANNOUNCE.get('text','')) + '</a>') if ANNOUNCE.get('active') and ANNOUNCE.get('text') else ''}
 <header><div class="wrap nav"><a class="logo" href="index.html">Fri<b>e</b>d <span>Deek</span><small>PREMIUM QUALITY FOODS</small></a>

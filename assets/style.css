@@ -667,3 +667,172 @@ nav a.navCafe:hover{color:#f7ead9;border-color:#e3c07f}
  body[data-page="checkout.html"] #waFab{display:none}
  body[data-page="checkout.html"] #botWrap{bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
  footer{padding-bottom:150px}}
+
+/* ===== v10: cafe-level premium theme for the restaurant (Adil) =====
+   Same design SYSTEM as Fredez Cafe (assets/cafe.css) — deep warm ground,
+   cream text, Playfair serif, letter-spaced kickers, gold hairlines, calm
+   motion, elegant loader — but Fried Deek identity: charcoal, crimson, gold.
+   Not identical to the cafe (espresso brown / caramel), so nobody is confused. */
+:root{--char:#16100c;--char2:#211610;--panel:rgba(247,234,217,.05);
+ --line:rgba(227,192,127,.20);--cream:#f7ead9;--latte:#d9bd9c;--gold:#e3c07f;
+ --caramel:#c08a4e;--red:#c92114;--red2:#9e150c;--yellow:#e3c07f;--white:#f7ead9;
+ --muted:#cdb29a;--serif:"Playfair Display",Georgia,serif}
+body{color:var(--cream);line-height:1.6;background:
+  radial-gradient(900px 520px at 85% -5%,rgba(201,33,20,.20),transparent 62%),
+  radial-gradient(760px 520px at -8% 30%,rgba(192,138,78,.16),transparent 60%),
+  radial-gradient(820px 600px at 55% 108%,rgba(227,192,127,.10),transparent 62%),
+  linear-gradient(180deg,#1e140e 0%,#16100c 42%,#110b08 100%);
+ background-attachment:fixed;background-image:none;background-color:var(--char)}
+body{background-image:
+  radial-gradient(900px 520px at 85% -5%,rgba(201,33,20,.20),transparent 62%),
+  radial-gradient(760px 520px at -8% 30%,rgba(192,138,78,.16),transparent 60%),
+  radial-gradient(820px 600px at 55% 108%,rgba(227,192,127,.10),transparent 62%),
+  linear-gradient(180deg,#1e140e 0%,#16100c 42%,#110b08 100%)}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
+h1{line-height:1.06} h2{line-height:1.12}
+h1 em,h2 em{font-style:italic;color:var(--gold)}
+.eyebrow{color:var(--gold);font-weight:800;letter-spacing:.22em;font-size:.74rem}
+.lead{color:var(--muted)}
+.alt{background:linear-gradient(180deg,rgba(247,234,217,.045),rgba(247,234,217,.015));
+ border-block:1px solid var(--line)}
+.sectionHead .eyebrow{display:flex;align-items:center;gap:14px;justify-content:center}
+.sectionHead .eyebrow::before,.sectionHead .eyebrow::after{content:"";height:1px;width:38px;
+ background:linear-gradient(90deg,transparent,var(--gold))}
+.sectionHead .eyebrow::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.catHead{align-items:center;gap:14px}
+.catHead span{color:var(--red);font-size:.8rem}
+.catHead::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.catHead h2{margin:0}
+/* calm background: embers rise, steam drifts (cafe beans/wisps, restaurant version) */
+.bgfx{opacity:1}
+.ember{position:absolute;left:var(--x);bottom:-3%;width:var(--s);height:var(--s);border-radius:50%;
+ background:radial-gradient(circle,#ffe2a8,#e08a2e 55%,transparent 72%);
+ box-shadow:0 0 12px 2px rgba(224,138,46,.45);opacity:0;
+ animation:emberRise var(--d) ease-in var(--dl) infinite}
+@keyframes emberRise{0%{transform:translate3d(0,0,0);opacity:0}
+ 12%{opacity:var(--o)}55%{transform:translate3d(22px,-52vh,0);opacity:var(--o)}
+ 100%{transform:translate3d(-14px,-104vh,0);opacity:0}}
+.steamWisp{position:absolute;bottom:-12%;width:90px;height:52vh;border-radius:50%;opacity:0;
+ background:radial-gradient(closest-side,rgba(247,234,217,.13),transparent 72%);filter:blur(10px);
+ animation:wisp 16s ease-in-out infinite}
+.w1{left:9%}.w2{left:48%;animation-delay:-6s;width:130px}.w3{right:7%;animation-delay:-11s}
+@keyframes wisp{0%{transform:translateY(12%) scaleX(.8);opacity:0}30%{opacity:.7}65%{opacity:.4}
+ 100%{transform:translateY(-72vh) translateX(46px) scaleX(1.35);opacity:0}}
+/* elegant cloche loader, twin of the cafe coffee-cup loader */
+#loader{background:#14100c;color:var(--gold);gap:10px;font-family:var(--serif)}
+.loaderCloche{position:relative;width:118px}
+.loaderCloche svg{width:100%;display:block;overflow:visible}
+.clocheLid{transform-origin:50% 82%;animation:lidLift 1.15s cubic-bezier(.3,.7,.3,1) both}
+@keyframes lidLift{0%{transform:translateY(0) rotate(0)}
+ 55%{transform:translateY(-13px) rotate(-4deg)}100%{transform:translateY(-8px) rotate(-2deg)}}
+.loaderSteam{position:absolute;left:50%;top:-26px;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
+.loaderSteam i{display:block;width:5px;height:26px;border-radius:99px;
+ background:linear-gradient(180deg,transparent,rgba(247,234,217,.9),transparent);filter:blur(1.5px);
+ opacity:0;animation:steamCurl 2.4s ease-in-out infinite}
+.loaderSteam i:nth-child(2){animation-delay:.7s;height:34px}.loaderSteam i:nth-child(3){animation-delay:1.3s}
+@keyframes steamCurl{0%{transform:translateY(8px) scaleY(.6);opacity:0}35%{opacity:.95}
+ 70%{transform:translateY(-8px) translateX(4px) scaleY(1.05);opacity:.55}
+ 100%{transform:translateY(-18px) translateX(-3px) scaleY(1.2);opacity:0}}
+.loaderName{font-family:var(--serif);letter-spacing:.36em;text-indent:.36em;font-size:1.12rem;
+ font-weight:700;color:var(--cream)}
+.loaderRule{width:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+ animation:ruleGrow 1.1s cubic-bezier(.3,.7,.3,1) .15s both}
+@keyframes ruleGrow{to{width:190px}}
+.loaderSub{color:var(--gold);font-size:.62rem;letter-spacing:.30em;text-indent:.30em;
+ font-family:Inter,sans-serif;font-weight:800}
+/* header / nav / footer */
+.topbar{background:linear-gradient(90deg,#7d120b,#9e150c,#7d120b);color:#f7e3c2;
+ font-size:.8rem;letter-spacing:.10em;text-transform:uppercase;font-weight:800}
+header{background:rgba(22,16,12,.90);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-weight:800;letter-spacing:.01em;color:var(--cream)}
+.logo b{color:var(--gold)} .logo span{color:#e84a38}
+.logo small{color:var(--gold);letter-spacing:.30em;font-family:Inter,sans-serif}
+nav a{color:var(--latte);font-weight:700;font-size:.93rem}
+nav a:hover,nav a[aria-current]{color:var(--gold)}
+.cartlink{background:linear-gradient(135deg,#d92a1a,#9e150c);color:#fff4e6;
+ box-shadow:0 10px 24px rgba(201,33,20,.28)}
+footer{background:rgba(12,8,6,.78);border-top:1px solid var(--line);color:var(--muted)}
+footer h3{color:var(--cream)} footer a:hover{color:var(--gold)}
+/* buttons: refined, no chunky 3D ledge */
+.btn,.add,.cartlink{box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.btn{font-family:Inter,sans-serif;font-weight:800;background:linear-gradient(135deg,#d92a1a,#9e150c);
+ color:#fff4e6;box-shadow:0 10px 26px rgba(201,33,20,.28)}
+.btn.yellow,.add{background:linear-gradient(135deg,var(--gold),var(--caramel));color:#241505;
+ box-shadow:0 10px 24px rgba(192,138,78,.24)}
+.btn.ghost{background:rgba(247,234,217,.06);color:var(--cream);border:1px solid var(--line);box-shadow:none}
+.btn.green{background:var(--green);color:#062b16;box-shadow:0 10px 24px rgba(37,211,102,.18)}
+.btn:hover,.add:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.btn:active,.add:active{transform:translateY(0) scale(.98);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.add[disabled]{background:rgba(247,234,217,.10);color:#b7a08c}
+/* cards, tabs, forms — cafe surfaces */
+.card{background:var(--panel);border:1px solid var(--line);box-shadow:none;backdrop-filter:blur(6px)}
+.card:hover{border-color:rgba(227,192,127,.55);box-shadow:0 22px 48px rgba(0,0,0,.38)}
+.cardImg{background:#241a13}
+.cardImg img{transform:none;transition:transform .6s}
+.card:hover .cardImg img{transform:scale(1.05)}
+.cardImg .tag{background:rgba(22,16,12,.86);color:var(--gold);border:1px solid var(--line);
+ backdrop-filter:blur(6px);box-shadow:none;letter-spacing:.09em}
+.card p{color:var(--muted)} .price{color:var(--gold)} .price small{color:var(--muted)}
+.priceRow{border-top:1px solid var(--line)}
+.search,input,textarea,select{background:rgba(14,10,8,.66);border:1px solid var(--line);color:var(--cream)}
+.search::placeholder{color:#a98a6d}
+.cats{background:rgba(22,16,12,.92);backdrop-filter:blur(12px)}
+.tab{border:1px solid var(--line);background:rgba(247,234,217,.05);color:var(--latte);
+ font:800 .87rem Inter,sans-serif}
+.tab:hover{border-color:var(--gold);color:var(--cream);transform:none}
+.tab.active{background:linear-gradient(135deg,var(--gold),var(--caramel));color:#241505;
+ border-color:transparent;box-shadow:none}
+.sizeSel{background:rgba(14,10,8,.8)}
+.notice{background:rgba(247,234,217,.06);border:1px solid var(--line);color:var(--cream);
+ border-left:2px solid var(--caramel);border-radius:14px}
+.heroImg{border:0;box-shadow:0 34px 80px rgba(0,0,0,.5),0 0 0 1px var(--line)}
+/* promo banner: impactful, but elegant */
+.promoFrame{border:1px solid var(--line);
+ background:radial-gradient(720px 420px at 84% 26%,rgba(201,33,20,.26),transparent 64%),
+ radial-gradient(520px 360px at 0% 100%,rgba(192,138,78,.18),transparent 62%),
+ linear-gradient(135deg,#241812,#17110d 60%,#1e130d);
+ box-shadow:0 34px 80px rgba(0,0,0,.42)}
+.promoTitle{font-family:var(--serif);letter-spacing:-.01em;line-height:1.04}
+.promoBadge{font-family:var(--serif);font-weight:800;color:#241505;transform:none;
+ background:linear-gradient(135deg,var(--gold),var(--caramel));box-shadow:0 12px 28px rgba(192,138,78,.28)}
+.promoImg{box-shadow:0 26px 60px rgba(0,0,0,.48),0 0 0 1px var(--line)}
+.promoArrow{background:rgba(22,16,12,.6);border-color:var(--line)}
+.promoArrow:hover{background:var(--red)}
+.promoDot.active{background:var(--gold)}
+.catTile{font-family:var(--serif);font-weight:700;color:var(--cream)}
+.catTile:hover{color:var(--gold)}
+.catTileImg{border:1px solid var(--line);box-shadow:0 18px 38px rgba(0,0,0,.38),0 0 0 5px rgba(247,234,217,.04)}
+.catTile:hover .catTileImg{border-color:var(--gold)}
+/* chat + cart menus in the same language */
+#chatPanel{background:linear-gradient(180deg,#26201a,#171210);border:1px solid rgba(227,192,127,.32)}
+.chatHead{background:linear-gradient(135deg,rgba(201,33,20,.42),rgba(38,26,18,.6));
+ border-bottom:1px solid var(--line)}
+.chatHeadText b{font-family:var(--serif);font-size:1.14rem}
+.chatHeadAvatar,.botAvatar{background:radial-gradient(circle at 32% 28%,#f3dcb2,var(--gold) 58%,var(--caramel));
+ color:#241505;border:0;font-family:var(--serif)}
+.msg{background:rgba(247,234,217,.08);border-color:var(--line)}
+.msg.me{background:linear-gradient(135deg,var(--gold),var(--caramel));color:#241505}
+.chatCard{background:rgba(247,234,217,.06);border-color:var(--line)}
+.chatCardBody b{font-family:var(--serif)} .chatPrice{color:var(--gold)}
+.chatCard button{background:linear-gradient(135deg,var(--gold),var(--caramel));color:#241505}
+.chips button{border-color:var(--line);background:rgba(247,234,217,.06);color:var(--latte)}
+.chips button:hover{background:var(--gold);color:#241505}
+.chatForm button{background:linear-gradient(135deg,#d92a1a,#9e150c)}
+.cartMenu{background:linear-gradient(180deg,#2a211a,#1a1310);border-color:var(--line)}
+.cartMenuHead{color:var(--gold)}
+.cartDots{border-color:var(--line);background:rgba(247,234,217,.07);color:var(--cream)}
+.cartDots:hover,.cartDots[aria-expanded="true"]{background:var(--gold);color:#241505}
+.toast{background:var(--cream);color:#241505}
+.successCard{background:linear-gradient(160deg,#26201a,#171210);border-color:var(--line)}
+.qty button{background:rgba(247,234,217,.08);border-color:var(--line);color:var(--cream)}
+.destOpt.picked{border-color:var(--gold);background:rgba(227,192,127,.10)}
+/* Deeky: dark glass + gold, crimson orb (identity kept) */
+#botFab{background:
+  linear-gradient(150deg,rgba(46,34,26,.92),rgba(22,16,12,.94) 55%,rgba(38,24,16,.92)) padding-box,
+  linear-gradient(115deg,#9e150c,#c08a4e 32%,#e3c07f 52%,#c08a4e 74%,#9e150c) border-box;
+ background-size:auto,260% 260%}
+#botFab .botLabel{font-family:var(--serif);font-size:1.06rem}
+.siteSwitch a.on{background:linear-gradient(135deg,#d92a1a,#9e150c)!important}
+@media(max-width:850px){nav{background:rgba(22,16,12,.98)}body{background-attachment:scroll}
+ .ember:nth-child(n+8){display:none}}
+@media(prefers-reduced-motion:reduce){.ember,.steamWisp,.loaderSteam i,.clocheLid,.loaderRule{animation:none!important}}
