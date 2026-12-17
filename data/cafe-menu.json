@@ -1,0 +1,570 @@
+{
+ "cafe": {
+  "name": "FREDEZ CAFE",
+  "project": "A Project by Fried Deek",
+  "tagline": "A Little Coffee, A Lot of Happiness.",
+  "about": "At FREDEZ CAFE, we believe every cup tells a story and every sip creates a memory. Because at FREDEZ CAFE, it's not just about coffee — it's about the moments that stay with you.",
+  "backCover": "Good Coffee Better Moments",
+  "whatsapp": "923014112444",
+  "cellDisplay": "0301-4112444",
+  "restaurantWhatsApp": "923081112238",
+  "landline": "042-37244411",
+  "address": "45-Commercial Building, Mall Road, Near Anarkali, Lahore",
+  "timings": null,
+  "instagram": "https://www.instagram.com/fredezcafe"
+ },
+ "note": "EDIT ME: Fredez Cafe names, prices (variants [label, price]), descriptions, image paths. printedName = name exactly as printed on the cafe menu. Hot and iced lattes are separate items on purpose. Then run: python3 tools/build.py",
+ "categories": [
+  {
+   "id": "hot-coffee",
+   "name": "Hot Coffee",
+   "items": [
+    {
+     "id": "cafe-espresso",
+     "name": "Espresso",
+     "printedName": "Espresso",
+     "desc": "A short, intense shot with rich crema — coffee in its purest form.",
+     "variants": [
+      [
+       "Regular",
+       320
+      ]
+     ],
+     "image": "images/cafe/espresso.svg",
+     "tag": "Classic"
+    },
+    {
+     "id": "cafe-americano",
+     "name": "Americano",
+     "printedName": "Americano",
+     "desc": "Smooth and bold, a long black coffee with a clean finish.",
+     "variants": [
+      [
+       "Regular",
+       360
+      ]
+     ],
+     "image": "images/cafe/espresso.svg"
+    },
+    {
+     "id": "cafe-cappacino",
+     "name": "Cappacino",
+     "printedName": "Cappacino",
+     "desc": "Velvety steamed milk and airy foam over a rich espresso base.",
+     "variants": [
+      [
+       "Regular",
+       540
+      ]
+     ],
+     "image": "images/cafe/latte-art.svg"
+    },
+    {
+     "id": "cafe-cafe-latte",
+     "name": "Cafe Latte",
+     "printedName": "Cafe Latte",
+     "desc": "Silky milk, gentle espresso and a soft, comforting finish.",
+     "variants": [
+      [
+       "Regular",
+       490
+      ]
+     ],
+     "image": "images/cafe/latte-art.svg",
+     "tag": "Popular"
+    }
+   ]
+  },
+  {
+   "id": "specialty-lattes",
+   "name": "Specialty Lattes",
+   "items": [
+    {
+     "id": "cafe-vanilla-latte-hot",
+     "name": "Vanilla Latte (Hot)",
+     "printedName": "Vanilla Latte",
+     "desc": "Warm, mellow vanilla folded into a creamy café latte.",
+     "variants": [
+      [
+       "Regular",
+       620
+      ]
+     ],
+     "image": "images/cafe/specialty-latte.svg"
+    },
+    {
+     "id": "cafe-hazelnut-latte-hot",
+     "name": "Hazelnut Latte (Hot)",
+     "printedName": "Hazelnut Latte",
+     "desc": "Toasty hazelnut warmth with smooth steamed milk.",
+     "variants": [
+      [
+       "Regular",
+       620
+      ]
+     ],
+     "image": "images/cafe/specialty-latte.svg"
+    },
+    {
+     "id": "cafe-pistachio-latte-hot",
+     "name": "Pistachio Latte (Hot)",
+     "printedName": "Pistachio Latte",
+     "desc": "A soft, nutty pistachio latte — elegant and a little indulgent.",
+     "variants": [
+      [
+       "Regular",
+       710
+      ]
+     ],
+     "image": "images/cafe/specialty-latte.svg"
+    },
+    {
+     "id": "cafe-spanish-latte-hot",
+     "name": "Spanish Latte (Hot)",
+     "printedName": "Spanish Latte",
+     "desc": "Sweet, rich and velvety — our most indulgent hot latte.",
+     "variants": [
+      [
+       "Regular",
+       860
+      ]
+     ],
+     "image": "images/cafe/specialty-latte.svg",
+     "tag": "Signature"
+    },
+    {
+     "id": "cafe-toffee-latte-hot",
+     "name": "Toffee Latte (Hot)",
+     "printedName": "Toffee Latte",
+     "desc": "Buttery toffee sweetness in a warm, creamy latte.",
+     "variants": [
+      [
+       "Regular",
+       610
+      ]
+     ],
+     "image": "images/cafe/specialty-latte.svg"
+    }
+   ]
+  },
+  {
+   "id": "iced-latte",
+   "name": "Iced Latte",
+   "items": [
+    {
+     "id": "cafe-iced-americano",
+     "name": "Iced Americano",
+     "printedName": "Iced Americano",
+     "desc": "Bold espresso over ice — crisp, cold and refreshing.",
+     "variants": [
+      [
+       "Regular",
+       440
+      ]
+     ],
+     "image": "images/cafe/iced-americano.svg"
+    },
+    {
+     "id": "cafe-iced-latte",
+     "name": "Iced Latte",
+     "printedName": "Iced Latte",
+     "desc": "Chilled milk and espresso swirled over ice. Simple, perfect.",
+     "variants": [
+      [
+       "Regular",
+       620
+      ]
+     ],
+     "image": "images/cafe/iced-latte.svg",
+     "tag": "Popular"
+    },
+    {
+     "id": "cafe-hazelnut-latte-iced",
+     "name": "Iced Hazelnut Latte",
+     "printedName": "Hazelnut Latte",
+     "desc": "Toasty hazelnut, cold creamy milk and espresso over ice.",
+     "variants": [
+      [
+       "Medium",
+       660
+      ],
+      [
+       "Large",
+       780
+      ]
+     ],
+     "image": "images/cafe/iced-latte.svg"
+    },
+    {
+     "id": "cafe-vanilla-latte-iced",
+     "name": "Iced Vanilla Latte",
+     "printedName": "Vanilla Latte",
+     "desc": "Soft vanilla sweetness, chilled milk and a smooth espresso finish.",
+     "variants": [
+      [
+       "Medium",
+       660
+      ],
+      [
+       "Large",
+       780
+      ]
+     ],
+     "image": "images/cafe/iced-latte.svg"
+    },
+    {
+     "id": "cafe-spanish-latte-iced",
+     "name": "Iced Spanish Latte",
+     "printedName": "Spanish Latte",
+     "desc": "Rich, sweet and creamy over ice — the café favourite.",
+     "variants": [
+      [
+       "Medium",
+       800
+      ],
+      [
+       "Large",
+       900
+      ]
+     ],
+     "image": "images/cafe/iced-latte.svg",
+     "tag": "Signature"
+    },
+    {
+     "id": "cafe-toffee-latte-iced",
+     "name": "Iced Toffee Latte",
+     "printedName": "Toffee Latte",
+     "desc": "Caramel-toffee notes in a cold, creamy latte.",
+     "variants": [
+      [
+       "Medium",
+       580
+      ],
+      [
+       "Large",
+       690
+      ]
+     ],
+     "image": "images/cafe/iced-latte.svg"
+    },
+    {
+     "id": "cafe-pistachio-latte-iced",
+     "name": "Iced Pistachio Latte",
+     "printedName": "Pistachio Latte",
+     "desc": "Delicate pistachio flavour, chilled milk and espresso.",
+     "variants": [
+      [
+       "Medium",
+       760
+      ],
+      [
+       "Large",
+       860
+      ]
+     ],
+     "image": "images/cafe/iced-latte.svg"
+    }
+   ]
+  },
+  {
+   "id": "shakes",
+   "name": "Shakes",
+   "items": [
+    {
+     "id": "cafe-pistachio-blast",
+     "name": "Pistachio Blast",
+     "printedName": "Pistachio Blast",
+     "desc": "Thick, creamy and nutty — pistachio in every sip.",
+     "variants": [
+      [
+       "Regular",
+       820
+      ]
+     ],
+     "image": "images/cafe/shake.svg"
+    },
+    {
+     "id": "cafe-lotus-biscoff-shake",
+     "name": "Lotus Biscoff Shake",
+     "printedName": "Lotus Biscoff",
+     "desc": "Caramelised biscuit richness blended into a thick shake.",
+     "variants": [
+      [
+       "Regular",
+       620
+      ]
+     ],
+     "image": "images/cafe/shake.svg",
+     "tag": "Popular"
+    },
+    {
+     "id": "cafe-red-velvet-shake",
+     "name": "Red Velvet Shake",
+     "printedName": "Red Velvet",
+     "desc": "Dessert in a glass — smooth, sweet and beautifully red.",
+     "variants": [
+      [
+       "Regular",
+       750
+      ]
+     ],
+     "image": "images/cafe/berry-shake.svg"
+    },
+    {
+     "id": "cafe-oreo-nutella-shake",
+     "name": "OREO Nutella Shake",
+     "printedName": "OREO Nutella",
+     "desc": "Cookies and chocolate-hazelnut, thick and unapologetic.",
+     "variants": [
+      [
+       "Regular",
+       570
+      ]
+     ],
+     "image": "images/cafe/shake.svg"
+    },
+    {
+     "id": "cafe-cloud-berry-shake",
+     "name": "Cloud Berry Shake",
+     "printedName": "Cloud Berry",
+     "desc": "Light, fruity berry cream with a soft cloud-like finish.",
+     "variants": [
+      [
+       "Regular",
+       720
+      ]
+     ],
+     "image": "images/cafe/berry-shake.svg"
+    }
+   ]
+  },
+  {
+   "id": "mojito",
+   "name": "Mojito",
+   "items": [
+    {
+     "id": "cafe-passion-fruit-mojito",
+     "name": "Passion Fruit Mojito",
+     "printedName": "Passion Fruit",
+     "desc": "Bright, tangy passion fruit with a cool minty sparkle.",
+     "variants": [
+      [
+       "Regular",
+       430
+      ]
+     ],
+     "image": "images/cafe/mojito.svg"
+    },
+    {
+     "id": "cafe-strawberry-mojito",
+     "name": "Strawberry Mojito",
+     "printedName": "Strawberry",
+     "desc": "Fresh strawberry sweetness, chilled and sparkling.",
+     "variants": [
+      [
+       "Regular",
+       610
+      ]
+     ],
+     "image": "images/cafe/mojito.svg"
+    },
+    {
+     "id": "cafe-blue-berry-mojito",
+     "name": "Blue Berry Mojito",
+     "printedName": "Blue Berry",
+     "desc": "Cool blue berry flavour with a refreshing citrus lift.",
+     "variants": [
+      [
+       "Regular",
+       610
+      ]
+     ],
+     "image": "images/cafe/mojito.svg"
+    },
+    {
+     "id": "cafe-peach-mojito",
+     "name": "Peach Mojito",
+     "printedName": "Peach",
+     "desc": "Soft peach, ice and sparkle — summer in a glass.",
+     "variants": [
+      [
+       "Regular",
+       610
+      ]
+     ],
+     "image": "images/cafe/mojito.svg"
+    }
+   ]
+  },
+  {
+   "id": "ice-tea-matcha",
+   "name": "Ice Tea & Matcha",
+   "items": [
+    {
+     "id": "cafe-peach-iced-tea",
+     "name": "Peach Iced Tea",
+     "printedName": "Peach Iced Tea",
+     "desc": "Light, fragrant peach tea served ice cold.",
+     "variants": [
+      [
+       "Regular",
+       450
+      ]
+     ],
+     "image": "images/cafe/iced-tea.svg"
+    },
+    {
+     "id": "cafe-lychee-iced-tea",
+     "name": "Lychee Iced Tea",
+     "printedName": "Lychee Iced Tea",
+     "desc": "Delicate lychee sweetness in a chilled, clean tea.",
+     "variants": [
+      [
+       "Regular",
+       450
+      ]
+     ],
+     "image": "images/cafe/iced-tea.svg"
+    },
+    {
+     "id": "cafe-ice-matcha",
+     "name": "Ice Matcha",
+     "printedName": "Ice Matcha",
+     "desc": "Vivid matcha over ice — earthy, creamy and calm.",
+     "variants": [
+      [
+       "Regular",
+       960
+      ]
+     ],
+     "image": "images/cafe/matcha.svg"
+    },
+    {
+     "id": "cafe-matcha",
+     "name": "Matcha",
+     "printedName": "Matcha",
+     "desc": "Warm, whisked matcha with a smooth, gentle finish.",
+     "variants": [
+      [
+       "Regular",
+       910
+      ]
+     ],
+     "image": "images/cafe/matcha.svg"
+    },
+    {
+     "id": "cafe-matcha-frappe",
+     "name": "Matcha Frappe",
+     "printedName": "Matcha Frappe",
+     "desc": "Blended icy matcha, thick and refreshingly creamy.",
+     "variants": [
+      [
+       "Regular",
+       1040
+      ]
+     ],
+     "image": "images/cafe/matcha.svg",
+     "tag": "Signature"
+    }
+   ]
+  },
+  {
+   "id": "pastry-desserts",
+   "name": "Pastry & Desserts",
+   "items": [
+    {
+     "id": "cafe-sprinkle-donut",
+     "name": "Sprinkle Donut",
+     "printedName": "Sprinkle Donut",
+     "desc": "A soft glazed donut with a happy scatter of sprinkles.",
+     "variants": [
+      [
+       "Regular",
+       210
+      ]
+     ],
+     "image": "images/cafe/donut.svg"
+    },
+    {
+     "id": "cafe-lotus-donut",
+     "name": "Lotus Donut",
+     "printedName": "Lotus Donut",
+     "desc": "Pillowy donut with caramelised Lotus richness.",
+     "variants": [
+      [
+       "Regular",
+       320
+      ]
+     ],
+     "image": "images/cafe/donut.svg",
+     "tag": "Popular"
+    },
+    {
+     "id": "cafe-chocolate-eclair",
+     "name": "Chocolate Éclair",
+     "printedName": "Chocolate Éclair",
+     "desc": "Light choux, smooth cream and a glossy chocolate top.",
+     "variants": [
+      [
+       "Regular",
+       360
+      ]
+     ],
+     "image": "images/cafe/eclair.svg"
+    },
+    {
+     "id": "cafe-large-lotus-eclair",
+     "name": "Large Lotus Éclair",
+     "printedName": "Large Lotus Éclair",
+     "desc": "A generous éclair layered with Lotus caramel flavour.",
+     "variants": [
+      [
+       "Regular",
+       390
+      ]
+     ],
+     "image": "images/cafe/eclair.svg"
+    },
+    {
+     "id": "cafe-nut-coated-brownie",
+     "name": "Nut Coated Brownie",
+     "printedName": "Nut Coated Brownie",
+     "desc": "Dense chocolate brownie with a crunchy nut coat.",
+     "variants": [
+      [
+       "Regular",
+       160
+      ]
+     ],
+     "image": "images/cafe/brownie.svg"
+    },
+    {
+     "id": "cafe-fudge-brownie",
+     "name": "Fudge Brownie",
+     "printedName": "Fudge Brownie",
+     "desc": "Dark, fudgy and made to sit beside a coffee.",
+     "variants": [
+      [
+       "Regular",
+       260
+      ]
+     ],
+     "image": "images/cafe/brownie.svg"
+    },
+    {
+     "id": "cafe-ny-cheese-cake",
+     "name": "NY Cheese Cake",
+     "printedName": "NY Cheese Cake",
+     "desc": "Baked New York style — smooth, rich and delicately sweet.",
+     "variants": [
+      [
+       "Regular",
+       540
+      ]
+     ],
+     "image": "images/cafe/cheesecake.svg"
+    }
+   ]
+  }
+ ]
+}

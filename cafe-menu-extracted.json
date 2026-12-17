@@ -1,0 +1,499 @@
+{
+  "brand": {
+    "name": "FREDEZ CAFE",
+    "project": "A PROJECT BY Fried Deek — PREMIUM QUALITY FOODS",
+    "tagline": "A Little Coffee, A Lot of Happiness.",
+    "about_printed": "At FREDEZ CAFE, we believe every cup tells a story and every sip creates a memory. Because at FREDEZ CAFE, it's not just about coffee — it's about the moments that stay with you.",
+    "back_cover_text": "Good Coffee Better Moments",
+    "cell": "+92 301 4112444",
+    "restaurant_numbers": "0308-1112238 / 042-37244411",
+    "address": "45-Commercial Building, Mall Road, Near Anarkali, Lahore",
+    "printed_categories": [
+      "HOT COFFEE",
+      "ICED LATTE",
+      "SHAKES",
+      "MOJITO",
+      "ICE TEA & MATCHA",
+      "DESSERTS"
+    ],
+    "note": "Specialty Lattes is a menu page inside Hot Coffee section; kept as its own category. Timings not printed in photos."
+  },
+  "items": [
+    {
+      "name": "Espresso",
+      "category": "Hot Coffee",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 320
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Americano",
+      "category": "Hot Coffee",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 360
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Cappacino",
+      "category": "Hot Coffee",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 540
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Cafe Latte",
+      "category": "Hot Coffee",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 490
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Vanilla Latte",
+      "category": "Specialty Lattes",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 620
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Hazelnut Latte",
+      "category": "Specialty Lattes",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 620
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Pistachio Latte",
+      "category": "Specialty Lattes",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 710
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Spanish Latte",
+      "category": "Specialty Lattes",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 860
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Toffee Latte",
+      "category": "Specialty Lattes",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 610
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Iced Americano",
+      "category": "Iced Latte",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 440
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Iced Latte",
+      "category": "Iced Latte",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 620
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Hazelnut Latte",
+      "category": "Iced Latte",
+      "variants": [
+        {
+          "label": "Medium",
+          "price": 660
+        },
+        {
+          "label": "Large",
+          "price": 780
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Vanilla Latte",
+      "category": "Iced Latte",
+      "variants": [
+        {
+          "label": "Medium",
+          "price": 660
+        },
+        {
+          "label": "Large",
+          "price": 780
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Spanish Latte",
+      "category": "Iced Latte",
+      "variants": [
+        {
+          "label": "Medium",
+          "price": 800
+        },
+        {
+          "label": "Large",
+          "price": 900
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Toffee Latte",
+      "category": "Iced Latte",
+      "variants": [
+        {
+          "label": "Medium",
+          "price": 580
+        },
+        {
+          "label": "Large",
+          "price": 690
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Pistachio Latte",
+      "category": "Iced Latte",
+      "variants": [
+        {
+          "label": "Medium",
+          "price": 760
+        },
+        {
+          "label": "Large",
+          "price": 860
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Pistachio Blast",
+      "category": "Shakes",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 820
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Lotus Biscoff",
+      "category": "Shakes",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 620
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Red Velvet",
+      "category": "Shakes",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 750
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "OREO Nutella",
+      "category": "Shakes",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 570
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Cloud Berry",
+      "category": "Shakes",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 720
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Passion Fruit",
+      "category": "Mojito",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 430
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Strawberry",
+      "category": "Mojito",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 610
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Blue Berry",
+      "category": "Mojito",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 610
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Peach",
+      "category": "Mojito",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 610
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Peach Iced Tea",
+      "category": "Ice Tea & Matcha",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 450
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Lychee Iced Tea",
+      "category": "Ice Tea & Matcha",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 450
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Ice Matcha",
+      "category": "Ice Tea & Matcha",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 960
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Matcha",
+      "category": "Ice Tea & Matcha",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 910
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Matcha Frappe",
+      "category": "Ice Tea & Matcha",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 1040
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Sprinkle Donut",
+      "category": "Pastry & Desserts",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 210
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Lotus Donut",
+      "category": "Pastry & Desserts",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 320
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Chocolate Éclair",
+      "category": "Pastry & Desserts",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 360
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Large Lotus Éclair",
+      "category": "Pastry & Desserts",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 390
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Nut Coated Brownie",
+      "category": "Pastry & Desserts",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 160
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Fudge Brownie",
+      "category": "Pastry & Desserts",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 260
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "NY Cheese Cake",
+      "category": "Pastry & Desserts",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 540
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    }
+  ],
+  "flags": [
+    "Printed spelling Cappacino (not Cappuccino) kept",
+    "Toffee Latte spelled Toffee in both Specialty and Iced pages (zoom verified)",
+    "Vanilla/Hazelnut/Pistachio/Spanish/Toffee Latte appear twice: Specialty Lattes hot single price, and Iced Latte Medium/Large — separate items, website should label Hot/Iced to avoid cart confusion",
+    "Iced Americano and Iced Latte have single price, no Medium/Large printed",
+    "Mojito names printed as flavours only (Passion Fruit, Strawberry, Blue Berry, Peach)",
+    "Blue Berry printed as two words; OREO Nutella capitalised as printed; NY Cheese Cake as printed",
+    "No descriptions/ingredients printed for any cafe item — appetizing descriptions to be written at build time",
+    "No timings, delivery info, social handles, snacks/sandwiches in photos despite prompt examples",
+    "Cafe cell +92 301 4112444 differs from restaurant WhatsApp 0308-1112238 — confirm which number cafe WhatsApp orders should go to",
+    "All prices readable, no Rs. 000 placeholders needed"
+  ]
+}

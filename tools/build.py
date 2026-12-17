@@ -7,9 +7,12 @@ Real food photos: drop images/items/<item-id>.webp in (see IMAGE-PROMPTS.md);
 until then each card falls back to its designed category illustration.
 Menu text is rendered into static HTML so Google can read it.
 """
-import json, html, pathlib, datetime
+import json, html, pathlib, datetime, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from cafe_build import build_cafe, cafe_home_section, cafe_pill, socials
 R = pathlib.Path(__file__).resolve().parent.parent
 data = json.loads((R / 'data/menu.json').read_text()); cats = data['categories']
+cafe = json.loads((R / 'data/cafe-menu.json').read_text()); cafe_cats = cafe['categories']
 BASE = 'https://fried-deek-website.vercel.app'
 ADDRESS = 'Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore'
 WA = 'https://wa.me/923081112238'; E = html.escape
@@ -25,7 +28,8 @@ ANNOUNCE = _off.get('announcement') or {}
 (R / 'assets/menu-data.js').write_text(
     'window.MENU=' + json.dumps(cats, ensure_ascii=False) + ';\n'
     'window.OFFERS=' + json.dumps(OFFERS, ensure_ascii=False) + ';\n'
-    'window.ANNOUNCEMENT=' + json.dumps(ANNOUNCE, ensure_ascii=False) + ';\n')
+    'window.ANNOUNCEMENT=' + json.dumps(ANNOUNCE, ensure_ascii=False) + ';\n'
+    'window.CAFE_MENU=' + json.dumps(cafe_cats, ensure_ascii=False) + ';\n')
 
 def promo_carousel():
     """KFC-style promo banner: one big offer at a time, from data/offers.json."""
@@ -104,6 +108,7 @@ schema = {"@context":"https://schema.org","@type":"Restaurant","name":"Fried Dee
  "description":"Fried Deek — Premium Quality Foods, Lahore. Burgers, pizza, pratha wraps, wings, pasta and free home delivery.",
  "url":BASE+"/","telephone":"+92-308-1112238","servesCuisine":["Fast Food","Burgers","Pizza"],
  "priceRange":"Rs. 50 - Rs. 2,900","hasMenu":BASE+"/menu.html","acceptsReservations":False,
+ "sameAs":["https://www.instagram.com/frieddeek","https://www.facebook.com/share/1JJBD2idUE/"],
  "address":{"@type":"PostalAddress","streetAddress":"Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali","addressLocality":"Lahore","addressCountry":"PK"},
  "hasMenuSection":[{"@type":"MenuSection","name":c['name'],"hasMenuItem":[
    {"@type":"MenuItem","name":i['name'],"description":i['desc'],
@@ -111,15 +116,15 @@ schema = {"@context":"https://schema.org","@type":"Restaurant","name":"Fried Dee
    for i in c['items']]} for c in cats]}
 
 def page(fn, title, desc, body, current=''):
-    links = [('index.html','Home'),('menu.html','Menu'),('deals.html','Meals & Combos'),('about.html','About'),('reviews.html','Reviews'),('contact.html','Contact')]
-    nav = ''.join(f'<a href="{h}"{" aria-current=page" if h==current else ""}>{t}</a>' for h, t in links)
+    links = [('index.html','Home'),('menu.html','Menu'),('deals.html','Meals & Combos'),('cafe.html','Cafe'),('about.html','About'),('reviews.html','Reviews'),('contact.html','Contact')]
+    nav = ''.join(f'<a href="{h}"{" class=navCafe" if h=="cafe.html" else ""}{" aria-current=page" if h==current else ""}>{t}</a>' for h, t in links)
     canon = BASE + '/' + ('' if fn == 'index.html' else fn)
     doc = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{BASE}/images/photos/hero.svg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1c0705">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Playfair+Display:ital,wght@0,700;1,500&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></head><body>
 <div id="loader" aria-hidden="true"><div class="loaderBurger"><svg><use href="#i-burger"/></svg></div><span>Fried Deek</span></div>
@@ -128,8 +133,8 @@ def page(fn, title, desc, body, current=''):
 <header><div class="wrap nav"><a class="logo" href="index.html">Fri<b>e</b>d <span>Deek</span><small>PREMIUM QUALITY FOODS</small></a>
 <button class="menuBtn" aria-label="Open navigation">☰</button><nav>{nav}</nav><a class="cartlink" id="cartLink" href="checkout.html">Cart (<span data-cart-count>0</span>)</a></div></header>
 <main>{body}</main>
-<footer><div class="wrap cols"><div><a class="logo" href="index.html">Fri<b>e</b>d <span>Deek</span></a><p>Premium Quality Foods. Flavor on your terms — burgers, pizza, pratha wraps, wings, pasta and free home delivery.</p><p>{ADDRESS}</p></div>
-<div><h3>Explore</h3><a href="menu.html">Full Menu</a><a href="deals.html">Meals &amp; Combos</a><a href="about.html">About</a><a href="reviews.html">Reviews</a><a href="checkout.html">Order Online</a></div>
+<footer><div class="wrap cols"><div><a class="logo" href="index.html">Fri<b>e</b>d <span>Deek</span></a><p>Premium Quality Foods. Flavor on your terms — burgers, pizza, pratha wraps, wings, pasta and free home delivery.</p><p>{ADDRESS}</p>{socials('restaurant')}</div>
+<div><h3>Explore</h3><a href="menu.html">Full Menu</a><a href="deals.html">Meals &amp; Combos</a><a href="cafe.html">Fredez Cafe</a><a href="about.html">About</a><a href="reviews.html">Reviews</a><a href="checkout.html">Order Online</a></div>
 <div><h3>Order</h3><a href="{WA}" target="_blank" rel="noopener">WhatsApp: 0308-1112238</a><a href="tel:+924237244411">Call: 042-37244411</a><a href="contact.html">Contact us</a></div></div>
 <div class="wrap"><p>© Fried Deek. Prices taken from the restaurant menu; please confirm availability on WhatsApp. Website by Adil — portfolio project.</p></div></footer>
 {BOT}<script src="assets/menu-data.js"></script><script src="assets/app.js"></script></body></html>'''
@@ -154,8 +159,9 @@ page('index.html','Fried Deek Lahore | Burgers, Pizza & Free Home Delivery — O
 <section><div class="wrap"><div class="sectionHead"><div class="eyebrow">Customer favourites</div><h2>Best sellers</h2><p class="lead">Real items and prices from the Fried Deek menu. Add to cart and send your order straight to WhatsApp.</p></div><div class="grid">{featured}</div>
 <div class="btns centre"><a class="btn yellow" href="menu.html">See the full menu</a></div></div></section>
 <section class="alt"><div class="wrap"><div class="sectionHead"><div class="eyebrow">Save more, eat more</div><h2>Meals &amp; combos</h2></div><div class="grid mealsGrid">{meals_strip}</div></div></section>
+{cafe_home_section()}
 <section><div class="wrap grid2"><div class="heroImg"><img src="images/photos/pizza-crown.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
-<div><div class="eyebrow">How ordering works</div><h2>Three taps. Hot food.</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery, free home delivery. Questions? Tap Deeky, our assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>""", 'index.html')
+<div><div class="eyebrow">How ordering works</div><h2>Three taps. Hot food.</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery, free home delivery. Questions? Tap Deeky, our assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>{cafe_pill()}""", 'index.html')
 
 menu_body = '''<section><div class="wrap"><div class="eyebrow">Fried Deek Menu</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">The full <em>menu</em></h1><p class="lead">Burgers, pizza, wraps, wings, fries, pasta, sandwiches, meals and drinks — with prices from our menu.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">'''
 menu_body += '<div class="cats" role="tablist"><button class="tab active" data-filter="all">All</button>' + ''.join(
@@ -194,25 +200,34 @@ page('contact.html','Contact Fried Deek Lahore | WhatsApp 0308-1112238, Free Hom
 <section><div class="wrap"><div class="eyebrow">Contact</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Talk to <em>Fried Deek</em></h1>
 <div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>WhatsApp orders &amp; chat</h3><p>Fastest way to order or confirm your delivery area.</p><h3>0308-1112238</h3><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener">Chat now</a></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Call the restaurant</h3><p>Landline for orders and enquiries.</p><h3>042-37244411</h3><a class="btn" href="tel:+924237244411">Call now</a></div></div>
-<div class="card tilt reveal"><div class="cardBody"><h3>Visit us</h3><p>{ADDRESS}</p><p>Free Home Delivery — please confirm your area on WhatsApp.</p></div></div></div></div></section>''', 'contact.html')
+<div class="card tilt reveal"><div class="cardBody"><h3>Visit us</h3><p>{ADDRESS}</p><p>Free Home Delivery — please confirm your area on WhatsApp.</p></div></div>
+<div class="card tilt reveal"><div class="cardBody"><h3>Follow Fried Deek</h3><p>New items, offers and cafe moments.</p>{socials('restaurant')}
+<p style="margin-top:14px"><b>Fredez Cafe</b> — coffee, matcha &amp; desserts. Cafe WhatsApp 0301-4112444.</p>{socials('cafe')}
+<a class="btn ghost" href="cafe.html" style="margin-top:14px">Open Fredez Cafe</a></div></div></div></div></section>''', 'contact.html')
 
 page('checkout.html','Order Online | Fried Deek Checkout',
  'Complete your Fried Deek order and send it directly on WhatsApp. Cash on Delivery and free home delivery.', '''
 <section><div class="wrap grid2" style="align-items:start"><div><div class="eyebrow">Checkout</div><h1 style="font-size:clamp(1.85rem,5vw,2.6rem)">Your <em>order</em></h1><div id="cartItems"></div>
-<div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div><p class="lead">Delivery: Free Home Delivery — the restaurant will confirm your area on WhatsApp.</p></div>
+<div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div><p class="lead">Cafe and restaurant items can share this cart. Restaurant: Free Home Delivery — please confirm your area. Cafe: please confirm delivery / pickup and timings on WhatsApp.</p></div>
 <form id="orderForm" class="card"><div class="cardBody"><h2>Delivery details</h2>
 <label for="name">Your name</label><input id="name" name="name" required autocomplete="name">
 <label for="phone">Phone number</label><input id="phone" name="phone" required type="tel" autocomplete="tel" placeholder="03xx-xxxxxxx">
 <label for="address">Full delivery address</label><textarea id="address" name="address" required rows="3"></textarea>
 <label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="2" placeholder="Spicy kam, drink flavour, landmark…"></textarea>
-<p><b>Payment:</b> Cash on Delivery</p><button class="btn green" type="submit" style="justify-content:center">Order on WhatsApp →</button>
+<fieldset class="destBox"><legend>Order kahan bhejein? · Send order to</legend>
+<label class="destOpt"><input type="radio" name="dest" value="restaurant" checked><span><b>Fried Deek</b><small>Restaurant WhatsApp · 0308-1112238</small></span></label>
+<label class="destOpt cafe"><input type="radio" name="dest" value="cafe"><span><b>Fredez Cafe</b><small>Cafe WhatsApp · 0301-4112444</small></span></label>
+<p class="destNote" id="destNote"></p></fieldset>
+<p><b>Payment:</b> Cash on Delivery (cafe orders: please confirm delivery / pickup on WhatsApp)</p><button class="btn green" id="orderBtn" type="submit" style="justify-content:center">Order on WhatsApp →</button>
 <p><small>Pressing this opens WhatsApp with your complete order written for you. Nothing is charged online.</small></p></div></form></div></section>
 <div id="success" aria-hidden="true"><div class="successCard"><div class="successTick">✓</div><h2>Order ready!</h2><p>WhatsApp khul raha hai — bas <b>Send</b> dabayein. 🍔</p></div></div>''')
 
 page('404.html','Page Not Found | Fried Deek','This Fried Deek page could not be found. Browse the menu or order on WhatsApp.',
  '<section><div class="wrap"><h1>404 — <em>still hungry?</em></h1><p class="lead">That page is not on the menu.</p><div class="btns"><a class="btn" href="menu.html">See the real menu</a><a class="btn ghost" href="index.html">Home</a></div></div></section>')
 
-pages = ['','menu.html','deals.html','about.html','reviews.html','contact.html','checkout.html']
+cafe_count = build_cafe(R, cafe)
+pages = ['','menu.html','deals.html','cafe.html','about.html','reviews.html','contact.html','checkout.html']
 (R/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(f'<url><loc>{BASE}/{p}</loc></url>' for p in pages) + '\n</urlset>\n')
 (R/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 print(len(allitems), 'items', [(c['name'], len(c['items'])) for c in cats])
+print(cafe_count, 'cafe items', [(c['name'], len(c['items'])) for c in cafe_cats])

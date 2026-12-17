@@ -1,6 +1,13 @@
-const WA="923081112238";
-const items=()=> (window.MENU||[]).flatMap(c=>c.items.map(i=>({...i,cat:c.name,catId:c.id})));
-const byId=id=>items().find(i=>i.id===id);
+const WA="923081112238";            /* Fried Deek restaurant WhatsApp */
+const WA_CAFE="923014112444";       /* Fredez Cafe cell / WhatsApp */
+/* items() stays RESTAURANT-ONLY on purpose: Deeky's strict parser, budget and
+   recommendations must never see cafe items (regression-safe). The cart looks
+   items up through byId()/allItems(), so one cart can hold food + cafe. */
+const items=()=> (window.MENU||[]).flatMap(c=>c.items.map(i=>({...i,cat:c.name,catId:c.id,site:"restaurant"})));
+const cafeItems=()=> (window.CAFE_MENU||[]).flatMap(c=>c.items.map(i=>({...i,cat:c.name,catId:c.id,site:"cafe"})));
+const allItems=()=>[...items(),...cafeItems()];
+const byId=id=>allItems().find(i=>i.id===id);
+const isCafeId=id=>String(id||"").startsWith("cafe-");
 const rs=n=>"Rs. "+Number(n).toLocaleString("en-PK");
 let cart=[]; try{cart=JSON.parse(localStorage.getItem("fd_cart")||"[]")}catch(e){cart=[]}
 const save=()=>{localStorage.setItem("fd_cart",JSON.stringify(cart));renderCount()};
@@ -43,7 +50,7 @@ function cartTotal(){return cart.reduce((a,c)=>{const i=byId(c.id);return i?a+i.
 function renderCart(){const box=document.getElementById("cartItems");if(!box)return;
  cart=cart.filter(c=>byId(c.id)&&byId(c.id).variants[c.v]);
  cartSelected=new Set([...cartSelected].filter(k=>cart.some(c=>cartKey(c)===k)));
- if(!cart.length){box.innerHTML=`<div class="notice">Your cart is empty. <a href="menu.html"><b>Browse the menu \u2192</b></a></div>`}
+ if(!cart.length){box.innerHTML=`<div class="notice">Your cart is empty. <a href="menu.html"><b>Fried Deek menu \u2192</b></a> &nbsp; <a href="cafe.html"><b>Fredez Cafe \u2192</b></a></div>`}
  else{
   const n=cartSelected.size;
   const bar=`<div class="selBar"><label class="selAll"><input type="checkbox" data-sel-all ${n===cart.length?"checked":""}> Select all</label>`+
@@ -53,11 +60,12 @@ function renderCart(){const box=document.getElementById("cartItems");if(!box)ret
   box.innerHTML=bar+cart.map((c,i)=>{const it=byId(c.id),v=it.variants[c.v],k=cartKey(c);
    return `<div class="cartItem${cartSelected.has(k)?" picked":""}">
     <input type="checkbox" class="cartCheck" data-sel="${k}" ${cartSelected.has(k)?"checked":""} aria-label="Select ${it.name} to remove">
-    <div class="cartInfo"><b>${it.name}</b><br><small>${v[0]} \u00b7 ${rs(v[1])}</small></div>
+    <div class="cartInfo"><b>${it.name}</b>${it.site==="cafe"?' <span class="siteBadge cafe">Fredez Cafe</span>':' <span class="siteBadge">Fried Deek</span>'}<br><small>${v[0]} \u00b7 ${rs(v[1])}</small></div>
     <div class="qty"><button aria-label="Decrease" data-qty="-1" data-index="${i}">\u2212</button><b>${c.qty}</b><button aria-label="Increase" data-qty="1" data-index="${i}">+</button></div>
     <b class="cartLine">${rs(v[1]*c.qty)}</b>
     <button type="button" class="cartRemove" data-remove="${k}" aria-label="Remove ${it.name} from cart" title="Remove">\u2715</button></div>`}).join("")}
  const t=document.getElementById("cartTotal"); if(t)t.textContent=rs(cartTotal());
+ if(typeof syncDestination==="function")syncDestination();
 }
 document.addEventListener("change",e=>{
  const c=e.target.closest("[data-sel]");
@@ -97,11 +105,14 @@ function cartDotsMenu(extra){
  return wrap}
 function initCartMenus(){
  const link=document.getElementById("cartLink");
- if(link&&link.parentNode)link.after(cartDotsMenu([["Checkout","checkout.html"],["Menu dekhein","menu.html"]]));
+ const onCafe=typeof document!=="undefined"&&document.body&&document.body.dataset&&document.body.dataset.site==="cafe";
+ if(link&&link.parentNode)link.after(cartDotsMenu(onCafe
+  ?[["Checkout (cafe)","checkout.html?dest=cafe"],["Cafe menu","cafe.html#cafe-menu"],["Back to Restaurant","index.html"]]
+  :[["Checkout","checkout.html"],["Menu dekhein","menu.html"],["Fredez Cafe","cafe.html"]]));
  const box=document.getElementById("cartItems");
  if(box){const bar=document.createElement("div");bar.className="cartBar";
   bar.innerHTML="<b>Your items</b>";
-  bar.append(cartDotsMenu([["Continue shopping","menu.html"],["Meals & Combos","deals.html"]]));
+  bar.append(cartDotsMenu([["Continue shopping","menu.html"],["Fredez Cafe","cafe.html"],["Meals & Combos","deals.html"]]));
   box.before(bar)}}
 /* ---- menu search + category tabs (smooth filter) ---- */
 let activeFilter="all";
@@ -120,13 +131,75 @@ document.querySelectorAll("[data-filter]").forEach(t=>t.addEventListener("click"
 document.addEventListener("change",e=>{const sel=e.target.closest(".sizeSel"); if(!sel)return;
  const card=sel.closest(".card"),it=byId(card.querySelector("[data-add]").dataset.add);
  const el=card.querySelector("[data-price]"); if(el&&it)el.textContent=rs(it.variants[+sel.value][1]);});
+/* ---- checkout destination: cafe OR restaurant WhatsApp (customer chooses) ----
+   Default is sensible, never hidden: checkout.html?dest=cafe (every cafe order
+   button) wins; otherwise a cart containing cafe items defaults to the cafe,
+   a food-only cart to the restaurant. Touching a radio stops auto-switching. */
+const DESTINATIONS={
+ cafe:{key:"cafe",wa:WA_CAFE,name:"Fredez Cafe",display:"0301-4112444"},
+ restaurant:{key:"restaurant",wa:WA,name:"Fried Deek",display:"0308-1112238"}};
+function defaultDestination(lines){
+ lines=lines||cart;
+ return lines.some(c=>isCafeId(c.id))?"cafe":"restaurant"}
+function urlDestination(){
+ try{const d=new URLSearchParams(location.search).get("dest");
+  return DESTINATIONS[d]?d:null}catch(e){return null}}
+let destTouched=false;
+function chosenDestination(){
+ const r=typeof document!=="undefined"&&document.querySelector('input[name="dest"]:checked');
+ return (r&&DESTINATIONS[r.value])?r.value:(urlDestination()||defaultDestination())}
+function syncDestination(){
+ if(typeof document==="undefined")return;
+ const radios=[...document.querySelectorAll('input[name="dest"]')];
+ if(!radios.length)return;
+ if(!destTouched){const want=urlDestination()||defaultDestination();
+  radios.forEach(r=>r.checked=r.value===want)}
+ const hasCafe=cart.some(c=>isCafeId(c.id)),hasFood=cart.some(c=>!isCafeId(c.id));
+ const d=DESTINATIONS[chosenDestination()];
+ radios.forEach(r=>r.closest(".destOpt")?.classList.toggle("picked",r.checked));
+ const note=document.getElementById("destNote");
+ if(note)note.textContent=!cart.length
+  ? "Order kahan bhejna hai, aap khud chunein."
+  : hasCafe&&hasFood
+   ? "Mixed cart hai (cafe + restaurant) \u2014 pura order ek hi WhatsApp par jayega: "+d.name+" "+d.display+". Badalna ho to upar doosra option chunein."
+   : hasCafe ? "Cafe items hain, is liye Fredez Cafe ("+DESTINATIONS.cafe.display+") pehle se chuna hua hai."
+   : "Restaurant items hain, is liye Fried Deek ("+DESTINATIONS.restaurant.display+") pehle se chuna hua hai.";
+ const btn=document.getElementById("orderBtn");
+ if(btn)btn.textContent="Order on WhatsApp \u2192 "+d.name+" "+d.display}
+document.addEventListener("change",e=>{
+ if(e.target&&e.target.name==="dest"){destTouched=true;syncDestination()}});
+function orderMessage(details,destKey,lines){
+ details=details||{}; lines=lines||cart;
+ const d=DESTINATIONS[destKey]||DESTINATIONS[defaultDestination(lines)];
+ const line=c=>{const i=byId(c.id),v=i.variants[c.v];
+  return "\u2022 "+c.qty+" x "+i.name+" ("+v[0]+") \u2014 "+rs(v[1]*c.qty)};
+ const cafe=lines.filter(c=>isCafeId(c.id)),food=lines.filter(c=>!isCafeId(c.id));
+ const total=lines.reduce((a,c)=>{const i=byId(c.id);return i?a+i.variants[c.v][1]*c.qty:a},0);
+ const body=(cafe.length&&food.length)
+  ? ["\u2014 FREDEZ CAFE \u2014",...cafe.map(line),"","\u2014 FRIED DEEK \u2014",...food.map(line)]
+  : lines.map(line);
+ /* never promise cafe delivery/timings we do not know; restaurant free
+    home delivery is printed on its menu */
+ const delivery=cafe.length
+  ? "Please confirm delivery / pickup, any charges and timings."
+  : "Delivery: Free Home Delivery (as advertised \u2014 please confirm my area)";
+ const payment=cafe.length?"Payment: Cash (please confirm)":"Payment: Cash on Delivery";
+ return ["Assalam-o-Alaikum "+d.name+"! I want to place an order"+
+   (cafe.length&&food.length?" (Fredez Cafe + Fried Deek)":"")+":","",
+  ...body,"","Total: "+rs(total),delivery,payment,"",
+  "Name: "+(details.name||""),"Phone: "+(details.phone||""),
+  "Address: "+(details.address||""),
+  details.notes?"Notes: "+details.notes:""].filter(Boolean).join("\n")}
+function orderWhatsAppUrl(details,destKey,lines){
+ const d=DESTINATIONS[destKey]||DESTINATIONS[defaultDestination(lines)];
+ return "https://wa.me/"+d.wa+"?text="+encodeURIComponent(orderMessage(details,d.key,lines))}
 const form=document.getElementById("orderForm");
 if(form)form.addEventListener("submit",e=>{e.preventDefault(); if(!cart.length){toast("Cart is empty");return}
  const f=new FormData(form);
- const lines=cart.map(c=>{const i=byId(c.id),v=i.variants[c.v];return `• ${c.qty} x ${i.name} (${v[0]}) — ${rs(v[1]*c.qty)}`});
- const msg=["Assalam-o-Alaikum Fried Deek! I want to place an order:","",...lines,"",`Total: ${rs(cartTotal())}`,"Delivery: Free Home Delivery (as advertised — please confirm my area)","Payment: Cash on Delivery","",`Name: ${f.get("name")}`,`Phone: ${f.get("phone")}`,`Address: ${f.get("address")}`,f.get("notes")?`Notes: ${f.get("notes")}`:""].filter(Boolean).join("\n");
+ const url=orderWhatsAppUrl({name:f.get("name"),phone:f.get("phone"),
+  address:f.get("address"),notes:f.get("notes")},chosenDestination());
  const ok=document.getElementById("success"); if(ok)ok.classList.add("show");
- setTimeout(()=>{window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,"_blank");
+ setTimeout(()=>{window.open(url,"_blank");
   setTimeout(()=>ok&&ok.classList.remove("show"),1600)},650);});
 
 /* ---- Deeky Pro: professional menu-trained assistant (no external AI API) ----
@@ -524,7 +597,7 @@ function initChat(){
  setChips(CHIPS.home)}
 
 renderCount();renderCart();initCartMenus();initChat();
-if(typeof module!=="undefined")module.exports={answer,answerRich,cartTotal,addToCartById,findItems,parseCartItems,clearCart,removeCartLines,removeManyReply,cartKey,CTX,getCart:()=>cart};
+if(typeof module!=="undefined")module.exports={answer,answerRich,cartTotal,addToCartById,findItems,parseCartItems,clearCart,removeCartLines,removeManyReply,cartKey,CTX,getCart:()=>cart,cafeItems,allItems,byId,isCafeId,DESTINATIONS,defaultDestination,chosenDestination,orderMessage,orderWhatsAppUrl,renderCart,syncDestination,setCart:c=>{cart=c}};
 
 /* ===== v2 motion: loader, scroll reveal, 3D tilt, ripple, fly-to-cart =====
    Transform/opacity only; tilt+float off on touch and reduced-motion. */
@@ -696,3 +769,20 @@ initPromo();
 (function(){if(typeof location==="undefined")return; const id=(location.hash||"").slice(1); if(!id)return;
  const tab=document.querySelector('[data-filter="'+CSS.escape(id)+'"]');
  if(tab){tab.click(); setTimeout(()=>document.querySelector(".cats")?.scrollIntoView({behavior:REDUCED?"auto":"smooth"}),60)}})();
+
+/* ===== Fredez Cafe entry: soft steam transition into the cafe =====
+   Normal click only (ctrl/cmd/middle-click and reduced-motion navigate as
+   usual); a warm steam veil rises, then cafe.html opens. Never traps: the
+   navigation timer is fixed and short. */
+(function(){if(typeof document==="undefined")return;
+ document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("[data-cafe-go]");
+  if(!a||REDUCED||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return;
+  e.preventDefault();
+  let veil=document.getElementById("cafeVeil");
+  if(!veil){veil=document.createElement("div");veil.id="cafeVeil";veil.setAttribute("aria-hidden","true");
+   veil.innerHTML='<span class="veilSteam"><i></i><i></i><i></i><i></i><i></i></span>'+
+    '<b>FREDEZ</b><small>CAFE \u00b7 A LITTLE COFFEE, A LOT OF HAPPINESS</small>';
+   document.body.append(veil)}
+  requestAnimationFrame(()=>veil.classList.add("show"));
+  setTimeout(()=>{location.href=a.getAttribute("href")||"cafe.html"},680)})})();

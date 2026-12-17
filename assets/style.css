@@ -552,3 +552,97 @@ footer .cols{gap:40px;margin-bottom:26px}
 @media(max-width:640px){.cartItem{gap:9px;flex-wrap:wrap;padding:12px 6px}
  .cartInfo{flex:1 1 46%}.cartLine{margin-left:auto}
  .selActions .removeSel{padding:8px 12px}}
+
+/* ===== Fredez Cafe entry + socials + checkout destination =====
+   Cafe browns/cream/gold deliberately contrast the restaurant theme.
+   Pill placement: right side ABOVE the WhatsApp button (WhatsApp: bottom 18px
+   + 58px tall = top edge 76px; pill bottom 88px). Deeky is bottom-LEFT, so
+   on a 360px phone the three floating controls never overlap. */
+nav a.navCafe{color:#e3c07f;border:1px solid rgba(227,192,127,.45);padding:6px 14px;border-radius:999px;
+ background:rgba(58,37,20,.55)}
+nav a.navCafe:hover{color:#f7ead9;border-color:#e3c07f}
+.socials{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.social{display:inline-flex!important;align-items:center;gap:9px;margin:0!important;padding:9px 15px;
+ border:1px solid var(--line);border-radius:999px;font-weight:800;font-size:.86rem;text-decoration:none;
+ background:rgba(255,255,255,.05);transition:.2s}
+.social svg{width:18px;height:18px;color:#e3c07f;flex:none}
+.social:hover{border-color:#e3c07f;transform:translateY(-2px)}
+.siteBadge{font-size:.62rem;font-weight:950;letter-spacing:.07em;text-transform:uppercase;vertical-align:2px;
+ padding:3px 8px;border-radius:999px;background:rgba(226,35,26,.20);color:#ffb3a8;white-space:nowrap}
+.siteBadge.cafe{background:rgba(227,192,127,.18);color:#e3c07f}
+.destBox{border:1px solid var(--line);border-radius:16px;padding:14px;margin:20px 0 6px}
+.destBox legend{font-weight:900;font-size:.88rem;padding:0 8px}
+.destOpt{display:flex;gap:12px;align-items:center;margin:8px 0;padding:13px 15px;cursor:pointer;
+ border:1px solid var(--line);border-radius:14px;transition:.18s;font-size:1rem}
+.destOpt input{width:20px;height:20px;flex:none;accent-color:#e2231a;margin:0}
+.destOpt.cafe input{accent-color:#c08a4e}
+.destOpt b{display:block}.destOpt small{color:var(--muted);font-weight:700}
+.destOpt.picked{border-color:var(--yellow);background:rgba(255,194,14,.08)}
+.destOpt.cafe.picked{border-color:#e3c07f;background:rgba(227,192,127,.12)}
+.destNote{color:var(--muted);font-size:.86rem;margin:10px 2px 2px}
+
+.cafeHome{position:relative;overflow:hidden;border-block:1px solid rgba(216,178,124,.30);
+ background:
+  radial-gradient(760px 420px at 88% 0%,rgba(192,138,78,.34),transparent 62%),
+  radial-gradient(640px 420px at 0% 100%,rgba(122,78,42,.36),transparent 60%),
+  linear-gradient(135deg,#2c1a0b,#1d1005 60%,#251407);color:#f7ead9}
+.cafeHomeGrid{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+.cafeEyebrow{color:#e3c07f;font-weight:800;letter-spacing:.22em;font-size:.74rem;text-transform:uppercase}
+.cafeHomeTitle{font-family:"Playfair Display",Georgia,serif;font-size:clamp(2.3rem,5vw,3.6rem);
+ line-height:1.05;margin:.18em 0;font-weight:700}
+.cafeHomeTitle em{font-style:italic;color:#e3c07f}
+.cafeHomeLead{color:#cdb29a;font-size:1.04rem;max-width:540px;line-height:1.65}
+.cafeHomeChips{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.cafeHomeChips span{border:1px solid rgba(216,178,124,.35);color:#d9bd9c;padding:7px 13px;border-radius:999px;
+ font-size:.8rem;font-weight:800;background:rgba(247,234,217,.05)}
+.cafeBtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:900;
+ padding:13px 22px;border-radius:999px;font-size:.95rem;color:#2a180a;position:relative;overflow:hidden;
+ background:linear-gradient(135deg,#e3c07f,#c08a4e);box-shadow:0 12px 28px rgba(192,138,78,.30);transition:.2s}
+.cafeBtn:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.cafeBtn.ghost{background:rgba(247,234,217,.06);color:#f7ead9;border:1px solid rgba(216,178,124,.4);box-shadow:none}
+.cafeHomeImg{position:relative;display:block;border-radius:26px;max-width:520px;justify-self:end;width:100%;
+ box-shadow:0 34px 80px rgba(0,0,0,.55),0 0 0 1px rgba(216,178,124,.35);transition:transform .25s}
+.cafeHomeImg img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:26px}
+.cafeSteam{position:absolute;left:50%;top:-14px;transform:translateX(-50%);display:flex;gap:13px;pointer-events:none}
+.cafeSteam i,.cafePillSteam i,.veilSteam i{display:block;width:6px;height:38px;border-radius:99px;
+ background:linear-gradient(180deg,transparent,rgba(247,234,217,.9),transparent);filter:blur(1.5px);
+ opacity:0;animation:cafeSteamCurl 2.6s ease-in-out infinite}
+.cafeSteam i:nth-child(2),.cafePillSteam i:nth-child(2),.veilSteam i:nth-child(2){animation-delay:.7s}
+.cafeSteam i:nth-child(3),.cafePillSteam i:nth-child(3),.veilSteam i:nth-child(3){animation-delay:1.3s}
+@keyframes cafeSteamCurl{0%{transform:translateY(8px) scaleY(.6);opacity:0}35%{opacity:.9}
+ 70%{transform:translateY(-8px) translateX(4px) scaleY(1.05);opacity:.55}
+ 100%{transform:translateY(-18px) translateX(-3px) scaleY(1.2);opacity:0}}
+
+#cafePill{position:fixed;right:18px;bottom:88px;z-index:82;display:flex;align-items:center;gap:11px;
+ height:60px;padding:5px 18px 5px 6px;border-radius:999px;text-decoration:none;color:#f7ead9;
+ background:linear-gradient(140deg,rgba(92,60,32,.90),rgba(36,20,8,.94));
+ border:1px solid rgba(227,192,127,.55);backdrop-filter:blur(14px);
+ animation:cafePillFloat 5.5s ease-in-out infinite,cafePillGlow 3.4s ease-in-out infinite;transition:transform .2s}
+#cafePill:hover{transform:translateY(-2px) scale(1.04)}
+@keyframes cafePillFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes cafePillGlow{0%,100%{box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 0 rgba(227,192,127,0),inset 0 1px 0 rgba(247,234,217,.35)}
+ 50%{box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 28px 4px rgba(227,192,127,.42),inset 0 1px 0 rgba(247,234,217,.35)}}
+.cafePillCup{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%;color:#2a180a;
+ background:radial-gradient(circle at 32% 28%,#f3dcb2,#e3c07f 55%,#c08a4e)}
+.cafePillCup svg{width:29px;height:29px}
+.cafePillSteam{position:absolute;left:30px;top:-13px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
+.cafePillSteam i{width:4px;height:19px}
+.cafePillText b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:1rem;line-height:1.1}
+.cafePillText small{color:#d9bd9c;font-size:.68rem;letter-spacing:.05em;white-space:nowrap}
+#cafeVeil{position:fixed;inset:0;z-index:300;display:grid;place-content:center;justify-items:center;gap:8px;
+ text-align:center;color:#f7ead9;opacity:0;visibility:hidden;pointer-events:none;
+ background:radial-gradient(700px 460px at 50% 38%,rgba(192,138,78,.45),transparent 65%),
+  linear-gradient(180deg,rgba(42,24,10,.94),rgba(22,12,4,.98));transition:opacity .55s ease,visibility .55s}
+#cafeVeil.show{opacity:1;visibility:visible;pointer-events:auto}
+#cafeVeil b{font-family:"Playfair Display",Georgia,serif;font-size:2.2rem;letter-spacing:.36em;text-indent:.36em}
+#cafeVeil small{color:#e3c07f;font-size:.66rem;letter-spacing:.28em;font-weight:800;padding:0 20px}
+.veilSteam{display:flex;gap:14px;margin-bottom:6px}.veilSteam i{width:8px;height:64px}
+.veilSteam i:nth-child(4){animation-delay:.4s}.veilSteam i:nth-child(5){animation-delay:1s}
+@media(max-width:900px){.cafeHomeGrid{grid-template-columns:1fr;gap:34px}.cafeHomeImg{justify-self:start;max-width:none}}
+@media(max-width:640px){
+ /* Deeky bottom-left (12px, ~56px tall), WhatsApp bottom-right 18px+58px,
+    pill above WhatsApp at 86px: no stacking, nothing covered */
+ #cafePill{right:12px;bottom:86px;height:54px;padding:4px 15px 4px 5px}
+ .cafePillCup{width:44px;height:44px}.cafePillText small{display:none}
+ .cafePillText b{font-size:.95rem}}
+@media(prefers-reduced-motion:reduce){#cafePill,.cafeSteam i,.cafePillSteam i{animation:none!important}}
