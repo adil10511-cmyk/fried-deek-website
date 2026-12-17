@@ -213,3 +213,27 @@ footer{background:rgba(14,4,3,.92)}
  #chatPanel{left:0;right:0;bottom:0;width:100vw;height:92dvh;border-radius:26px 26px 0 0}
  #botFab{left:12px;bottom:12px}.botLabel{display:none}#botFab{padding:5px}
  .chatCards{margin-left:0}.msgWrap{max-width:86%}}
+
+/* ⋮ three-dots cart menu */
+.cartMenuWrap{position:relative;display:inline-flex;flex:0 0 auto}
+.cartDots{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,194,14,.4);
+ background:rgba(255,255,255,.07);color:#fff;font-size:1.25rem;line-height:1;cursor:pointer;
+ display:grid;place-items:center;transition:.18s}
+.cartDots:hover,.cartDots[aria-expanded="true"]{background:#ffc20e;color:#2b1500;transform:translateY(-1px)}
+.cartMenu{position:absolute;right:0;top:calc(100% + 10px);z-index:90;min-width:212px;padding:7px;
+ display:flex;flex-direction:column;gap:2px;border-radius:17px;
+ background:linear-gradient(175deg,rgba(48,20,13,.99),rgba(22,9,6,.99));
+ border:1px solid rgba(255,194,14,.35);box-shadow:0 26px 60px rgba(0,0,0,.62);
+ animation:msgIn .2s cubic-bezier(.2,.9,.3,1.1) both}
+.cartMenu[hidden]{display:none}
+.cartMenu button{text-align:left;border:0;background:none;color:#fff;font:750 .92rem Inter,sans-serif;
+ padding:12px 13px;border-radius:11px;cursor:pointer;min-height:44px}
+.cartMenu button:hover:not([disabled]){background:rgba(255,194,14,.14)}
+.cartMenu button.danger{color:#ff8a7a}
+.cartMenu button.danger:hover:not([disabled]){background:rgba(226,35,26,.2);color:#ffb0a5}
+.cartMenu button[disabled]{opacity:.45;cursor:not-allowed}
+.cartMenuHead{padding:9px 13px 5px;font:850 .85rem Inter,sans-serif;color:#ffc20e}
+.cartBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 2px}
+.cartBar b{font:900 1.05rem Archivo,sans-serif;letter-spacing:.01em}
+header .cartMenuWrap{margin-left:-14px}
+@media(max-width:640px){.cartDots{width:36px;height:36px}.cartMenu{min-width:200px}.nav{gap:12px}header .cartMenuWrap{margin-left:-6px}.cartlink{padding:9px 12px}}
