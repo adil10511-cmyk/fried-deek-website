@@ -136,7 +136,7 @@ def page(fn, title, desc, body, current=''):
 
 allitems = [i for c in cats for i in c['items']]
 find = lambda n: next(i for i in allitems if i['name'] == n)
-featured = ''.join(card(find(n)) for n in ['Zinger Burger','Crown Crust','Tower Burger','Bihari Kabab Pratha','Loaded Fries','WOW Meal'])
+featured = ''.join(card(find(n)) for n in ['Zinger Burger','Crown Crust','Tower Burger','Bihari Kabab Pratha','Loaded Fries','Korean Wings','Chicken Tikka','WOW Meal'])
 meals_strip = ''.join(card(i) for c in cats if c['id'] == 'meals' for i in c['items'])
 # round category tiles (clean, KFC-inspired) — tap opens the menu filtered to that category
 tiles = ''.join(
@@ -156,7 +156,7 @@ page('index.html','Fried Deek Lahore | Burgers, Pizza & Free Home Delivery — O
 <section><div class="wrap grid2"><div class="heroImg"><img src="images/photos/pizza-crown.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
 <div><div class="eyebrow">How ordering works</div><h2>Three taps. Hot food.</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery, free home delivery. Questions? Tap Deeky, our assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>""", 'index.html')
 
-menu_body = '''<section><div class="wrap"><div class="eyebrow">Fried Deek Menu</div><h1 style="font-size:clamp(2.4rem,6vw,4rem)">The full <em>menu</em></h1><p class="lead">Burgers, pizza, wraps, wings, fries, pasta, sandwiches, meals and drinks — with prices from our menu.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">'''
+menu_body = '''<section><div class="wrap"><div class="eyebrow">Fried Deek Menu</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">The full <em>menu</em></h1><p class="lead">Burgers, pizza, wraps, wings, fries, pasta, sandwiches, meals and drinks — with prices from our menu.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">'''
 menu_body += '<div class="cats" role="tablist"><button class="tab active" data-filter="all">All</button>' + ''.join(
     f'<button class="tab" data-filter="{c["id"]}">{E(c["name"])}</button>' for c in cats) + '</div>'
 for c in cats:
@@ -166,7 +166,7 @@ page('menu.html','Fried Deek Menu with Prices | Burgers, Pizza, Wings & Pasta �
  'Full Fried Deek menu with prices: Zinger Burger Rs. 390, Crown Crust pizza, Family Meal Rs. 2,900, Bihari Kabab Pratha, wings, pasta, sandwiches and drinks. Order on WhatsApp.',
  menu_body + '</div></section>', 'menu.html')
 
-b = '<section><div class="wrap"><div class="eyebrow">Save more, eat more</div><h1 style="font-size:clamp(2.4rem,6vw,4rem)">Meals & <em>combos</em></h1><p class="lead">The Family Meal, WOW Meal and combos — exactly as printed on the menu.</p>'
+b = '<section><div class="wrap"><div class="eyebrow">Save more, eat more</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Meals & <em>combos</em></h1><p class="lead">The Family Meal, WOW Meal and combos — exactly as printed on the menu.</p>'
 for c in [c for c in cats if c['id'] in ('meals','coming-soon')]:
     b += f'<div class="catHead"><span>●</span><h2>{E(c["name"])}</h2></div><div class="grid">' + ''.join(card(i) for i in c['items']) + '</div>'
 page('deals.html','Fried Deek Meals & Combos | Family Meal Rs. 2,900, WOW Meal, Combos',
@@ -174,7 +174,7 @@ page('deals.html','Fried Deek Meals & Combos | Family Meal Rs. 2,900, WOW Meal, 
 
 page('about.html','About Fried Deek | Premium Quality Foods, Mall Road Lahore',
  'About Fried Deek — Premium Quality Foods at Mall Road, Near Anarkali, Lahore. Flavor on your terms: burgers, pizza, pratha wraps and wings.', f'''
-<section><div class="wrap grid2"><div><div class="eyebrow">Our story</div><h1 style="font-size:clamp(2.4rem,6vw,4rem)">Premium quality. <em>Your terms.</em></h1>
+<section><div class="wrap grid2"><div><div class="eyebrow">Our story</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Premium quality. <em>Your terms.</em></h1>
 <p class="lead">Fried Deek is built on a simple promise: <b>flavor on your terms.</b> Crispy fried chicken, juicy chapli and zinger burgers, desi Bihari Kabab Pratha, Korean and grilled wings, fourteen pizzas, pasta and sandwiches.</p>
 <p class="lead">Whether it is a quick Patty Burger, a loaded Crown Crust, or the Family Meal for everyone, the menu is made for every appetite and every budget — with free home delivery and ordering as easy as a WhatsApp message.</p>
 <div class="notice"><b>Find us:</b> {ADDRESS}<br>WhatsApp 0308-1112238 · Call 042-37244411</div></div>
@@ -182,22 +182,22 @@ page('about.html','About Fried Deek | Premium Quality Foods, Mall Road Lahore',
 
 page('reviews.html','Fried Deek Reviews | Share Your Experience',
  'Tried Fried Deek? Share your real review on WhatsApp. Genuine customer reviews will be published here.', f'''
-<section><div class="wrap"><div class="eyebrow">Reviews</div><h1 style="font-size:clamp(2.4rem,6vw,4rem)">Your words, <em>not fake ones.</em></h1>
+<section><div class="wrap"><div class="eyebrow">Reviews</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Your words, <em>not fake ones.</em></h1>
 <p class="lead">We will not invent five-star reviews. Real customer reviews will appear here as they come in — and yours can be the first.</p>
-<div class="grid"><div class="card tilt reveal"><div class="cardBody"><h3>Review on WhatsApp</h3><p>Tell us what you ordered and how it tasted. With your permission, we will publish your name and review here.</p><a class="btn green" href="{WA}?text=Assalam-o-Alaikum!%20Mera%20Fried%20Deek%20review%3A%20" target="_blank" rel="noopener">Send a review</a></div></div>
+<div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>Review on WhatsApp</h3><p>Tell us what you ordered and how it tasted. With your permission, we will publish your name and review here.</p><a class="btn green" href="{WA}?text=Assalam-o-Alaikum!%20Mera%20Fried%20Deek%20review%3A%20" target="_blank" rel="noopener">Send a review</a></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Google reviews</h3><p>Once a Google Business Profile is verified, the direct Google review link will be added here.</p></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Something wrong?</h3><p>Cold fries or a missing drink? Message us directly and give the restaurant a chance to fix it.</p><a class="btn ghost" href="contact.html">Contact us</a></div></div></div></div></section>''', 'reviews.html')
 
 page('contact.html','Contact Fried Deek Lahore | WhatsApp 0308-1112238, Free Home Delivery',
  'Contact Fried Deek, Mall Road Near Anarkali Lahore: WhatsApp 0308-1112238 or call 042-37244411 for free home delivery.', f'''
-<section><div class="wrap"><div class="eyebrow">Contact</div><h1 style="font-size:clamp(2.4rem,6vw,4rem)">Talk to <em>Fried Deek</em></h1>
-<div class="grid"><div class="card tilt reveal"><div class="cardBody"><h3>WhatsApp orders &amp; chat</h3><p>Fastest way to order or confirm your delivery area.</p><h3>0308-1112238</h3><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener">Chat now</a></div></div>
+<section><div class="wrap"><div class="eyebrow">Contact</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Talk to <em>Fried Deek</em></h1>
+<div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>WhatsApp orders &amp; chat</h3><p>Fastest way to order or confirm your delivery area.</p><h3>0308-1112238</h3><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener">Chat now</a></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Call the restaurant</h3><p>Landline for orders and enquiries.</p><h3>042-37244411</h3><a class="btn" href="tel:+924237244411">Call now</a></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Visit us</h3><p>{ADDRESS}</p><p>Free Home Delivery — please confirm your area on WhatsApp.</p></div></div></div></div></section>''', 'contact.html')
 
 page('checkout.html','Order Online | Fried Deek Checkout',
  'Complete your Fried Deek order and send it directly on WhatsApp. Cash on Delivery and free home delivery.', '''
-<section><div class="wrap grid2" style="align-items:start"><div><div class="eyebrow">Checkout</div><h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Your <em>order</em></h1><div id="cartItems"></div>
+<section><div class="wrap grid2" style="align-items:start"><div><div class="eyebrow">Checkout</div><h1 style="font-size:clamp(1.85rem,5vw,2.6rem)">Your <em>order</em></h1><div id="cartItems"></div>
 <div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div><p class="lead">Delivery: Free Home Delivery — the restaurant will confirm your area on WhatsApp.</p></div>
 <form id="orderForm" class="card"><div class="cardBody"><h2>Delivery details</h2>
 <label for="name">Your name</label><input id="name" name="name" required autocomplete="name">

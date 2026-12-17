@@ -331,3 +331,106 @@ footer{padding:80px 0 120px} footer .cols{gap:56px;margin-bottom:36px}
 @media(max-width:640px){#botWrap{left:12px;bottom:12px}
  #botFab{height:52px;padding:5px 17px 5px 6px;font-size:.92rem}
  #botFab .botLabel{display:block}.chatIcon{width:40px;height:40px}}
+
+/* ===== v7: balanced compact scale (Adil: cards were too big) =====
+   KFC-app proportions: smaller cards, more items per screen, space kept. */
+section{padding:72px 0}
+h2{font-size:clamp(1.65rem,3vw,2.25rem)}
+.lead{font-size:1rem}
+.sectionHead{margin-bottom:36px}
+.btns.centre{margin-top:32px}
+.btn{padding:12px 19px;font-size:.95rem}
+.grid{grid-template-columns:repeat(4,1fr);gap:20px}
+.mealsGrid{grid-template-columns:repeat(4,1fr)}
+.infoGrid{grid-template-columns:repeat(3,1fr)}
+.grid2{gap:48px}
+.card{border-radius:18px}
+.cardImg{border-radius:18px 18px 0 0;aspect-ratio:3/2}
+.cardImg .tag{top:9px;left:9px;font-size:.64rem;padding:3px 8px}
+.cardBody{padding:14px 16px 16px;gap:6px}
+.card h3{font-size:1rem;line-height:1.22}
+.card p{font-size:.85rem;line-height:1.45}
+.grid:not(.infoGrid) .card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.priceRow{padding-top:10px;margin-top:6px;gap:8px}
+.price{font-size:.98rem;white-space:nowrap}
+.price small{font-size:.66rem}
+.add{min-height:40px;padding:8px 12px;font-size:.82rem;white-space:nowrap}
+.sizeLbl{font-size:.68rem;margin-top:4px}
+.sizeSel{min-height:40px;padding:7px 9px;font-size:.84rem;border-radius:10px}
+.catHead{margin-top:48px}
+.search{padding:13px 17px;font-size:.96rem}
+.tab{padding:8px 14px;font-size:.86rem}
+/* banner: present, not giant */
+.promo{padding:22px 0 4px}
+.promoFrame{border-radius:26px}
+.promoSlide{gap:34px;padding:42px 54px 58px;min-height:350px}
+.promoTitle{font-size:clamp(2.1rem,4.4vw,3.5rem)}
+.promoText .lead{font-size:1rem}
+.promoRow{margin-top:22px;gap:14px}
+.promoBadge{font-size:1.08rem;padding:10px 17px}
+.promoBtn{padding:13px 23px;font-size:.98rem}
+.promoImg{border-radius:20px}
+.promoImg img{height:272px}
+/* categories / other imagery */
+.catsSection{padding:56px 0 14px}
+.catTiles{gap:26px 16px}
+.catTile{gap:10px;font-size:.88rem}
+.catTileImg{width:108px;height:108px}
+.heroImg{max-width:500px;border-radius:22px}
+.heroImg img{aspect-ratio:3/2}
+footer{padding:56px 0 104px}
+footer .cols{gap:40px;margin-bottom:26px}
+.total{font-size:1.22rem;padding:16px 0}
+
+@media(min-width:641px) and (max-width:1080px){
+ .grid,.mealsGrid{grid-template-columns:repeat(3,1fr);gap:16px}
+ .infoGrid{grid-template-columns:repeat(3,1fr)}
+ .promoSlide{padding:36px 40px 54px;min-height:320px}
+ .promoImg img{height:240px}
+ .catTileImg{width:92px;height:92px}}
+@media(max-width:850px){
+ .grid2{grid-template-columns:1fr}
+ .heroImg{max-width:none}
+ section{padding:52px 0}}
+@media(max-width:640px){
+ .wrap{padding:0 16px}
+ section{padding:46px 0}
+ h2{font-size:1.55rem}
+ .lead{font-size:.94rem}
+ .sectionHead{margin-bottom:26px}
+ /* 2 compact cards per row, like food apps — still readable, 40px taps */
+ .grid,.mealsGrid{grid-template-columns:repeat(2,1fr);gap:12px}
+ .infoGrid{grid-template-columns:1fr;gap:14px}
+ .card{border-radius:15px}
+ .cardImg{border-radius:15px 15px 0 0;aspect-ratio:3/2}
+ .cardImg .tag{top:7px;left:7px;font-size:.58rem;padding:2px 7px}
+ .cardBody{padding:10px 11px 12px;gap:5px}
+ .infoGrid .cardBody{padding:16px 18px 18px}
+ .card h3{font-size:.9rem}
+ .card p{font-size:.78rem;line-height:1.4}
+ .infoGrid .card p{font-size:.9rem}
+ .sizeLbl{font-size:.62rem}
+ .sizeSel{font-size:.8rem;padding:7px 6px}
+ .priceRow{flex-direction:column;align-items:stretch;gap:8px;padding-top:9px}
+ .price{font-size:.95rem}
+ .price small{display:inline;margin-right:6px}
+ .add{width:100%;min-height:40px;padding:8px 6px;font-size:.82rem}
+ /* banner fits the screen with the next section peeking in */
+ .promo{padding:12px 0 0}
+ .promoFrame{border-radius:20px}
+ .promoSlide{gap:16px;padding:20px 20px 48px}
+ .promoImg img{height:152px}
+ .promoTitle{font-size:1.78rem;margin:.12em 0 .22em}
+ .promoText .lead{font-size:.92rem;line-height:1.5}
+ .promoRow{margin-top:16px;gap:10px}
+ .promoBadge{font-size:.95rem;padding:8px 14px}
+ .promoBtn{padding:11px 19px;font-size:.92rem;min-height:44px}
+ .promoDots{bottom:14px}
+ .catsSection{padding:40px 0 4px}
+ .catTiles{grid-template-columns:repeat(4,1fr);gap:20px 8px}
+ .catTileImg{width:76px;height:76px;border-width:2px}
+ .catTile{font-size:.72rem;line-height:1.15;gap:8px}
+ .catHead{margin-top:36px}
+ .btns.centre{margin-top:24px}
+ footer{padding:44px 0 96px}
+ .heroGrid{padding-top:32px}}
