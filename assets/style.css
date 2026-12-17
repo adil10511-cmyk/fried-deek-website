@@ -862,3 +862,42 @@ footer h3{color:var(--cream)} footer a:hover{color:var(--gold)}
  #waFab{width:52px;height:52px;bottom:auto;right:auto}
  body[data-page="checkout.html"] #waFab{display:none}}
 @media(prefers-reduced-motion:reduce){#waFab{animation:none!important}}
+
+/* ===== Adil's two-option dock: Deeky AI bot hung directly above Fredez Cafe =====
+   One intentional vertical stack bottom-right on every restaurant page:
+   top row [Deeky pill][WhatsApp], directly below [Fredez Cafe pill], same
+   width, small gap. Customer sees two clear options together: bot on karna
+   hai, ya cafe mein jana hai. Whole dock floats as one piece (children no
+   longer bob against each other); no pulse ring around it. Desktop drag of
+   Deeky moves the whole dock; mobile fixed, compact, cafe visible again. */
+#botWrap{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:238px;
+ right:18px;left:auto;bottom:calc(18px + env(safe-area-inset-bottom,0px));
+ animation:dockFloat 4.4s ease-in-out infinite}
+@keyframes dockFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#botWrap.dragging,#botWrap.chatOpen{animation:none}
+.dockTop{display:flex;align-items:center;gap:10px}
+#botFab{flex:1;min-width:0;animation:deekyRing 7s linear infinite}
+#botFab:hover{transform:translateY(-2px) scale(1.02)}
+.botHint{display:none} /* fixed-width dock: two clear options, no growing label */
+#waFab{animation:none}
+#cafePill{position:relative;right:auto;bottom:auto;z-index:auto;width:100%;
+ box-sizing:border-box;height:58px;justify-content:flex-start;
+ animation:cafePillGlow 3.4s ease-in-out infinite}
+#cafePill:hover{transform:translateY(-2px) scale(1.02)}
+.cafePillSteam{top:-9px}.cafePillSteam i{height:15px}
+#botWrap.dragging #cafePill{animation:none}
+footer{padding-bottom:180px}
+@media(max-width:640px){
+ #botWrap{width:198px;gap:8px;right:14px;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+ #cafePill{display:flex!important;height:52px;padding:4px 14px 4px 5px}
+ .cafePillCup{width:42px;height:42px}.cafePillCup svg{width:26px;height:26px}
+ .cafePillText b{font-size:.94rem;white-space:nowrap}
+ #botFab{height:54px;padding:5px 12px 5px 6px;gap:9px}
+ #waFab{width:52px;height:52px}
+ footer{padding-bottom:196px}
+ /* checkout mobile: order CTA must stay clear — bot only, no cafe/WhatsApp */
+ body[data-page="checkout.html"] #cafePill,
+ body[data-page="checkout.html"] #waFab{display:none!important}
+ body[data-page="checkout.html"] #botWrap{width:152px}}
+@media(prefers-reduced-motion:reduce){#botWrap{animation:none!important}}

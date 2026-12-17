@@ -9,7 +9,7 @@ Menu text is rendered into static HTML so Google can read it.
 """
 import json, html, pathlib, datetime, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from cafe_build import build_cafe, cafe_home_section, cafe_pill, socials
+from cafe_build import build_cafe, cafe_home_section, cafe_pill, socials, WA_ICON
 R = pathlib.Path(__file__).resolve().parent.parent
 data = json.loads((R / 'data/menu.json').read_text()); cats = data['categories']
 cafe = json.loads((R / 'data/cafe-menu.json').read_text()); cafe_cats = cafe['categories']
@@ -75,11 +75,12 @@ def card(i):
             f'data-search="{E((i["name"]+" "+i["desc"]).lower())}">{img}'
             f'<div class="cardBody"><h3>{E(i["name"])}</h3><p>{E(i["desc"])}</p>{action}</div></article>')
 
-BOT='''<div id="botWrap">
-<button id="botFab" aria-label="Chat with Deeky, the Fried Deek assistant. Drag to move it anywhere">
+BOT=f'''<div id="botWrap">
+<div class="dockTop"><button id="botFab" aria-label="Chat with Deeky, the Fried Deek assistant. Drag to move it anywhere">
 <span class="chatIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><i class="chatSpark" aria-hidden="true">✦</i><i class="chatOnline"></i></span>
 <span class="botLabel">Deeky</span><span class="botHint">Order help</span></button>
-<a class="fab" id="waFab" href="https://wa.me/923081112238?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg></a>
+<a class="fab" id="waFab" href="https://wa.me/923081112238?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">{WA_ICON}</a></div>
+{cafe_pill()}
 <div id="botTip" hidden><span>Need help ordering?</span><button id="botTipClose" aria-label="Dismiss">×</button></div>
 </div>
 <div id="chatPanel" role="dialog" aria-label="Deeky, Fried Deek assistant">
@@ -166,7 +167,7 @@ page('index.html','Fried Deek Lahore | Burgers, Pizza & Free Home Delivery — O
 <section class="alt"><div class="wrap"><div class="sectionHead"><div class="eyebrow">Save more, eat more</div><h2>Meals &amp; combos</h2></div><div class="grid mealsGrid">{meals_strip}</div></div></section>
 {cafe_home_section()}
 <section><div class="wrap grid2"><div class="heroImg"><img src="images/photos/pizza-crown.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
-<div><div class="eyebrow">How ordering works</div><h2>Three taps. Hot food.</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery, free home delivery. Questions? Tap Deeky, our assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>{cafe_pill()}""", 'index.html')
+<div><div class="eyebrow">How ordering works</div><h2>Three taps. Hot food.</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery, free home delivery. Questions? Tap Deeky, our assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>""", 'index.html')
 
 menu_body = '''<section><div class="wrap"><div class="eyebrow">Fried Deek Menu</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">The full <em>menu</em></h1><p class="lead">Burgers, pizza, wraps, wings, fries, pasta, sandwiches, meals and drinks — with prices from our menu.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">'''
 menu_body += '<div class="cats" role="tablist"><button class="tab active" data-filter="all">All</button>' + ''.join(
