@@ -238,141 +238,6 @@ footer{background:rgba(14,4,3,.92)}
 header .cartMenuWrap{margin-left:-14px}
 @media(max-width:640px){.cartDots{width:36px;height:36px}.cartMenu{min-width:200px}.nav{gap:12px}header .cartMenuWrap{margin-left:-6px}.cartlink{padding:9px 12px}}
 
-/* ===== v4: Deeky alive — human-like mascot, behaviours, draggable =====
-   Character is one SVG; behaviours are classes on #botWrap (.st-hello etc).
-   Only transform/opacity animate, so it stays cheap on mobile. */
-#botWrap{position:fixed;left:14px;bottom:10px;z-index:85;width:104px;height:118px;
- --lookX:0px;--lookY:0px;--dragTilt:0deg}
-#botFab{position:absolute;inset:0;left:auto;bottom:auto;width:100%;height:100%;padding:0;
- background:none;border:0;box-shadow:none;border-radius:24px;display:block;cursor:grab;
- touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#botFab:hover{transform:none;box-shadow:none}
-#botFab:active{cursor:grabbing}
-.deeky{width:104px;height:104px;overflow:visible;pointer-events:none;
- filter:drop-shadow(0 14px 18px rgba(0,0,0,.45)) drop-shadow(0 0 14px rgba(255,138,0,.16));
- transform:rotate(var(--dragTilt));transition:filter .25s}
-#botWrap:hover .deeky{filter:drop-shadow(0 16px 20px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(255,164,0,.38))}
-#botFab .botLabel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);pointer-events:none;
- background:linear-gradient(145deg,#2c120b,#160806);border:1px solid rgba(255,194,14,.65);
- color:#fff;font:900 .78rem Archivo,Inter,sans-serif;letter-spacing:.04em;
- padding:3px 13px 3px 10px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.5);white-space:nowrap}
-#botFab .botLabel::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
- background:#35e07a;margin-right:6px;box-shadow:0 0 0 3px rgba(53,224,122,.22)}
-#botFab .botDot{top:2px;left:auto;right:6px;z-index:2}
-/* speech bubble */
-#botBubble{position:absolute;left:78px;bottom:96px;width:max-content;max-width:190px;z-index:3;
- background:linear-gradient(160deg,#fffaf0,#ffe9c4);color:#2b1500;font:800 .82rem Inter,sans-serif;
- line-height:1.3;padding:9px 13px;border-radius:16px 16px 16px 4px;box-shadow:0 14px 32px rgba(0,0,0,.45);
- opacity:0;visibility:hidden;transform:translateY(8px) scale(.9);transform-origin:bottom left;
- transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.3),visibility .25s;pointer-events:none}
-#botBubble.show{opacity:1;visibility:visible;transform:none}
-#botWrap.bubbleFlip #botBubble{left:auto;right:78px;border-radius:16px 16px 4px 16px;transform-origin:bottom right}
-#botWrap.bubbleBelow #botBubble{bottom:auto;top:112px;border-radius:4px 16px 16px 16px}
-/* --- body parts: default (breathing, blinking, looking around) --- */
-.dBody{transform-box:fill-box;transform-origin:50% 92%;animation:dBreathe 3.6s ease-in-out infinite}
-@keyframes dBreathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(1.008,1.018)}}
-.dShadow{transform-box:fill-box;transform-origin:center;animation:dShadow 3.6s ease-in-out infinite}
-@keyframes dShadow{0%,100%{transform:scale(1);opacity:.38}50%{transform:scale(.9);opacity:.28}}
-.dEye,.dPupils,.dBrows,.dArmL,.dArmR,.dSoda,.dFries,.dFryBite,.dZzz,.dStars,.dMouth{transform-box:fill-box}
-.dEye{transform-origin:center;animation:dBlink 4.6s infinite}
-@keyframes dBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}}
-.dPupils{transform:translate(var(--lookX),var(--lookY));transition:transform .35s ease}
-.dBrows{transform-origin:center;transition:transform .3s}
-.dArmL{transform-origin:88% 8%;transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
-.dArmR{transform-origin:12% 8%;transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
-.dMouth{transform-origin:center;transition:opacity .15s}
-.dHappy,.dO,.dYawn{opacity:0}
-.dMicDot{animation:dMicPulse 2.4s infinite}
-@keyframes dMicPulse{0%,100%{opacity:1}50%{opacity:.35}}
-.dSoda,.dFries,.dFryBite,.dZzz,.dStars{opacity:0;pointer-events:none;transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.3,1.2)}
-.dSoda{transform-origin:20% 90%;transform:translate(14px,16px) rotate(10deg) scale(.8)}
-.dFries{transform-origin:80% 90%;transform:translate(-12px,16px) rotate(-9deg) scale(.8)}
-.dFryBite{transform-origin:center}
-.dZzz{transform-origin:bottom left}
-.dStars{transform-origin:center}
-/* --- hello: wave + happy face --- */
-#botWrap.st-hello .dArmR{animation:dWave .5s ease-in-out infinite alternate}
-@keyframes dWave{from{transform:rotate(-128deg)}to{transform:rotate(-162deg)}}
-#botWrap.st-hello .dBody{animation:dHelloBounce .5s ease-in-out infinite alternate}
-@keyframes dHelloBounce{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-5px) rotate(1.5deg)}}
-#botWrap.st-hello .dSmile,#botWrap.st-happy .dSmile,#botWrap.st-celebrate .dSmile{opacity:0}
-#botWrap.st-hello .dHappy,#botWrap.st-happy .dHappy,#botWrap.st-celebrate .dHappy{opacity:1}
-#botWrap.st-hello .dBrows{transform:translateY(-2.5px)}
-/* --- drink break: soda up, sip through the straw, bubbles --- */
-#botWrap.st-drink .dSoda{opacity:1;transform:none}
-#botWrap.st-drink .dArmR{transform:rotate(-38deg)}
-#botWrap.st-drink .dBody{animation:dSip 1.5s ease-in-out infinite}
-@keyframes dSip{0%,100%{transform:rotate(0)}35%,70%{transform:rotate(3.5deg) translateY(1px)}}
-#botWrap.st-drink .dSmile{opacity:0}
-#botWrap.st-drink .dO{opacity:1;animation:dChew .5s ease-in-out infinite}
-#botWrap.st-drink .dEye{animation:none;transform:scaleY(.45)}
-#botWrap.st-drink .dBubbles{animation:dBubbles 1.2s ease-in infinite}
-@keyframes dBubbles{from{transform:translateY(5px);opacity:.2}to{transform:translateY(-9px);opacity:1}}
-@keyframes dChew{0%,100%{transform:scale(1)}50%{transform:scale(1.25,.72)}}
-/* --- fries break: carton up, one fry travels to the mouth, chewing --- */
-#botWrap.st-fries .dFries{opacity:1;transform:none}
-#botWrap.st-fries .dArmL{transform:rotate(34deg)}
-#botWrap.st-fries .dFryBite{opacity:1;animation:dBite 1.6s ease-in-out infinite}
-@keyframes dBite{0%{transform:translate(-38px,34px) rotate(-30deg);opacity:0}
- 18%{opacity:1}45%,72%{transform:translate(6px,6px) rotate(24deg);opacity:1}
- 88%,100%{transform:translate(10px,12px) rotate(24deg) scale(.4);opacity:0}}
-#botWrap.st-fries .dSmile{opacity:0}
-#botWrap.st-fries .dO{opacity:1;animation:dChew .42s ease-in-out infinite}
-#botWrap.st-fries .dBody{animation:dHelloBounce .8s ease-in-out infinite alternate}
-/* --- thinking: hand to chin, eyes up --- */
-#botWrap.st-think .dBody{animation:none;transform:rotate(-2.5deg)}
-#botWrap.st-think .dArmR{transform:rotate(-96deg)}
-#botWrap.st-think .dPupils{transform:translate(3px,-3px)}
-#botWrap.st-think .dBrows{transform:translateY(1.5px)}
-#botWrap.st-think .dSmile{opacity:0}
-#botWrap.st-think .dO{opacity:1;transform:scale(.7)}
-/* --- happy hop / thumbs-up energy + stars --- */
-#botWrap.st-happy .dBody{animation:dHop .62s cubic-bezier(.2,.9,.3,1.2) infinite}
-@keyframes dHop{0%,100%{transform:translateY(0) scale(1.04,.94)}40%{transform:translateY(-13px) scale(.97,1.05)}65%{transform:translateY(-13px) rotate(3deg)}}
-#botWrap.st-happy .dArmR{transform:rotate(-140deg)}
-#botWrap.st-happy .dArmL{transform:rotate(28deg)}
-#botWrap.st-happy .dStars,#botWrap.st-celebrate .dStars{opacity:1;animation:dStars .7s ease-in-out infinite alternate}
-@keyframes dStars{from{transform:scale(.85);opacity:.55}to{transform:scale(1.12);opacity:1}}
-/* --- celebrate (item added to cart) --- */
-#botWrap.st-celebrate .dBody{animation:dCelebrate .55s cubic-bezier(.2,.9,.3,1.3) 3}
-@keyframes dCelebrate{0%,100%{transform:translateY(0) scale(1.06,.92)}
- 35%{transform:translateY(-18px) rotate(-6deg) scale(.96,1.07)}
- 70%{transform:translateY(-10px) rotate(6deg)}}
-#botWrap.st-celebrate .dArmR{transform:rotate(-155deg)}
-#botWrap.st-celebrate .dArmL{transform:rotate(155deg)}
-/* --- sleepy: yawn, closed eyes, Zzz --- */
-#botWrap.st-sleepy .dBody{animation:dSway 4.4s ease-in-out infinite}
-@keyframes dSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg) translateY(2px)}}
-#botWrap.st-sleepy .dEye{animation:none;transform:scaleY(.08)}
-#botWrap.st-sleepy .dPupils{opacity:0}
-#botWrap.st-sleepy .dSmile{opacity:0}
-#botWrap.st-sleepy .dYawn{opacity:1;animation:dYawn 2.6s ease-in-out infinite}
-@keyframes dYawn{0%,100%{transform:scale(.55,.4)}45%,65%{transform:scale(1,1.15)}}
-#botWrap.st-sleepy .dZzz{opacity:1;animation:dZzz 2.6s ease-in-out infinite}
-@keyframes dZzz{0%{transform:translateY(6px);opacity:0}35%{opacity:1}100%{transform:translateY(-9px);opacity:0}}
-/* --- held / dragging: surprised, arms out, squash --- */
-#botWrap.st-dragging{z-index:120}
-#botWrap.st-dragging .dBody{animation:none;transform:scale(.95,1.06)}
-#botWrap.st-dragging .dEye{animation:none;transform:scale(1.18)}
-#botWrap.st-dragging .dSmile{opacity:0}
-#botWrap.st-dragging .dO{opacity:1}
-#botWrap.st-dragging .dArmL{animation:dFlailL .28s ease-in-out infinite alternate}
-#botWrap.st-dragging .dArmR{animation:dFlailR .28s ease-in-out infinite alternate}
-@keyframes dFlailL{from{transform:rotate(55deg)}to{transform:rotate(105deg)}}
-@keyframes dFlailR{from{transform:rotate(-105deg)}to{transform:rotate(-55deg)}}
-#botWrap.st-dragging .dShadow{opacity:.15}
-#botWrap.landing .dBody{animation:dLand .55s cubic-bezier(.2,.9,.3,1.3)}
-@keyframes dLand{0%{transform:translateY(-8px) scale(.96,1.06)}45%{transform:translateY(0) scale(1.1,.86)}
- 75%{transform:translateY(-4px) scale(.98,1.03)}100%{transform:none}}
-/* chat open / tab hidden: calm down to a gentle breath */
-#botWrap.calm .dBody{animation:dBreathe 4.5s ease-in-out infinite}
-@media(max-width:640px){#botWrap{width:88px;height:102px;left:8px;bottom:8px}
- .deeky{width:88px;height:88px}#botFab .botLabel{display:block;font-size:.7rem;padding:2px 10px 2px 8px}
- #botBubble{left:64px;bottom:84px;max-width:165px;font-size:.78rem}
- #botWrap.bubbleFlip #botBubble{right:64px}#botWrap.bubbleBelow #botBubble{top:98px}}
-@media(prefers-reduced-motion:reduce){.dBody,.dEye,.dShadow{animation:none!important}
- #botBubble{transition:none}}
-
 /* ===== v5: KFC-style promo banner + free space / clean feel (Adil) =====
    Simple, airy, one thing at a time. Offers come from data/offers.json. */
 :root{--panel:rgba(42,20,15,.72)}
@@ -445,3 +310,24 @@ footer{padding:80px 0 120px} footer .cols{gap:56px;margin-bottom:36px}
  .catTileImg{width:94px;height:94px}.catTile{font-size:.84rem}
  .grid{gap:22px}.sectionHead{margin-bottom:36px}.mealsGrid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.promoTrack{transition:none}}
+
+/* ===== v6: simple, normal chat button — no cartoon character ===== */
+#botWrap{position:fixed;left:16px;bottom:16px;z-index:85;width:auto;height:auto}
+#botFab{position:static;display:flex;align-items:center;gap:11px;height:56px;
+ padding:6px 20px 6px 7px;border-radius:999px;cursor:grab;touch-action:none;
+ -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+ background:#1c1210;color:#fff;border:1px solid rgba(255,255,255,.14);
+ font:800 .98rem Archivo,Inter,sans-serif;letter-spacing:.01em;
+ box-shadow:0 10px 28px rgba(0,0,0,.42);transition:box-shadow .2s,border-color .2s,transform .15s}
+#botFab:hover{border-color:rgba(255,194,14,.55);box-shadow:0 14px 34px rgba(0,0,0,.5);transform:translateY(-2px)}
+#botFab:active{cursor:grabbing}
+#botWrap.dragging #botFab{cursor:grabbing;transform:scale(1.03);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.chatIcon{position:relative;flex:0 0 auto;width:42px;height:42px;border-radius:50%;
+ display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#e2231a,#c1120b)}
+.chatIcon svg{width:21px;height:21px}
+.chatOnline{position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;
+ background:#2fbf71;border:2px solid #1c1210}
+#botFab .botLabel{position:static;transform:none;display:block}
+@media(max-width:640px){#botWrap{left:12px;bottom:12px}
+ #botFab{height:52px;padding:5px 17px 5px 6px;font-size:.92rem}
+ #botFab .botLabel{display:block}.chatIcon{width:40px;height:40px}}

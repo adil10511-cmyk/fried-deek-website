@@ -126,7 +126,7 @@ const R=(text,items2=[],chips=null)=>({text,items:items2.slice(0,4),chips});
 const CHIPS={
  home:["Aaj ki offers?","Menu dikhao","500 ke andar kya hai?","Recommend karo"],
  food:["Cart dikhao","Aur dikhao","Sab se sasta?","Order kaise karun?"],
- cart:["Checkout","Menu dikhao","Delivery?","Recommend karo"]};
+ cart:["Checkout","Cart clear karo","Menu dikhao","Recommend karo"]};
 const CATS=[["pizza","pizza"],["burger","burgers"],["pasta","pasta"],["sandwich","sandwiches"],
  ["wing","chicken"],["fries","fries"],["wrap","wraps"],["pratha","wraps"],["doner","wraps"],
  ["drink","drinks"],["bottle","drinks"],["cola","drinks"],["combo","meals"],["side","sides"],
@@ -209,10 +209,26 @@ function parseCartItems(raw){
   const picked=[];
   for(const h of hits)if(!picked.some(x=>h.start<x.end&&x.start<h.end))picked.push(h);
   picked.sort((a,b)=>a.start-b.start);
-  picked.forEach((h,n)=>{
+  /* STRICT, never add anything extra (Adil's bug: "Crown Crust pizza, fries
+     aur cold drink bottle" also added a Chicken Tikka + a second bottle).
+     A generic category word in the same phrase as a named item of that
+     category belongs to that item ("crown crust PIZZA", "chapli extreme
+     BURGER", "doner WRAP", "half litre bottle DRINK") - it is consumed,
+     not ordered. One generic per category and one mention per item per
+     phrase; a separate phrase ("crown crust aur ek pizza") still counts. */
+  const catOf=id=>(byId(id)||{}).catId;
+  const named=picked.filter(h=>!h.generic);
+  const seenId=new Set(),seenGenericCat=new Set();
+  const strict=picked.filter(h=>{
+   if(h.generic&&named.some(x=>catOf(x.id)===catOf(h.id)))return false;
+   if(seenId.has(h.id))return false; seenId.add(h.id);
+   if(h.generic){const c=catOf(h.id);
+    if(seenGenericCat.has(c))return false; seenGenericCat.add(c)}
+   return true});
+  strict.forEach((h,n)=>{
    const it=byId(h.id); if(!it)return;
-   const before=seg.slice(n?picked[n-1].end:0,h.start);
-   const after=seg.slice(h.end,picked[n+1]?picked[n+1].start:seg.length);
+   const before=seg.slice(n?strict[n-1].end:0,h.start);
+   const after=seg.slice(h.end,strict[n+1]?strict[n+1].start:seg.length);
    const local=(before+" "+after).trim();
    /* quantity: "2 zinger", "do zinger", "zinger x2" (never "4 pcs" / "daal do") */
    let qty=1;
@@ -243,6 +259,7 @@ function parseCartItems(raw){
  return {found,unknown}}
 function clearCart(){cart=[];save();renderCart()}
 function addManyReply(raw){
+ const already=cart.reduce((a,c)=>a+c.qty,0);
  const {found,unknown}=parseCartItems(raw);
  const added=[],soon=[];
  for(const f of found){
@@ -256,6 +273,7 @@ function addManyReply(raw){
    "\n\nCart total: "+rs(cartTotal())+" · Free Home Delivery";
   if(added.some(f=>f.generic))
    text+="\n(Jahan aapne sirf burger/fries/bottle kaha, wahan maine upar likha hua item daala hai — badalna ho to naam likh dein.)";
+  if(already)text+="\nNote: cart mein pehle se "+already+" item"+(already>1?"s":"")+" thay, total mein woh bhi shamil hain. Saaf karna ho to 'cart clear karo' likh dein.";
   text+="\nAur kuch add karun, ya checkout karein?"}
  if(soon.length)text+=(text?"\n\n":"")+soon.join(", ")+" abhi Coming Soon hai, is liye cart mein add nahi kiya.";
  if(unknown.length)text+=(text?"\n\n":"")+"Ye mujhe menu mein nahi mila: “"+unknown.join("”, “")+"”. Naam thoda saaf likh dein, main add kar dunga.";
@@ -467,18 +485,10 @@ function flyToCart(card){const cart=document.getElementById("cartLink");
 function bounceCart(){const c=document.getElementById("cartLink"); if(!c)return;
  c.classList.remove("bouncing"); void c.offsetWidth; c.classList.add("bouncing");}
 
-/* ===== v4: Deeky alive — human-like behaviours + hold-and-drag anywhere =====
-   Idle breathing/blinking/looking, then every ~6-11s he does something human:
-   waves hello, sips a soda, eats fries, thinks, hops happily — and yawns off
-   to sleep if the page is left alone. Hold him and drag him anywhere; his spot
-   is remembered. Tap still opens chat. Transform/opacity only. */
-const DEEKY_BEHAVIOURS=[
- {name:"hello", weight:3, ms:3400, lines:["Hello! Bhook lagi hai?","Assalam-o-Alaikum! Kya khayenge aaj?",
-   "Hi! Main Deeky hoon","Zinger ya pizza? Pooch lein!"]},
- {name:"drink", weight:3, ms:4600, lines:["Ek sip ho jaye…","Thandi bottle, garam burger!"]},
- {name:"fries", weight:3, ms:4600, lines:["Fries to banti hain!","Crispy fries, mera favourite"]},
- {name:"think", weight:2, ms:3200, lines:["Soch raha hoon, aaj ka best combo…"]},
- {name:"happy", weight:2, ms:2600, lines:["Family Meal sirf Rs. 2,900!","Free home delivery!"]}];
+/* ===== v6: simple, normal chat button (Adil: no cartoon vibe) =====
+   A clean assistant button like real restaurant/bank sites. It can still be
+   held and dragged anywhere and remembers its spot; a tap opens the chat.
+   No character, no behaviours, no speech bubbles. */
 function clampMascotPos(x,y,vw,vh,w,h,margin){
  margin=margin==null?6:margin;
  return {x:Math.min(Math.max(x,margin),Math.max(margin,vw-w-margin)),
@@ -488,86 +498,24 @@ function mascotFractions(x,y,vw,vh,w,h){
 function mascotFromFractions(f,vw,vh,w,h){
  return clampMascotPos((f.fx||0)*(vw-w),(f.fy||0)*(vh-h),vw,vh,w,h)}
 function isDragMove(dx,dy,threshold){return Math.hypot(dx,dy)>(threshold==null?7:threshold)}
-function pickBehaviour(random,last){
- const pool=DEEKY_BEHAVIOURS.filter(b=>b.name!==last);
- const total=pool.reduce((a,b)=>a+b.weight,0); let r=(random==null?Math.random():random)*total;
- for(const b of pool){r-=b.weight; if(r<=0)return b}
- return pool[pool.length-1]}
 function initDeeky(){
  const wrap=document.getElementById("botWrap"),fab=document.getElementById("botFab"),
- bubble=document.getElementById("botBubble"),panel=document.getElementById("chatPanel");
+ panel=document.getElementById("chatPanel");
  if(!wrap||!fab)return;
  const vw=()=>innerWidth, vh=()=>innerHeight;
- const size=()=>({w:wrap.offsetWidth||104,h:wrap.offsetHeight||118});
- let pos={x:14,y:0},chatOpen=false,dragging=false,lastBehaviour=null,lineIndex=0;
- let lastActive=Date.now(),stateTimer=null,nextTimer=null,bubbleTimer=null,hoverCooldown=0;
- function defaultPos(){const{w,h}=size();return clampMascotPos(vw()<=640?8:14,vh()-h-10,vw(),vh(),w,h)}
+ const size=()=>({w:wrap.offsetWidth||132,h:wrap.offsetHeight||56});
+ let pos={x:16,y:0};
+ function defaultPos(){const{w,h}=size();return clampMascotPos(16,vh()-h-16,vw(),vh(),w,h)}
  function apply(x,y,remember){
   const{w,h}=size(); pos=clampMascotPos(x,y,vw(),vh(),w,h);
   wrap.style.left=pos.x+"px"; wrap.style.top=pos.y+"px"; wrap.style.bottom="auto";
-  wrap.classList.toggle("bubbleFlip",pos.x+w+175>vw());
-  wrap.classList.toggle("bubbleBelow",pos.y<125);
   if(remember)try{localStorage.setItem("fd_deeky_pos",
     JSON.stringify(mascotFractions(pos.x,pos.y,vw(),vh(),w,h)))}catch(e){}
   return pos}
- /* restore the spot Adil left him in (any page, any reload) */
  try{const saved=JSON.parse(localStorage.getItem("fd_deeky_pos")||"null");
   if(saved&&isFinite(saved.fx)){const{w,h}=size();const p=mascotFromFractions(saved,vw(),vh(),w,h);apply(p.x,p.y)}
   else{const p=defaultPos();apply(p.x,p.y)}
  }catch(e){const p=defaultPos();apply(p.x,p.y)}
- function say(text,ms){if(!bubble||chatOpen)return;
-  bubble.textContent=text; bubble.classList.add("show");
-  clearTimeout(bubbleTimer); bubbleTimer=setTimeout(()=>bubble.classList.remove("show"),ms||2800)}
- function clearState(){[...wrap.classList].filter(c=>c.startsWith("st-")&&c!=="st-dragging")
-   .forEach(c=>wrap.classList.remove(c));
-  if(chatOpen)wrap.classList.add("calm")}
- function setState(name,ms){
-  clearTimeout(stateTimer); clearState(); wrap.classList.remove("calm");
-  if(name)wrap.classList.add("st-"+name);
-  if(name&&ms)stateTimer=setTimeout(clearState,ms)}
- function act(){
-  if(REDUCED||dragging||chatOpen||document.hidden)return schedule(4000);
-  if(Date.now()-lastActive>60000){          /* left alone: yawn and doze */
-   lastBehaviour="sleepy"; setState("sleepy",7000); return schedule(9000+Math.random()*4000)}
-  const b=pickBehaviour(Math.random(),lastBehaviour); lastBehaviour=b.name;
-  setState(b.name,b.ms);
-  if(b.name==="hello"||Math.random()<.38)
-   say(b.lines[(lineIndex++)%b.lines.length],Math.min(b.ms,3200));
-  schedule(6000+Math.random()*5000)}
- function schedule(ms){clearTimeout(nextTimer); if(!REDUCED)nextTimer=setTimeout(act,ms)}
- if(!REDUCED){                              /* first hello, then the idle loop */
-  setTimeout(()=>{if(!chatOpen&&!dragging&&!document.hidden){
-    lastBehaviour="hello"; setState("hello",3400); say("Hello! Bhook lagi hai?",3200)}
-   schedule(6500+Math.random()*4000)},2600);
-  /* eyes wander when idle */
-  setInterval(()=>{if(chatOpen||dragging||document.hidden||wrap.className.includes("st-"))return;
-   wrap.style.setProperty("--lookX",(Math.random()*6-3).toFixed(1)+"px");
-   wrap.style.setProperty("--lookY",(Math.random()*3-1.5).toFixed(1)+"px")},2900)}
- /* eyes follow the cursor a little (desktop only) */
- let lastLook=0;
- if(FINE&&!REDUCED)addEventListener("pointermove",e=>{
-  const now=Date.now(); if(now-lastLook<80||dragging||chatOpen)return; lastLook=now;
-  const{w,h}=size(),dx=e.clientX-(pos.x+w/2),dy=e.clientY-(pos.y+h/2);
-  wrap.style.setProperty("--lookX",Math.max(-3.2,Math.min(3.2,dx/90)).toFixed(1)+"px");
-  wrap.style.setProperty("--lookY",Math.max(-2.2,Math.min(2.2,dy/90)).toFixed(1)+"px")},{passive:true});
- function wake(){lastActive=Date.now();
-  if(wrap.classList.contains("st-sleepy")){setState("hello",2200); say("Oh! Main jaag gaya. Kya khayenge?",2400)}}
- ["pointerdown","keydown","wheel","touchstart"].forEach(t=>
-  addEventListener(t,wake,{passive:true}));
- document.addEventListener("visibilitychange",()=>{
-  if(document.hidden){clearState();bubble&&bubble.classList.remove("show")}
-  else{lastActive=Date.now();schedule(5000)}});
- fab.addEventListener("pointerenter",()=>{
-  if(!FINE||REDUCED||dragging||chatOpen||Date.now()<hoverCooldown)return;
-  hoverCooldown=Date.now()+9000; lastBehaviour="hello"; setState("hello",2200)});
- /* hooks used by the chat and cart */
- window.__deekyCelebrate=()=>{if(dragging||REDUCED)return;
-  lastActive=Date.now(); setState("celebrate",1800);
-  if(!chatOpen)say(["Zabardast choice!","Cart mein gaya!","Wah, tasty choice!"][(lineIndex++)%3],1900)};
- window.__deekyThink=on=>{if(dragging)return; on?setState("think",0):clearState()};
- window.__deekyChatState=open=>{chatOpen=open; lastActive=Date.now();
-  bubble&&bubble.classList.remove("show");
-  if(open){clearState();wrap.classList.add("calm")}else{wrap.classList.remove("calm");schedule(6000)}};
  window.__deekyPositionPanel=()=>{
   if(!panel)return;
   if(vw()<=640){panel.style.left=panel.style.top=panel.style.bottom=panel.style.right="";return}
@@ -576,46 +524,34 @@ function initDeeky(){
   const above=pos.y-h-14, py=above>=12?above:Math.min(pos.y+m.h+14,vh()-h-12);
   panel.style.left=Math.min(Math.max(px,12),vw()-w-12)+"px";
   panel.style.top=Math.max(12,py)+"px"; panel.style.bottom="auto"; panel.style.right="auto"};
- /* ---- hold and drag anywhere (mouse + touch); a tap still opens chat ---- */
+ /* hold and drag anywhere (mouse + touch); a tap still opens the chat */
  let down=null;
  fab.addEventListener("contextmenu",e=>e.preventDefault());
  fab.addEventListener("pointerdown",e=>{
   if(e.button!=null&&e.button>0)return;
-  down={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:pos.x,oy:pos.y,lastX:e.clientX,moved:false}});
+  down={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:pos.x,oy:pos.y,moved:false}});
  fab.addEventListener("pointermove",e=>{
   if(!down||e.pointerId!==down.id)return;
   const dx=e.clientX-down.sx,dy=e.clientY-down.sy;
   if(!down.moved&&!isDragMove(dx,dy))return;          /* still a tap */
-  if(!down.moved){down.moved=true; dragging=true;
-   clearTimeout(stateTimer); clearState(); wrap.classList.remove("calm");
-   wrap.classList.add("st-dragging"); bubble&&bubble.classList.remove("show");
+  if(!down.moved){down.moved=true; wrap.classList.add("dragging");
    try{fab.setPointerCapture(e.pointerId)}catch(err){}}
   e.preventDefault();
-  wrap.style.setProperty("--dragTilt",
-   Math.max(-14,Math.min(14,(e.clientX-down.lastX)*.7)).toFixed(1)+"deg");
-  down.lastX=e.clientX;
   apply(down.ox+dx,down.oy+dy,false)});
  function endDrag(e){
   if(!down||(e.pointerId!=null&&e.pointerId!==down.id))return;
   const moved=down.moved; down=null; if(!moved)return;
-  dragging=false;
-  window.__deekySuppressClick=Date.now()+400;         /* dropping him must not open chat */
-  wrap.classList.remove("st-dragging");
-  wrap.style.setProperty("--dragTilt","0deg");
+  window.__deekySuppressClick=Date.now()+400;         /* dropping it must not open chat */
+  wrap.classList.remove("dragging");
   apply(pos.x,pos.y,true);                            /* remember this spot */
-  if(!REDUCED){wrap.classList.add("landing");
-   setTimeout(()=>wrap.classList.remove("landing"),600);
-   say("Yahan theek hai!",1500)}
-  if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel();
-  lastActive=Date.now(); schedule(7000)}
+  if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel()}
  fab.addEventListener("pointerup",endDrag);
  fab.addEventListener("pointercancel",endDrag);
- /* reset: ⌖ button in the chat header */
  const reset=document.getElementById("botReset");
  if(reset)reset.onclick=()=>{try{localStorage.removeItem("fd_deeky_pos")}catch(e){}
   const p=defaultPos(); apply(p.x,p.y,false);
   if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel();
-  toast("Deeky wapas apni jagah par")};
+  toast("Chat button wapas apni jagah par")};
  addEventListener("resize",()=>{
   const{w,h}=size();
   const f=mascotFractions(pos.x,pos.y,Math.max(vw(),w+1),Math.max(vh(),h+1),w,h);
@@ -623,7 +559,7 @@ function initDeeky(){
   if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel()})}
 initDeeky();
 if(typeof module!=="undefined")Object.assign(module.exports,
- {clampMascotPos,mascotFractions,mascotFromFractions,isDragMove,pickBehaviour,DEEKY_BEHAVIOURS});
+ {clampMascotPos,mascotFractions,mascotFromFractions,isDragMove});
 
 /* ===== v5: promo banner carousel (data/offers.json) + category deep links =====
    One offer at a time, auto-slide 5s, arrows/dots/swipe, pauses on hover,
