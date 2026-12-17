@@ -543,6 +543,7 @@ function initDeeky(){
   const moved=down.moved; down=null; if(!moved)return;
   window.__deekySuppressClick=Date.now()+400;         /* dropping it must not open chat */
   wrap.classList.remove("dragging");
+  wrap.classList.add("landed"); setTimeout(()=>wrap.classList.remove("landed"),700);
   apply(pos.x,pos.y,true);                            /* remember this spot */
   if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel()}
  fab.addEventListener("pointerup",endDrag);
@@ -552,6 +553,26 @@ function initDeeky(){
   const p=defaultPos(); apply(p.x,p.y,false);
   if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel();
   toast("Chat button wapas apni jagah par")};
+ /* v8 life, without a cartoon: cart bounce, thinking shimmer, calm states,
+    and one elegant tooltip per session */
+ const tip=document.getElementById("botTip");
+ function hideTip(){if(tip)tip.hidden=true}
+ window.__deekyCelebrate=()=>{if(REDUCED)return; hideTip();
+  wrap.classList.remove("celebrate"); void wrap.offsetWidth; wrap.classList.add("celebrate");
+  setTimeout(()=>wrap.classList.remove("celebrate"),850)};
+ window.__deekyThink=on=>wrap.classList.toggle("thinking",!!on);
+ window.__deekyChatState=on=>{wrap.classList.toggle("chatOpen",!!on); if(on)hideTip()};
+ document.addEventListener("visibilitychange",()=>wrap.classList.toggle("paused",document.hidden));
+ if(tip){
+  document.getElementById("botTipClose")?.addEventListener("click",e=>{e.stopPropagation();hideTip()});
+  let shown=false; try{shown=sessionStorage.getItem("fd_deeky_tip")==="1"}catch(e){}
+  if(!shown)setTimeout(()=>{
+   if(panel&&panel.classList.contains("open"))return;
+   if(wrap.classList.contains("dragging"))return;
+   try{sessionStorage.setItem("fd_deeky_tip","1")}catch(e){}
+   tip.classList.toggle("below",pos.y<130);
+   tip.style.left=pos.x>vw()/2?"auto":"4px"; tip.style.right=pos.x>vw()/2?"4px":"auto";
+   tip.hidden=false; setTimeout(hideTip,7500)},6000)}
  addEventListener("resize",()=>{
   const{w,h}=size();
   const f=mascotFractions(pos.x,pos.y,Math.max(vw(),w+1),Math.max(vh(),h+1),w,h);
