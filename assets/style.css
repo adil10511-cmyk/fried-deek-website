@@ -136,3 +136,80 @@ footer{background:rgba(14,4,3,.92)}
 @media(max-width:850px){.floaty:nth-child(n+7){display:none}.reveal.in{animation:cardIn .55s both}
  .cats{overflow-x:auto;flex-wrap:nowrap}body{background-attachment:scroll}}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1}#loader{display:none}}
+
+/* ===== v3: professional photography + premium Deeky assistant ===== */
+.cardImg{background:#17110d}
+.cardImg img{filter:saturate(1.06) contrast(1.03)}
+.cardImg::after{content:"";position:absolute;inset:auto 0 0;height:34%;pointer-events:none;
+ background:linear-gradient(transparent,rgba(18,6,4,.55))}
+.heroImg img{filter:saturate(1.07) contrast(1.04)}
+/* sleek mascot button */
+#botFab{left:18px;bottom:18px;width:auto;height:auto;background:linear-gradient(145deg,#2c120b,#160806);
+ border:1px solid rgba(255,194,14,.5);border-radius:999px;padding:6px 16px 6px 6px;display:flex;align-items:center;gap:9px;
+ color:#fff;font:900 .92rem Archivo,Inter,sans-serif;box-shadow:0 16px 38px rgba(0,0,0,.55),0 0 0 4px rgba(255,138,0,.10);
+ transition:transform .2s,box-shadow .2s}
+#botFab:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(0,0,0,.6),0 0 26px rgba(255,138,0,.35)}
+.botRing{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+ background:radial-gradient(circle at 35% 25%,#5a1d0c,#1c0905 72%);border:2px solid #ffc20e}
+.botRing .burgerBot{width:44px;height:44px;animation:deekyFloat 3.4s ease-in-out infinite}
+@keyframes deekyFloat{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+.botDot{position:absolute;top:-4px;left:46px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+ background:#e2231a;color:#fff;font-size:.7rem;font-weight:900;display:grid;place-items:center;border:2px solid #1c0705}
+#botFab.seen .botDot{display:none}
+.botLabel{letter-spacing:.02em}
+/* premium chat panel */
+#chatPanel{left:18px;bottom:92px;width:min(404px,calc(100vw - 24px));height:min(620px,78vh);
+ background:linear-gradient(175deg,rgba(43,18,12,.98),rgba(20,8,6,.99));
+ border:1px solid rgba(255,194,14,.35);border-radius:26px;display:flex;flex-direction:column;
+ opacity:0;visibility:hidden;transform:translateY(18px) scale(.97);transform-origin:bottom left;
+ transition:opacity .28s,transform .28s cubic-bezier(.2,.9,.3,1.15),visibility .28s;
+ box-shadow:0 36px 90px rgba(0,0,0,.68),0 0 50px rgba(255,106,0,.14)}
+#chatPanel.open{opacity:1;visibility:visible;transform:none}
+.chatHead{background:linear-gradient(120deg,#a11208,#e2231a 55%,#ff6a00);padding:14px 16px;
+ display:flex;align-items:center;gap:12px}
+.chatHeadAvatar,.botAvatar{flex:0 0 auto;border-radius:50%;display:grid;place-items:center;color:#2b1500;
+ background:linear-gradient(135deg,#ffc20e,#ff8a00);font:900 .8rem Archivo,sans-serif;border:2px solid rgba(255,255,255,.75)}
+.chatHeadAvatar{width:44px;height:44px;font-size:.95rem}
+.chatHeadText{flex:1;line-height:1.15}.chatHeadText b{font:900 1.08rem Archivo,sans-serif;display:block}
+.chatHeadText small{opacity:.92;font-weight:650}
+.onlineDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#35e07a;margin-right:6px;
+ box-shadow:0 0 0 3px rgba(53,224,122,.25)}
+.chatActions{display:flex;gap:4px}.chatActions button{width:34px;height:34px;border-radius:50%;
+ background:rgba(0,0,0,.18);color:#fff;border:0;cursor:pointer;font-size:1rem}
+.chatActions button:hover{background:rgba(0,0,0,.38)}
+#chatLog{padding:18px 14px 8px;gap:12px;background:radial-gradient(340px 200px at 90% 0,rgba(255,106,0,.13),transparent 70%)}
+.msgRow{display:flex;gap:8px;align-items:flex-end;animation:msgIn .3s cubic-bezier(.2,.9,.3,1.1) both}
+.msgRow.me{justify-content:flex-end}
+@keyframes msgIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.botAvatar{width:29px;height:29px;font-size:.62rem;border-width:1px}
+.msgWrap{max-width:82%;display:flex;flex-direction:column}
+.msgRow.me .msgWrap{align-items:flex-end}
+.msg{max-width:100%;padding:11px 14px;border-radius:18px 18px 18px 6px;background:rgba(255,255,255,.09);
+ border:1px solid rgba(255,255,255,.08);font-size:.93rem;line-height:1.5}
+.msg.me{border-radius:18px 18px 6px 18px;background:linear-gradient(135deg,#ffc20e,#ff8a00);color:#2b1500;border:0}
+.msgTime{font-size:.66rem;color:#c9a893;margin:3px 4px 0}
+.msg.typing{display:flex;gap:5px;padding:14px 16px}
+.msg.typing span{width:7px;height:7px;border-radius:50%;background:#ffc20e;animation:typing 1s infinite}
+.msg.typing span:nth-child(2){animation-delay:.15s}.msg.typing span:nth-child(3){animation-delay:.3s}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+.chatCards{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-left:37px;animation:msgIn .35s both}
+.chatCard{background:rgba(0,0,0,.34);border:1px solid rgba(255,194,14,.24);border-radius:16px;overflow:hidden}
+.chatCard img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.chatCardBody{padding:9px 10px 11px;display:flex;flex-direction:column;gap:5px}
+.chatCardBody b{font-size:.86rem;line-height:1.2}
+.chatPrice{color:#ffc20e;font-weight:900;font-size:.86rem}
+.chatSize{padding:6px 7px;font-size:.76rem;border-radius:9px}
+.chatCard button{border:0;border-radius:999px;padding:8px 10px;cursor:pointer;font-weight:900;font-size:.8rem;
+ background:linear-gradient(135deg,#ffc20e,#ff8a00);color:#2b1500}
+.chatCard button.added{background:linear-gradient(135deg,#35e07a,#128c4a);color:#fff}
+.chatCard button[disabled]{background:#4a332a;color:#cdb2a2;cursor:not-allowed}
+.chips{padding:8px 14px 4px}.chips button{border-color:rgba(255,194,14,.35);background:rgba(255,194,14,.08);
+ font-size:.8rem;transition:.18s}.chips button:hover{background:#ffc20e;color:#2b1500;transform:translateY(-2px)}
+.chatForm{border-top:1px solid rgba(255,255,255,.09);padding:11px 12px 6px}
+.chatForm input{border-radius:999px;background:rgba(0,0,0,.38);border-color:rgba(255,255,255,.14);padding:12px 16px}
+.chatForm button{width:46px;border-radius:50%;background:linear-gradient(135deg,#e2231a,#ff6a00);color:#fff;font-size:1rem}
+.chatFoot{text-align:center;font-size:.68rem;color:#bd9b86;padding:3px 10px 9px}
+@media(max-width:640px){
+ #chatPanel{left:0;right:0;bottom:0;width:100vw;height:92dvh;border-radius:26px 26px 0 0}
+ #botFab{left:12px;bottom:12px}.botLabel{display:none}#botFab{padding:5px}
+ .chatCards{margin-left:0}.msgWrap{max-width:86%}}

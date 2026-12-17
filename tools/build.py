@@ -22,8 +22,7 @@ def card(i):
     size selector when there are variants, price, Add to Cart."""
     tag = f'<span class="tag">{E(i["tag"])}</span>' if i.get('tag') else ''
     img = (f'<div class="cardImg"><img src="{i["image"]}" alt="{E(i["name"])} at Fried Deek" '
-           f'loading="lazy" width="400" height="300" '
-           f'onerror="this.onerror=null;this.src=\'{i["placeholder"]}\'">{tag}</div>')
+           f'loading="lazy" width="800" height="600">{tag}</div>')
     if i.get('comingSoon'):
         action = '<div class="priceRow"><div class="price"><small>Coming Soon</small>Rs. 000</div><button class="add" disabled>Coming Soon</button></div>'
     elif len(i['variants']) > 1:
@@ -38,24 +37,24 @@ def card(i):
             f'data-search="{E((i["name"]+" "+i["desc"]).lower())}">{img}'
             f'<div class="cardBody"><h3>{E(i["name"])}</h3><p>{E(i["desc"])}</p>{action}</div></article>')
 
-BOT='''<div class="bubble">Bhook lagi hai? Mujhse poochain!</div>
-<button class="fab" id="botFab" aria-label="Chat with Deeky, the Fried Deek burger assistant">
-<svg class="burgerBot" viewBox="0 0 100 100" role="img" aria-label="Animated burger assistant">
-<path class="arm" d="M22 62 Q6 56 8 42" stroke="#ffc20e" stroke-width="6" fill="none" stroke-linecap="round"/>
-<path d="M78 62 Q94 58 92 48" stroke="#ffc20e" stroke-width="6" fill="none" stroke-linecap="round"/>
-<path d="M14 46 Q16 14 50 13 Q84 14 86 46 Z" fill="#e89a2e"/>
-<g fill="#fff3cf"><ellipse cx="32" cy="26" rx="3" ry="1.6"/><ellipse cx="50" cy="20" rx="3" ry="1.6"/><ellipse cx="68" cy="27" rx="3" ry="1.6"/><ellipse cx="42" cy="33" rx="3" ry="1.6"/><ellipse cx="62" cy="35" rx="3" ry="1.6"/></g>
-<path d="M10 48 Q20 58 30 49 Q40 59 50 50 Q60 59 70 49 Q82 58 90 48 L90 54 L10 54Z" fill="#57a639"/>
-<rect x="13" y="55" width="74" height="9" rx="4" fill="#6b3410"/>
-<path d="M14 65 L86 65 L74 76 L62 67 L50 78 L38 67 L26 75Z" fill="#ffc20e"/>
-<path d="M15 74 Q50 88 85 74 L82 84 Q50 94 18 84Z" fill="#e89a2e"/>
-<g class="eye"><circle cx="38" cy="42" r="5.5" fill="#fff"/><circle cx="38" cy="42" r="2.8" fill="#111"/></g>
-<g class="eye"><circle cx="62" cy="42" r="5.5" fill="#fff"/><circle cx="62" cy="42" r="2.8" fill="#111"/></g>
-<circle cx="29" cy="50" r="4" fill="#e2231a" opacity=".55"/><circle cx="71" cy="50" r="4" fill="#e2231a" opacity=".55"/>
-</svg></button>
-<div id="chatPanel" role="dialog" aria-label="Deeky chatbot"><div class="chatHead"><span>🍔 Deeky — Fried Deek Assistant</span><button id="chatClose" aria-label="Close chat">×</button></div>
-<div id="chatLog"></div><div class="chips"><button data-chip="Meals aur combos dikhao">Meals</button><button data-chip="Zinger Burger ki price?">Zinger price</button><button data-chip="Sab se sasta kya hai?">Budget</button><button data-chip="Delivery kaise hogi?">Delivery</button><button data-chip="Recommend karo">Recommend</button></div>
-<form class="chatForm" id="chatForm"><input id="chatInput" placeholder="Poochain… e.g. Tower Burger price" autocomplete="off"><button>Send</button></form></div>
+BOT='''<button class="fab" id="botFab" aria-label="Chat with Deeky, the Fried Deek assistant">
+<span class="botRing"><svg class="burgerBot" viewBox="0 0 100 100" role="img" aria-label="Deeky burger assistant">
+<defs><linearGradient id="bunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b04a"/><stop offset="1" stop-color="#c97216"/></linearGradient></defs>
+<path d="M14 47 Q17 15 50 14 Q83 15 86 47 Z" fill="url(#bunG)"/>
+<g fill="#ffe9bd"><ellipse cx="33" cy="26" rx="3" ry="1.6"/><ellipse cx="50" cy="21" rx="3" ry="1.6"/><ellipse cx="67" cy="27" rx="3" ry="1.6"/></g>
+<path d="M11 49 Q21 59 31 50 Q41 60 50 51 Q60 60 70 50 Q81 59 89 49 L89 55 L11 55Z" fill="#4e8f31"/>
+<rect x="14" y="56" width="72" height="9" rx="4.5" fill="#5c2d0d"/>
+<path d="M15 66 L85 66 L73 76 L61 68 L50 78 L39 68 L27 75Z" fill="#ffc20e"/>
+<path d="M16 75 Q50 88 84 75 L81 84 Q50 93 19 84Z" fill="url(#bunG)"/>
+<g class="eye"><circle cx="39" cy="41" r="4.6" fill="#fff"/><circle cx="39" cy="41" r="2.3" fill="#17100a"/></g>
+<g class="eye"><circle cx="61" cy="41" r="4.6" fill="#fff"/><circle cx="61" cy="41" r="2.3" fill="#17100a"/></g>
+</svg></span><span class="botDot" aria-hidden="true">1</span><span class="botLabel">Deeky</span></button>
+<div id="chatPanel" role="dialog" aria-label="Deeky, Fried Deek assistant">
+<div class="chatHead"><span class="chatHeadAvatar">FD</span><span class="chatHeadText"><b>Deeky</b><small><i class="onlineDot"></i>Fried Deek Assistant · Online</small></span>
+<span class="chatActions"><button id="chatClear" title="Clear chat" aria-label="Clear chat">↺</button><button id="chatClose" aria-label="Minimize chat">—</button></span></div>
+<div id="chatLog" aria-live="polite"></div><div class="chips" id="chatChips"></div>
+<form class="chatForm" id="chatForm"><input id="chatInput" placeholder="Ask Deeky… 500 ke andar kya hai?" autocomplete="off" aria-label="Message Deeky"><button aria-label="Send message">➤</button></form>
+<div class="chatFoot">Menu-trained assistant · Prices from the Fried Deek menu</div></div>
 <a class="fab" id="waFab" href="https://wa.me/923081112238?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg></a>'''
 
 # Animated fast-food background: SVG symbols + drifting pieces (transform/opacity only)
@@ -89,7 +88,7 @@ def page(fn, title, desc, body, current=''):
     canon = BASE + '/' + ('' if fn == 'index.html' else fn)
     doc = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
-<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{BASE}/images/hero.svg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1c0705">
+<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{BASE}/images/photos/hero.svg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1c0705">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -117,10 +116,10 @@ page('index.html','Fried Deek Lahore | Burgers, Pizza & Free Home Delivery — O
 <p class="lead">Crispy Zingers, Crown Crust pizza, Bihari Kabab Pratha, wings and a Family Meal for the whole table — made fresh at Fried Deek and delivered free.</p>
 <div class="btns"><a class="btn" href="menu.html">Order from the Menu</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div>
 <div class="stats"><div><b>{len(allitems)}</b><span>menu items</span></div><div><b>14</b><span>pizzas</span></div><div><b>FREE</b><span>home delivery</span></div></div></div>
-<div class="heroImg tilt"><img src="images/hero.svg" alt="Fried Deek burger, fries and drink illustration" width="600" height="450"></div></div></div>
+<div class="heroImg tilt"><img src="images/photos/hero.svg" alt="Fried Deek crispy zinger burger with fries and drink" width="600" height="450"></div></div></div>
 <section><div class="wrap"><div class="eyebrow">Customer favourites</div><h2>Start with the legends</h2><p class="lead">Real items and prices from the Fried Deek menu. Add to cart and send your order straight to WhatsApp.</p><div class="grid">{featured}</div>
 <div class="btns"><a class="btn yellow" href="menu.html">See the full menu</a><a class="btn ghost" href="deals.html">Meals &amp; Combos</a></div></div></section>
-<section class="alt"><div class="wrap grid2"><div class="heroImg tilt"><img src="images/placeholders/pizza.svg" alt="Fried Deek pizza illustration" loading="lazy"></div>
+<section class="alt"><div class="wrap grid2"><div class="heroImg tilt"><img src="images/photos/pizza-crown.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
 <div><div class="eyebrow">How ordering works</div><h2>Three taps. Hot food.</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery. Questions? Tap Deeky, our burger assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a></div></div></div></section>''', 'index.html')
 
 menu_body = '''<section><div class="wrap"><div class="eyebrow">Fried Deek Menu</div><h1 style="font-size:clamp(2.4rem,6vw,4rem)">The full <em>menu</em></h1><p class="lead">Burgers, pizza, wraps, wings, fries, pasta, sandwiches, meals and drinks — with prices from our menu.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">'''
@@ -145,7 +144,7 @@ page('about.html','About Fried Deek | Premium Quality Foods, Mall Road Lahore',
 <p class="lead">Fried Deek is built on a simple promise: <b>flavor on your terms.</b> Crispy fried chicken, juicy chapli and zinger burgers, desi Bihari Kabab Pratha, Korean and grilled wings, fourteen pizzas, pasta and sandwiches.</p>
 <p class="lead">Whether it is a quick Patty Burger, a loaded Crown Crust, or the Family Meal for everyone, the menu is made for every appetite and every budget — with free home delivery and ordering as easy as a WhatsApp message.</p>
 <div class="notice"><b>Find us:</b> {ADDRESS}<br>WhatsApp 0308-1112238 · Call 042-37244411</div></div>
-<div class="heroImg tilt"><img src="images/placeholders/burgers.svg" alt="Fried Deek burger illustration" loading="lazy"></div></div></section>''', 'about.html')
+<div class="heroImg tilt"><img src="images/photos/burger-chicken.svg" alt="Fried Deek crispy chicken burger" loading="lazy"></div></div></section>''', 'about.html')
 
 page('reviews.html','Fried Deek Reviews | Share Your Experience',
  'Tried Fried Deek? Share your real review on WhatsApp. Genuine customer reviews will be published here.', f'''

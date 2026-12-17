@@ -47,39 +47,206 @@ if(form)form.addEventListener("submit",e=>{e.preventDefault(); if(!cart.length){
  setTimeout(()=>{window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,"_blank");
   setTimeout(()=>ok&&ok.classList.remove("show"),1600)},650);});
 
-/* ---- Deeky, the menu-trained burger chatbot (no external AI API) ---- */
-const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ");
+/* ---- Deeky Pro: professional menu-trained assistant (no external AI API) ----
+   Intents in English + Roman Urdu, fuzzy spelling, budget, compare, mood
+   recommendations, cart actions, and short-term conversation context. */
+const FIX={zingar:"zinger",zngr:"zinger",piza:"pizza",pizz:"pizza",burgar:"burger",burgr:"burger",
+ paratha:"pratha",parata:"pratha",prata:"pratha",chiken:"chicken",chickn:"chicken",frise:"fries",
+ frys:"fries",wngs:"wings",kabab:"kabab",kebab:"kabab",malie:"malai",cown:"crown",crwon:"crown",
+ sandwitch:"sandwich",psta:"pasta",alfraido:"alfredo",nugget:"nuggets",comboo:"combo",sastta:"sasta",
+ mehnga:"mehenga",prce:"price",qeemat:"price",qemat:"price",daam:"price",delevry:"delivery"};
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/)
+ .map(w=>FIX[w]||w).join(" ").replace(/\s+/g," ").trim();
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;
+ let p=[...Array(n+1).keys()];
+ for(let i=1;i<=m;i++){const c=[i];
+  for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}
+ return p[n]}
+const STOP=new Set(["burger","pizza","meal","wrap","drink","fries","wings","bottle","pasta","sandwich","the","and","with","chicken"]);
+function findItems(q,all){
+ const words=q.split(" ").filter(Boolean);
+ const scored=all.map(i=>{
+  const name=norm(i.name); let score=0;
+  if(q.includes(name))score+=100;
+  if(name.includes(q)&&q.length>3)score+=40;
+  for(const w of name.split(" ")){
+   if(w.length<3)continue;
+   const weight=STOP.has(w)?2:18;
+   if(words.includes(w))score+=weight;
+   else if(w.length>3&&words.some(x=>x.length>3&&lev(x,w)<=1))score+=weight*.8;
+  }
+  /* number tokens matter: Combo-1 vs Combo-2, 300ml vs 500ml */
+  for(const n of (i.id.match(/\d+/g)||[]))if(words.includes(n))score+=14;
+  return{i,score}}).filter(x=>x.score>=16).sort((a,b)=>b.score-a.score);
+ if(!scored.length)return[];
+ const top=scored[0].score;
+ return scored.filter(x=>x.score>=Math.max(16,top*.55)).map(x=>x.i)}
 function fmt(i){return i.name+" — "+i.variants.map(v=>!v[1]?"Coming Soon (Rs. 000)":v[0]+" "+rs(v[1])).join(", ")}
-function answer(raw){const q=norm(raw),all=items();
- if(/\b(assalam|salam|hello|hi|hey|aoa)\b/.test(q)&&q.length<25)return "Wa Alaikum Assalam! Main Deeky hoon 🍔 Menu, prices, pizza ya delivery — kuch bhi poochain. Try: 'Zinger ki price?' ya 'sab se sasta burger'";
- if(/(delivery|deliver|home|ghar|charge)/.test(q))return "Fried Deek offers Free Home Delivery (menu board par printed hai). Apna area confirm karne ke liye WhatsApp karein: 0308-1112238.";
- if(/(phone|number|call|whatsapp|contact|rabta)/.test(q))return "WhatsApp / Call: 0308-1112238\nLandline: 042-37244411\nNeeche green WhatsApp button se direct chat bhi kar sakte hain.";
- if(/(order|mangwa|kaise|how)/.test(q)&&/(order|mangwa)/.test(q))return "Order easy hai: 1) Menu se items cart mein add karein 2) Checkout par naam, phone, address likhein 3) 'Order on WhatsApp' dabayein — pura order restaurant ke WhatsApp par chala jayega. Payment: Cash on Delivery.";
- if(/(address|location|kahan|timing|time|khulta|band|open|close)/.test(q))return "Fried Deek: Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nTimings ke liye WhatsApp karein: 0308-1112238.";
- if(/(sasta|cheap|cheapest|kam price|budget)/.test(q)){const s=all.filter(i=>i.variants[0][1]&&!["sides","drinks","coming-soon"].includes(i.catId)).sort((a,b)=>a.variants[0][1]-b.variants[0][1]).slice(0,4);return "Sab se budget-friendly:\n"+s.map(fmt).join("\n")}
- if(/(recommend|suggest|best|acha|mashwara|kya kha|popular)/.test(q))return "Meri recommendation:\n"+["Zinger Burger","Crown Crust","Tower Burger","Bihari Kabab Pratha"].map(n=>fmt(all.find(i=>i.name===n))).join("\n")+"\nFamily ke liye Family Meal (Rs. 2,900) dekhein.";
- const cats=[["pizza","pizza"],["burger","burgers"],["pasta","pasta"],["sandwich","sandwiches"],["wing","chicken"],["fries","fries"],["wrap","wraps"],["pratha","wraps"],["paratha","wraps"],["drink","drinks"],["bottle","drinks"],["combo","meals"],["meal","meals"],["side","sides"],["chicken","chicken"]];
- // exact-ish item match first
- let hits=all.filter(i=>q.includes(norm(i.name)));
- if(!hits.length)hits=all.filter(i=>norm(i.name).split(" ").filter(w=>w.length>3&&!["burger","pizza","meal","wrap","drink","fries","wings","bottle","pasta","sandwich"].includes(w)).some(w=>q.includes(w)));
- if(/(coming soon|stuff chicken|chinese)/.test(q))return "Coming Soon: Stuff Chicken aur Chinese Rice — ye abhi order nahi ho sakte, jald menu mein aayenge!\nTab tak Zinger ya Crown Crust try karein 🍔";
- if(/(deal|deals)/.test(q))return "Purani Deals 1-8 ab menu mein nahi hain — ab Meals & Combos hain:\n"+all.filter(i=>i.catId==="meals").map(fmt).join("\n");
- if(hits.length&&hits.length<=6&&!/(menu|sab|all|list|dikhao)/.test(q))return hits.map(i=>fmt(i)+(i.desc?"\n"+i.desc:"")).join("\n\n");
- for(const [k,c] of cats)if(q.includes(k)){const l=all.filter(i=>i.catId===c);return l[0].cat+":\n"+l.map(fmt).join("\n")}
- if(/(menu|sab|all|list|dikhao|khana|food)/.test(q))return "Hamare paas Burgers, 14 Pizza, Wraps & Pratha, Chicken & Wings, Fries, Pasta, Sandwiches, Meals & Combos, Sides aur Drinks hain — total "+all.length+" items. Menu page par sab prices ke saath hain. Kisi item ka naam likhein, main price bata dunga!";
- if(/(shukria|thanks|thank)/.test(q))return "Khush aamdeed! 🍔 Kuch aur chahiye to pooch lein, ya WhatsApp par order kar dein.";
- if(hits.length)return hits.slice(0,6).map(fmt).join("\n");
- return "Ye mujhe confirm nahi — main sirf Fried Deek ke menu, prices, pizza aur delivery par trained hoon. Restaurant se direct WhatsApp par pooch lein: 0308-1112238, woh sahi jawab de dein ge.";}
-function initChat(){const p=document.getElementById("chatPanel"),log=document.getElementById("chatLog");if(!p)return;
- const add=(t,me)=>{const d=document.createElement("div");d.className="msg"+(me?" me":"");d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight};
+const CTX={lastItem:null,lastCat:null,shown:0};
+const R=(text,items2=[],chips=null)=>({text,items:items2.slice(0,4),chips});
+const CHIPS={
+ home:["Menu dikhao","500 ke andar kya hai?","Recommend karo","Delivery?"],
+ food:["Cart dikhao","Aur dikhao","Sab se sasta?","Order kaise karun?"],
+ cart:["Checkout","Menu dikhao","Delivery?","Recommend karo"]};
+const CATS=[["pizza","pizza"],["burger","burgers"],["pasta","pasta"],["sandwich","sandwiches"],
+ ["wing","chicken"],["fries","fries"],["wrap","wraps"],["pratha","wraps"],["doner","wraps"],
+ ["drink","drinks"],["bottle","drinks"],["cola","drinks"],["combo","meals"],["side","sides"],
+ ["nuggets","chicken"],["chicken","chicken"]];
+function addToCartById(id,v=0){const it=byId(id);
+ if(!it||it.comingSoon||!it.variants[v]||!it.variants[v][1])return null;
+ const f=cart.find(c=>c.id===id&&c.v===v); f?f.qty++:cart.push({id,v,qty:1});
+ save(); renderCart(); bounceCart(); return it}
+function cartSummary(){
+ if(!cart.length)return R("Aapki cart abhi khaali hai. Main kuch suggest karun? Zinger Burger Rs. 390 se shuru karte hain.",
+   [byId("zinger-burger"),byId("crown-crust")].filter(Boolean),CHIPS.home);
+ const lines=cart.map(c=>{const i=byId(c.id);return c.qty+" x "+i.name+" ("+i.variants[c.v][0]+") — "+rs(i.variants[c.v][1]*c.qty)});
+ return R("Aapki cart:\n"+lines.join("\n")+"\n\nTotal: "+rs(cartTotal())+" · Free Home Delivery\nCheckout page par naam, phone aur address likh kar order WhatsApp par bhej dein.",[],CHIPS.cart)}
+function answerRich(raw){
+ const q=norm(raw),all=items(),orderable=all.filter(i=>!i.comingSoon&&i.variants[0][1]);
+ const remember=list=>{if(list[0]){CTX.lastItem=list[0];CTX.lastCat=list[0].catId}return list};
+ if(/\b(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28)
+  return R("Wa Alaikum Assalam! Main Deeky hoon, Fried Deek ka assistant. Aaj kya khana hai — burger, pizza, ya family ke liye kuch bara?",[],CHIPS.home);
+ if(/(shukria|thanks|thank you|meherbani)/.test(q))
+  return R("Khush aamdeed! Kuch aur chahiye to pooch lein, ya cart se order kar dein.",[],CHIPS.cart);
+ if(/\b(bye|khuda hafiz|allah hafiz|goodbye)\b/.test(q))
+  return R("Allah Hafiz! Bhook lage to Deeky yahin hai. WhatsApp: 0308-1112238",[],CHIPS.home);
+ /* cart / checkout */
+ if(/(cart|basket|mera order|total kitna|kitna hua|bill)/.test(q)&&!/(add|daal|dal)/.test(q))return cartSummary();
+ if(/(checkout|order kar|order place|mangwana|order kaise|how.*order|order.*how)/.test(q))
+  return R("Order 3 steps mein hota hai:\n1. Menu ya meri chat se items cart mein add karein\n2. Checkout page par naam, phone aur address likhein\n3. 'Order on WhatsApp' dabayein — pura order restaurant ke WhatsApp par ready milega\nPayment: Cash on Delivery · Free Home Delivery",
+   cart.length?[]:[byId("zinger-burger")].filter(Boolean),CHIPS.cart);
+ if(/(delivery|deliver|ghar|charge|free hai)/.test(q)&&!/order kaise/.test(q))
+  return R("Free Home Delivery available hai — ye menu par printed hai. Apna area confirm karne ke liye WhatsApp karein: 0308-1112238.",[],CHIPS.home);
+ if(/(phone|number|call|whatsapp|contact|rabta)/.test(q))
+  return R("WhatsApp / Call: 0308-1112238\nLandline: 042-37244411\nNeeche green WhatsApp button se direct chat bhi ho sakti hai.",[],CHIPS.home);
+ if(/(timing|time|khulta|band|open|close|kab khul)/.test(q))
+  return R("Timings website par confirm nahi hain, is liye main ghalat time nahi bataunga. WhatsApp 0308-1112238 par restaurant se confirm kar lein.\nAddress: Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore.",[],CHIPS.home);
+ if(/(address|location|kahan|map|lahore)/.test(q))
+  return R("Fried Deek — Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nWhatsApp: 0308-1112238 · Call: 042-37244411",[],CHIPS.home);
+ if(/(coming soon|stuff chicken|chinese)/.test(q))
+  return R("Stuff Chicken aur Chinese Rice Coming Soon hain — abhi order nahi ho sakte. Tab tak ye try karein:",
+   [byId("zinger-burger"),byId("crown-crust")].filter(Boolean),CHIPS.food);
+ if(/\b(deal|deals|offer|discount)\b/.test(q)){
+  const l=all.filter(i=>i.catId==="meals");CTX.lastCat="meals";
+  return R("Purani Deals 1-8 ab menu mein nahi — ab Meals & Combos hain:",remember(l),CHIPS.food)}
+ /* context: more / that one */
+ if(/(aur dikhao|aur batao|more|next|baaki|baki)/.test(q)&&CTX.lastCat){
+  const l=all.filter(i=>i.catId===CTX.lastCat); CTX.shown=(CTX.shown+4)%Math.max(l.length,1);
+  const slice=[...l.slice(CTX.shown),...l.slice(0,CTX.shown)].slice(0,4);
+  return R("Ye rahe aur options:",remember(slice),CHIPS.food)}
+ if(/(uski|iski|woh|wohi|that|same)/.test(q)&&CTX.lastItem&&!/(add|daal)/.test(q))
+  return R(fmt(CTX.lastItem)+"\n"+(CTX.lastItem.desc||""),[CTX.lastItem],CHIPS.food);
+ /* budget: 500 ke andar / under 1000 / Rs 700 */
+ const num=(q.match(/\b(\d{3,5})\b/)||[])[1];
+ if(num&&/(andar|under|below|tak|budget|mein kya|me kya|max)/.test(q)){
+  const b=+num,l=orderable.filter(i=>i.variants[0][1]<=b&&!["sides","drinks"].includes(i.catId))
+   .sort((a,c)=>c.variants[0][1]-a.variants[0][1]).slice(0,4);
+  return l.length?R(rs(b)+" ke andar best options ye hain:",remember(l),CHIPS.food)
+   :R(rs(b)+" ke andar main item nahi mila. Sab se sasta Patty Burger Rs. 310 hai.",[byId("patty-burger")].filter(Boolean),CHIPS.food)}
+ if(/(sasta|cheap|cheapest|kam price|budget|low price)/.test(q)){
+  const l=orderable.filter(i=>!["sides","drinks"].includes(i.catId))
+   .sort((a,c)=>a.variants[0][1]-c.variants[0][1]).slice(0,4);
+  return R("Sab se budget-friendly options:",remember(l),CHIPS.food)}
+ if(/(mehenga|expensive|premium|sab se bara|luxury)/.test(q)){
+  const l=[...orderable].sort((a,c)=>Math.max(...c.variants.map(v=>v[1]))-Math.max(...a.variants.map(v=>v[1]))).slice(0,4);
+  return R("Premium side par ye hain:",remember(l),CHIPS.food)}
+ /* mood recommendations */
+ const MOODS=[
+  [/(spicy|mirchi|teekha|hot chahiye|fiery mood)/,["the-fiery-double","hot-wings","peri-peri-pizza","tikka-sandwich"],"Spicy mood? Ye aapke liye hain:"],
+  [/(cheesy|cheese|creamy|malai mood)/,["crown-crust","alfredo-pasta","malai-extreme","loaded-fries"],"Cheesy aur creamy — ye best rahenge:"],
+  [/(family|ghar wal|sab ke liye|group|dost|party)/,["family-meal","crown-crust","wow-meal","combo-1"],"Family / group ke liye ye sahi rahega:"],
+  [/(light|halka|kam bhook|snack|chhota)/,["patty-burger","regular-fries","nuggets","pratha-wrap"],"Halki bhook ke liye ye options hain:"],
+  [/(desi|kabab mood|paratha mood)/,["bihari-kabab-pratha","chapli-extreme","bihari-kabab-pizza","tandori-chicken"],"Desi flavour chahiye to ye dekhein:"]];
+ for(const[re,ids,text]of MOODS)if(re.test(q))
+  return R(text,remember(ids.map(byId).filter(Boolean)),CHIPS.food);
+ if(/(recommend|suggest|best|acha|mashwara|kya kha|popular|famous|try kar)/.test(q))
+  return R("Meri top recommendations — crispy, cheesy aur family, teeno cover ho jayenge:",
+   remember(["zinger-burger","crown-crust","bihari-kabab-pratha","family-meal"].map(byId).filter(Boolean)),CHIPS.food);
+ /* compare two items */
+ let hits=findItems(q,all);
+ if(/(vs|compare|farq|difference|behtar konsa|konsa behtar|ya phir)/.test(q)){
+  const parts=q.split(/\b(?:vs|versus|aur|or|ya)\b/).map(s=>findItems(s.trim(),all)[0]).filter(Boolean);
+  const two=[...new Map([...parts,...hits].map(i=>[i.id,i])).values()].slice(0,2);
+  if(two.length===2){const[a,b]=two;
+   return R("Comparison:\n\n1. "+fmt(a)+"\n"+(a.desc||"")+"\n\n2. "+fmt(b)+"\n"+(b.desc||"")+
+    "\n\nPrice mein "+(a.variants[0][1]<=b.variants[0][1]?a.name:b.name)+" sasta hai. Dono cart mein daal kar bhi try kar sakte hain.",
+    remember(two),CHIPS.food)}}
+ /* add to cart from chat */
+ if(/(add|daal|dal do|cart mein|chahiye|mangwa do|order kar do)/.test(q)){
+  const it=hits[0]||((/(wohi|woh|same|that)/.test(q))?CTX.lastItem:null);
+  if(it&&!it.comingSoon){addToCartById(it.id,0);remember([it]);
+   return R("Done! "+it.name+" ("+it.variants[0][0]+" · "+rs(it.variants[0][1])+") cart mein add ho gaya.\nCart total: "+rs(cartTotal())+". Aur kuch add karun ya checkout karein?",[it],CHIPS.cart)}
+  if(it)return R(it.name+" abhi Coming Soon hai, cart mein add nahi ho sakta.",[],CHIPS.home)}
+ /* category lists */
+ const wantsList=/(menu|sab|all|list|dikhao|batao|options|kya kya)/.test(q);
+ for(const[k,c]of CATS)if(q.includes(k)&&(wantsList||!hits.length||hits.length>3)){
+  const l=all.filter(i=>i.catId===c); if(!l.length)continue;
+  CTX.lastCat=c;CTX.shown=0;
+  return R(l[0].cat+" mein "+l.length+" items hain. Ye top options hain — 'aur dikhao' likhein to baaki bhi dikha dunga:",
+   remember(l.slice(0,4)),CHIPS.food)}
+ if(hits.length)return R(hits.length===1?fmt(hits[0])+"\n"+(hits[0].desc||""):"Ye mile hain:",
+   remember(hits.slice(0,4)),CHIPS.food);
+ if(/(menu|sab|all|list|dikhao|khana|food|bhook)/.test(q))
+  return R("Hamare paas Burgers, 14 Pizza, Wraps & Pratha, Chicken & Wings, Fries, Pasta, Sandwiches, Meals & Combos, Sides aur Drinks hain — total "+all.length+" items.\nCategory ya item ka naam likhein, main photo aur price ke saath dikha dunga.",
+   [byId("zinger-burger"),byId("crown-crust"),byId("family-meal")].filter(Boolean),CHIPS.home);
+ return R("Ye mujhe confirm nahi — main Fried Deek ke menu, prices, budget, cart aur delivery mein expert hoon.\nTry karein: '500 ke andar kya hai?', 'spicy kuch dikhao', ya 'Zinger vs Tower'.\nRestaurant se direct baat ke liye WhatsApp: 0308-1112238",[],CHIPS.home)}
+function answer(raw){const r=answerRich(raw);
+ return r.text+(r.items.length?"\n"+r.items.map(fmt).join("\n"):"")}
+function initChat(){
+ const p=document.getElementById("chatPanel"),log=document.getElementById("chatLog"),
+ chipsBox=document.getElementById("chatChips"); if(!p||!log)return;
+ const time=()=>new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+ const scroll=()=>{log.scrollTop=log.scrollHeight};
+ function setChips(list){if(!chipsBox||!list)return;chipsBox.innerHTML="";
+  list.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;
+   b.onclick=()=>send(t);chipsBox.append(b)})}
+ function bubble(text,me){const row=document.createElement("div");
+  row.className="msgRow"+(me?" me":"");
+  row.innerHTML=(me?"":'<span class="botAvatar" aria-hidden="true">FD</span>')+
+   '<div class="msgWrap"><div class="msg'+(me?" me":"")+'"></div><small class="msgTime">'+time()+'</small></div>';
+  row.querySelector(".msg").textContent=text; log.append(row); scroll(); return row}
+ function itemCard(it){
+  const d=document.createElement("div"); d.className="chatCard";
+  const opts=it.variants.length>1
+   ? '<select class="chatSize" aria-label="Size">'+it.variants.map((v,n)=>'<option value="'+n+'">'+v[0]+' — '+rs(v[1])+'</option>').join("")+'</select>' : "";
+  d.innerHTML='<img src="'+it.image+'" alt="" loading="lazy"><div class="chatCardBody"><b></b>'+
+   '<span class="chatPrice">'+(it.comingSoon?"Coming Soon":rs(it.variants[0][1]))+'</span>'+opts+
+   (it.comingSoon?'<button disabled>Coming Soon</button>':'<button class="chatAdd">Add to Cart</button>')+'</div>';
+  d.querySelector("b").textContent=it.name;
+  const sel=d.querySelector(".chatSize"),btn=d.querySelector(".chatAdd");
+  if(sel)sel.onchange=()=>d.querySelector(".chatPrice").textContent=rs(it.variants[+sel.value][1]);
+  if(btn)btn.onclick=()=>{const v=sel?+sel.value:0;
+   if(addToCartById(it.id,v)){btn.textContent="Added ✓";btn.classList.add("added");
+    toast(it.name+" added · Total "+rs(cartTotal()));
+    setTimeout(()=>{btn.textContent="Add to Cart";btn.classList.remove("added")},1600)}};
+  return d}
+ function botReply(r){
+  bubble(r.text,false);
+  if(r.items&&r.items.length){const box=document.createElement("div");
+   box.className="chatCards"; r.items.forEach(i=>box.append(itemCard(i))); log.append(box)}
+  if(r.chips)setChips(r.chips); scroll()}
  let greeted=false;
- document.getElementById("botFab").onclick=()=>{p.classList.toggle("open");if(p.classList.contains("open")&&!greeted){greeted=true;add("Assalam-o-Alaikum! Main Deeky, Fried Deek ka burger bot 🍔\nMenu, price, pizza ya delivery poochain — English ya Roman Urdu mein!")}};
+ function openChat(){p.classList.add("open");document.getElementById("botFab")?.classList.add("seen");
+  if(!greeted){greeted=true;
+   botReply(R("Assalam-o-Alaikum! Main Deeky hoon, Fried Deek ka assistant.\nMenu, prices, budget ya recommendation — English ya Roman Urdu mein poochain. Main cart mein add bhi kar sakta hoon.",
+    [],CHIPS.home))}
+  setTimeout(()=>document.getElementById("chatInput")?.focus(),220)}
+ document.getElementById("botFab").onclick=()=>p.classList.contains("open")?p.classList.remove("open"):openChat();
  document.getElementById("chatClose").onclick=()=>p.classList.remove("open");
- const send=t=>{if(!t.trim())return;add(t,1);setTimeout(()=>add(answer(t)),250)};
- document.getElementById("chatForm").onsubmit=e=>{e.preventDefault();const i=document.getElementById("chatInput");send(i.value);i.value=""};
- document.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>send(b.dataset.chip));}
+ const clear=document.getElementById("chatClear");
+ if(clear)clear.onclick=()=>{log.innerHTML="";CTX.lastItem=null;CTX.lastCat=null;
+  botReply(R("Chat clear ho gayi. Nayi shuruaat karte hain — aaj kya khana hai?",[],CHIPS.home))};
+ function send(t){t=(t||"").trim(); if(!t)return; bubble(t,true);
+  const typing=document.createElement("div"); typing.className="msgRow";
+  typing.innerHTML='<span class="botAvatar" aria-hidden="true">FD</span><div class="msg typing"><span></span><span></span><span></span></div>';
+  log.append(typing); scroll();
+  setTimeout(()=>{typing.remove();botReply(answerRich(t))},520+Math.random()*380)}
+ document.getElementById("chatForm").onsubmit=e=>{e.preventDefault();
+  const i=document.getElementById("chatInput"); send(i.value); i.value=""};
+ setChips(CHIPS.home)}
+
 renderCount();renderCart();initChat();
-if(typeof module!=="undefined")module.exports={answer,cartTotal};
+if(typeof module!=="undefined")module.exports={answer,answerRich,cartTotal,addToCartById,findItems,CTX,getCart:()=>cart};
 
 /* ===== v2 motion: loader, scroll reveal, 3D tilt, ripple, fly-to-cart =====
    Transform/opacity only; tilt+float off on touch and reduced-motion. */
