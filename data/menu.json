@@ -1,1 +1,937 @@
-{"categories":[{"id":"burgers","items":[{"desc":"Meal: burger, regular fries and 300ml drink.","name":"Zinger Burger","tag":"Popular","variants":[["Burger",380],["Meal",580]]},{"desc":"Chapli burger with cheese slice. Meal includes regular fries and 300ml drink.","name":"Chapli Extreme","variants":[["Burger",480],["Meal",680]]},{"desc":"Meal: burger, regular fries and 300ml drink.","name":"Fish Burger","variants":[["Burger",800],["Meal",980]]},{"desc":"Meal: burger, regular fries and 300ml drink.","name":"Tower Burger","tag":"Loaded","variants":[["Burger",540],["Meal",740]]},{"desc":"Meal: burger, regular fries and 300ml drink.","name":"The Fiery Double","tag":"Spicy","variants":[["Burger",790],["Meal",990]]},{"desc":"Meal: burger, regular fries and 300ml drink.","name":"Jumbo Burger","variants":[["Burger",310],["Meal",510]]},{"desc":"Chicken fillet with cheese slice. Meal includes regular fries and 300ml drink.","name":"Feast Fillet","variants":[["Burger",490],["Meal",690]]},{"desc":"Meal: burger, regular fries and 300ml drink.","name":"Patty Burger","tag":"Value","variants":[["Burger",290],["Meal",490]]},{"desc":"Meal: burger, regular fries and 300ml drink.","name":"Gun Smoke Burger","variants":[["Burger",650],["Meal",850]]}],"name":"Burgers"},{"id":"wraps","items":[{"desc":"Meal: doner, regular fries and 300ml drink.","name":"Doner","variants":[["Doner",390],["Meal",590]]},{"desc":"Tortilla wrap with 300ml drink.","name":"Tortilla Wrap","variants":[["Wrap",650]]},{"desc":"Meal: pratha, regular fries and 300ml drink.","name":"Bihari Kabab Pratha","tag":"Desi favourite","variants":[["Pratha",390],["Meal",590]]},{"desc":"Meal: zinger pratha, regular fries and 300ml drink.","name":"Zinger Pratha","variants":[["Pratha",400],["Meal",600]]},{"desc":"Pratha roll. Meal includes regular fries and 300ml drink.","name":"Pratha Wrap","variants":[["Pratha Roll",290],["Meal",490]]}],"name":"Wraps & Pratha"},{"id":"chicken","items":[{"desc":"3 pieces chicken and 300ml drink.","name":"Crispy Fun","variants":[["Meal",780]]},{"desc":"Korean wings meal.","name":"Korean Wings","variants":[["Meal",550]]},{"desc":"Crispy hot wings. Piece count to be confirmed by restaurant.","name":"Hot Wings","variants":[["Small serving",290],["Large serving",560]]},{"desc":"Grilled wings, plain or with mayo.","name":"Grilled Wings","variants":[["Standard",300],["With Mayo",380]]},{"desc":"Chicken nuggets.","name":"Nuggets","variants":[["5 Pcs",250],["10 Pcs",480]]}],"name":"Chicken & Wings"},{"id":"fries","items":[{"desc":"Loaded fries with sauce, chicken and toppings as shown on the menu board.","name":"Loaded Fries","variants":[["Regular",700]]},{"desc":"Classic fries.","name":"Regular Fries","variants":[["Regular",120],["Large",200]]},{"desc":"Choose one sauce — garlic mayo, BBQ mayo, peri-peri mayo or Italian sauce.","name":"Mayo Fries","variants":[["Meal",250]]}],"name":"Fries"},{"id":"meals","items":[{"desc":"4 Zinger Burgers, 4 pieces chicken, 1 large fries and 1.5 litre drink.","name":"Family Meal","tag":"For the family","variants":[["Meal",null]]},{"desc":"Burger meal with fries, chicken and drink. Choice of piece Rs. 30 (as printed).","name":"Wow Meal","variants":[["Meal",780]]},{"desc":"1 Zinger Burger, 1 drum stick and 300ml drink. Choice of piece Rs. 30 (as printed).","name":"Combo-1","variants":[["Meal",700]]},{"desc":"1 Patty Burger, 1 drum stick and 300ml drink. Choice of piece Rs. 30 (as printed).","name":"Combo-2","variants":[["Meal",600]]}],"name":"Meals & Combos"},{"id":"deals","items":[{"desc":"1 Pizza Pratha, 1 Zinger Burger, 1 regular fries, 1 half-litre drink.","name":"Deal 1","variants":[["Meal",1200]]},{"desc":"2 Chapli Burgers, 1 Grill Wings, 1 regular fries, 1 half-litre drink.","name":"Deal 2","variants":[["Meal",1150]]},{"desc":"2 Zinger, 1 small pizza, 1 half-litre drink.","name":"Deal 3","variants":[["Meal",1400]]},{"desc":"2 Tortilla Wraps, 1 regular fries, 1 half-litre drink.","name":"Deal 4","variants":[["Meal",1400]]},{"desc":"2 large pizzas, 1 drink 1.5 litre. Special pizza add Rs. 150.","name":"Deal 5","variants":[["Meal",3050]]},{"desc":"2 medium pizzas, 1 drink 1 litre. Special pizza add Rs. 100.","name":"Deal 6","variants":[["Meal",2250]]},{"desc":"1 Crown Crust medium pizza, 2 Zinger Burgers, 1 drink 1 litre.","name":"Deal 7","variants":[["Meal",2300]]},{"desc":"2 Bihari Kabab Pratha, 1 small pizza, 1 half-litre drink.","name":"Deal 8","variants":[["Meal",1350]]}],"name":"Deals"},{"id":"sides","items":[{"desc":"Side order.","name":"Double Crisper","variants":[["Regular",680]]},{"desc":"Side order.","name":"Double Chapli","variants":[["Regular",440]]},{"desc":"One piece crispy chicken.","name":"1 Pc Crispy Chicken","variants":[["1 Pc",280]]},{"desc":"Add-on cheese slice.","name":"Cheese Slice","variants":[["Slice",50]]},{"desc":"Dip sauce.","name":"Dip Sauce","variants":[["Dip",70]]}],"name":"Side Orders"},{"id":"drinks","items":[{"desc":"Chilled cold drink.","name":"Cold Drink 1.5 Ltr","variants":[["1.5 Ltr",220]]},{"desc":"Chilled cold drink.","name":"Cold Drink 1 Ltr","variants":[["1 Ltr",160]]},{"desc":"Chilled cold drink.","name":"Cold Drink 500ml","variants":[["500ml",110]]},{"desc":"Chilled cold drink.","name":"Cold Drink 300ml","variants":[["300ml",80]]},{"desc":"Mineral water.","name":"Water 500ml","variants":[["500ml",60]]}],"name":"Beverages"}],"note":"OWNER: edit names/prices here, then run: python3 tools/build.py . Prices in PKR. null price = Confirm on WhatsApp."}
+{
+  "restaurant": {
+    "name": "Fried Deek",
+    "address": "Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore",
+    "whatsapp": "923081112238",
+    "landline": "042-37244411"
+  },
+  "note": "EDIT ME: names, prices (variants), descriptions, image paths. Then run: python3 tools/build.py",
+  "categories": [
+    {
+      "id": "burgers",
+      "name": "Burgers",
+      "items": [
+        {
+          "id": "zinger-burger",
+          "name": "Zinger Burger",
+          "desc": "The legend — crunchy, juicy fried chicken in a soft toasted bun with cool mayo.",
+          "variants": [
+            [
+              "Burger",
+              390
+            ]
+          ],
+          "image": "images/items/zinger-burger.webp",
+          "placeholder": "images/placeholders/burgers.svg",
+          "tag": "Popular"
+        },
+        {
+          "id": "chapli-extreme",
+          "name": "Chapli Extreme",
+          "desc": "Chicken chapli burger with desi spice in every bite.",
+          "variants": [
+            [
+              "Burger",
+              490
+            ]
+          ],
+          "image": "images/items/chapli-extreme.webp",
+          "placeholder": "images/placeholders/burgers.svg"
+        },
+        {
+          "id": "fish-burger",
+          "name": "Fish Burger",
+          "desc": "Golden crispy fish fillet, light, crunchy and full of flavour.",
+          "variants": [
+            [
+              "Burger",
+              800
+            ]
+          ],
+          "image": "images/items/fish-burger.webp",
+          "placeholder": "images/placeholders/burgers.svg"
+        },
+        {
+          "id": "tower-burger",
+          "name": "Tower Burger",
+          "desc": "Stacked high and loaded — the big, bold Fried Deek tower.",
+          "variants": [
+            [
+              "Burger",
+              550
+            ]
+          ],
+          "image": "images/items/tower-burger.webp",
+          "placeholder": "images/placeholders/burgers.svg"
+        },
+        {
+          "id": "the-fiery-double",
+          "name": "The Fiery Double",
+          "desc": "Double the fire. A spicy double-stacked burger for heat lovers.",
+          "variants": [
+            [
+              "Burger",
+              790
+            ]
+          ],
+          "image": "images/items/the-fiery-double.webp",
+          "placeholder": "images/placeholders/burgers.svg",
+          "tag": "Spicy"
+        },
+        {
+          "id": "jumbo-burger",
+          "name": "Jumbo Burger",
+          "desc": "Big bun, big bite, big satisfaction.",
+          "variants": [
+            [
+              "Burger",
+              330
+            ]
+          ],
+          "image": "images/items/jumbo-burger.webp",
+          "placeholder": "images/placeholders/burgers.svg"
+        },
+        {
+          "id": "feast-fillet",
+          "name": "Feast Fillet",
+          "desc": "Tender chicken fillet burger — simple, juicy, done right.",
+          "variants": [
+            [
+              "Burger",
+              490
+            ]
+          ],
+          "image": "images/items/feast-fillet.webp",
+          "placeholder": "images/placeholders/burgers.svg"
+        },
+        {
+          "id": "patty-burger",
+          "name": "Patty Burger",
+          "desc": "The everyday classic at a price that makes you smile.",
+          "variants": [
+            [
+              "Burger",
+              310
+            ]
+          ],
+          "image": "images/items/patty-burger.webp",
+          "placeholder": "images/placeholders/burgers.svg"
+        },
+        {
+          "id": "gun-smoke-burger",
+          "name": "Gun Smoke Burger",
+          "desc": "Smoky, saucy and seriously loaded.",
+          "variants": [
+            [
+              "Burger",
+              650
+            ]
+          ],
+          "image": "images/items/gun-smoke-burger.webp",
+          "placeholder": "images/placeholders/burgers.svg"
+        },
+        {
+          "id": "double-trouble-beef",
+          "name": "Double Trouble Beef",
+          "desc": "Beef patty burger — go single, or double up for the full trouble.",
+          "variants": [
+            [
+              "Single Patty",
+              680
+            ],
+            [
+              "Double Patty",
+              1180
+            ]
+          ],
+          "image": "images/items/double-trouble-beef.webp",
+          "placeholder": "images/placeholders/burgers.svg"
+        }
+      ]
+    },
+    {
+      "id": "pizza",
+      "name": "Pizza",
+      "items": [
+        {
+          "id": "crown-crust",
+          "name": "Crown Crust",
+          "desc": "Crust Dough, Sauce, Crust Chicken, Onion Cheese, Bell Pepper, Creamy Topping",
+          "variants": [
+            [
+              "Regular",
+              1750
+            ],
+            [
+              "Large",
+              2150
+            ]
+          ],
+          "image": "images/items/crown-crust.webp",
+          "placeholder": "images/placeholders/pizza.svg",
+          "tag": "Exclusive"
+        },
+        {
+          "id": "kabab-crust",
+          "name": "Kabab Crust",
+          "desc": "Crust Kabab, Crust Chicken, Sausages, Black Olives & Cheese",
+          "variants": [
+            [
+              "Regular",
+              1550
+            ],
+            [
+              "Large",
+              1950
+            ]
+          ],
+          "image": "images/items/kabab-crust.webp",
+          "placeholder": "images/placeholders/pizza.svg",
+          "tag": "Exclusive"
+        },
+        {
+          "id": "lasagna-pizza",
+          "name": "Lasagna Pizza",
+          "desc": "Tomato, Capsicum, Black Olives, Mushroom, Jalepino, Peproni, Chicken",
+          "variants": [
+            [
+              "Regular",
+              1550
+            ],
+            [
+              "Large",
+              1950
+            ]
+          ],
+          "image": "images/items/lasagna-pizza.webp",
+          "placeholder": "images/placeholders/pizza.svg",
+          "tag": "Exclusive"
+        },
+        {
+          "id": "bihari-kabab-pizza",
+          "name": "Bihari Kabab Pizza",
+          "desc": "Bell Pepper, Seekh Kabab, Cheese, Onion, Tomato, Sauce, Black Olive, Special Bihari",
+          "variants": [
+            [
+              "Regular",
+              1450
+            ],
+            [
+              "Large",
+              1850
+            ]
+          ],
+          "image": "images/items/bihari-kabab-pizza.webp",
+          "placeholder": "images/placeholders/pizza.svg",
+          "tag": "Exclusive"
+        },
+        {
+          "id": "afghani-malai-tikka",
+          "name": "Afghani Malai Tikka",
+          "desc": "Afghani Sauce, Afghani Chicken, Onion Cheese, Bell Pepper, Creamy Topping",
+          "variants": [
+            [
+              "Small",
+              750
+            ],
+            [
+              "Regular",
+              1350
+            ],
+            [
+              "Large",
+              1750
+            ]
+          ],
+          "image": "images/items/afghani-malai-tikka.webp",
+          "placeholder": "images/placeholders/pizza.svg",
+          "tag": "Special"
+        },
+        {
+          "id": "peri-peri-pizza",
+          "name": "Peri-Peri Pizza",
+          "desc": "Bell Pepper, Cheese, Onion, Peri-Peri Sauce, Peri-Peri Chicken",
+          "variants": [
+            [
+              "Small",
+              750
+            ],
+            [
+              "Regular",
+              1350
+            ],
+            [
+              "Large",
+              1750
+            ]
+          ],
+          "image": "images/items/peri-peri-pizza.webp",
+          "placeholder": "images/placeholders/pizza.svg",
+          "tag": "Special"
+        },
+        {
+          "id": "malai-extreme",
+          "name": "Malai Extreme",
+          "desc": "Malai Boti, Tikka, Fajita Chicken, Olives, Tomato, Capsicum, Onion, Special Cream, Sauce",
+          "variants": [
+            [
+              "Small",
+              750
+            ],
+            [
+              "Regular",
+              1350
+            ],
+            [
+              "Large",
+              1750
+            ]
+          ],
+          "image": "images/items/malai-extreme.webp",
+          "placeholder": "images/placeholders/pizza.svg",
+          "tag": "Special"
+        },
+        {
+          "id": "butter-chicken",
+          "name": "Butter Chicken",
+          "desc": "Butter marinated chicken, Olives, Tomato, Capsicum, Onion, Butter Sauce",
+          "variants": [
+            [
+              "Small",
+              750
+            ],
+            [
+              "Regular",
+              1350
+            ],
+            [
+              "Large",
+              1750
+            ]
+          ],
+          "image": "images/items/butter-chicken.webp",
+          "placeholder": "images/placeholders/pizza.svg",
+          "tag": "Special"
+        },
+        {
+          "id": "pizza-paratha",
+          "name": "Pizza Paratha",
+          "desc": "Flavors: Peri-Peri, Afghani Malai Tikka",
+          "variants": [
+            [
+              "Regular",
+              700
+            ]
+          ],
+          "image": "images/items/pizza-paratha.webp",
+          "placeholder": "images/placeholders/pizza.svg"
+        },
+        {
+          "id": "super-supreme",
+          "name": "Super Supreme",
+          "desc": "Bell Pepper, Cheese, Onion, Peri-Peri Sauce, Peri-Peri Chicken",
+          "variants": [
+            [
+              "Small",
+              650
+            ],
+            [
+              "Regular",
+              1150
+            ],
+            [
+              "Large",
+              1600
+            ]
+          ],
+          "image": "images/items/super-supreme.webp",
+          "placeholder": "images/placeholders/pizza.svg"
+        },
+        {
+          "id": "chicken-fajita",
+          "name": "Chicken Fajita",
+          "desc": "Fajita Chunks, Cheese, Tomato, Bell Pepper",
+          "variants": [
+            [
+              "Small",
+              650
+            ],
+            [
+              "Regular",
+              1150
+            ],
+            [
+              "Large",
+              1600
+            ]
+          ],
+          "image": "images/items/chicken-fajita.webp",
+          "placeholder": "images/placeholders/pizza.svg"
+        },
+        {
+          "id": "chicken-tikka",
+          "name": "Chicken Tikka",
+          "desc": "Chicken Chunks, Onion",
+          "variants": [
+            [
+              "Small",
+              650
+            ],
+            [
+              "Regular",
+              1150
+            ],
+            [
+              "Large",
+              1600
+            ]
+          ],
+          "image": "images/items/chicken-tikka.webp",
+          "placeholder": "images/placeholders/pizza.svg"
+        },
+        {
+          "id": "bar-b-q-pizza",
+          "name": "Bar. B. Q. Pizza",
+          "desc": "Bar. B. Q. Chunks, Tomato, Onion, Bar. B. Q. Sauce",
+          "variants": [
+            [
+              "Small",
+              650
+            ],
+            [
+              "Regular",
+              1150
+            ],
+            [
+              "Large",
+              1600
+            ]
+          ],
+          "image": "images/items/bar-b-q-pizza.webp",
+          "placeholder": "images/placeholders/pizza.svg"
+        },
+        {
+          "id": "tandori-chicken",
+          "name": "Tandori Chicken",
+          "desc": "Tandori Chicken, Onion, Tomato, Crush Chilli, Bell Pepper & Cheese",
+          "variants": [
+            [
+              "Small",
+              650
+            ],
+            [
+              "Regular",
+              1150
+            ],
+            [
+              "Large",
+              1600
+            ]
+          ],
+          "image": "images/items/tandori-chicken.webp",
+          "placeholder": "images/placeholders/pizza.svg"
+        }
+      ]
+    },
+    {
+      "id": "wraps",
+      "name": "Wraps & Pratha",
+      "items": [
+        {
+          "id": "doner",
+          "name": "Doner",
+          "desc": "Warm, saucy doner wrap, rolled fresh to order.",
+          "variants": [
+            [
+              "Doner",
+              400
+            ]
+          ],
+          "image": "images/items/doner.webp",
+          "placeholder": "images/placeholders/wraps.svg"
+        },
+        {
+          "id": "tortilla-wrap",
+          "name": "Tortilla Wrap",
+          "desc": "Soft tortilla, crispy chicken and creamy sauce in every roll.",
+          "variants": [
+            [
+              "Wrap",
+              650
+            ]
+          ],
+          "image": "images/items/tortilla-wrap.webp",
+          "placeholder": "images/placeholders/wraps.svg"
+        },
+        {
+          "id": "bihari-kabab-pratha",
+          "name": "Bihari Kabab Pratha",
+          "desc": "Smoky Bihari kabab wrapped in a flaky golden pratha.",
+          "variants": [
+            [
+              "Pratha",
+              390
+            ]
+          ],
+          "image": "images/items/bihari-kabab-pratha.webp",
+          "placeholder": "images/placeholders/wraps.svg"
+        },
+        {
+          "id": "zinger-pratha",
+          "name": "Zinger Pratha",
+          "desc": "Crispy zinger chicken rolled in a hot, flaky pratha.",
+          "variants": [
+            [
+              "Pratha",
+              400
+            ]
+          ],
+          "image": "images/items/zinger-pratha.webp",
+          "placeholder": "images/placeholders/wraps.svg"
+        },
+        {
+          "id": "pratha-wrap",
+          "name": "Pratha Wrap",
+          "desc": "A golden pratha roll — crispy outside, saucy inside.",
+          "variants": [
+            [
+              "Pratha Roll",
+              310
+            ]
+          ],
+          "image": "images/items/pratha-wrap.webp",
+          "placeholder": "images/placeholders/wraps.svg"
+        }
+      ]
+    },
+    {
+      "id": "chicken",
+      "name": "Chicken & Wings",
+      "items": [
+        {
+          "id": "crispy-fun",
+          "name": "Crispy Fun",
+          "desc": "3-Pcs. Chicken, 1-Drink 300ml — crunchy fried chicken, Fried Deek style.",
+          "variants": [
+            [
+              "Meal",
+              800
+            ]
+          ],
+          "image": "images/items/crispy-fun.webp",
+          "placeholder": "images/placeholders/chicken.svg"
+        },
+        {
+          "id": "korean-wings",
+          "name": "Korean Wings",
+          "desc": "8-Korean Wings glazed sweet, sticky and spicy.",
+          "variants": [
+            [
+              "Wings",
+              550
+            ]
+          ],
+          "image": "images/items/korean-wings.webp",
+          "placeholder": "images/placeholders/chicken.svg"
+        },
+        {
+          "id": "hot-wings",
+          "name": "Hot Wings",
+          "desc": "Crispy wings tossed in fiery hot sauce.",
+          "variants": [
+            [
+              "2-Pcs.",
+              310
+            ],
+            [
+              "4-Pcs.",
+              580
+            ]
+          ],
+          "image": "images/items/hot-wings.webp",
+          "placeholder": "images/placeholders/chicken.svg"
+        },
+        {
+          "id": "grilled-wings",
+          "name": "Grilled Wings",
+          "desc": "Char-grilled wings, plain or finished with creamy mayo.",
+          "variants": [
+            [
+              "6-Pcs.",
+              300
+            ],
+            [
+              "with Mayo",
+              380
+            ]
+          ],
+          "image": "images/items/grilled-wings.webp",
+          "placeholder": "images/placeholders/chicken.svg"
+        },
+        {
+          "id": "nuggets",
+          "name": "Nuggets",
+          "desc": "Golden, bite-size chicken nuggets — impossible to eat just one.",
+          "variants": [
+            [
+              "5-Pcs.",
+              250
+            ],
+            [
+              "10-Pcs.",
+              480
+            ]
+          ],
+          "image": "images/items/nuggets.webp",
+          "placeholder": "images/placeholders/chicken.svg"
+        }
+      ]
+    },
+    {
+      "id": "fries",
+      "name": "Fries",
+      "items": [
+        {
+          "id": "loaded-fries",
+          "name": "Loaded Fries",
+          "desc": "White Sauce, Black Olives, Chicken, Capsicum",
+          "variants": [
+            [
+              "Regular",
+              700
+            ]
+          ],
+          "image": "images/items/loaded-fries.webp",
+          "placeholder": "images/placeholders/fries.svg"
+        },
+        {
+          "id": "mayo-fries",
+          "name": "Mayo Fries",
+          "desc": "Chose One: Garlic Mayo, Bar. B. Q. Mayo, Peri-Peri Mayo, Italian Sauce",
+          "variants": [
+            [
+              "Fries",
+              300
+            ]
+          ],
+          "image": "images/items/mayo-fries.webp",
+          "placeholder": "images/placeholders/fries.svg"
+        },
+        {
+          "id": "regular-fries",
+          "name": "Regular Fries",
+          "desc": "Hot, crispy, perfectly salted golden fries.",
+          "variants": [
+            [
+              "Regular",
+              160
+            ],
+            [
+              "Large",
+              250
+            ]
+          ],
+          "image": "images/items/regular-fries.webp",
+          "placeholder": "images/placeholders/fries.svg"
+        }
+      ]
+    },
+    {
+      "id": "pasta",
+      "name": "Pasta",
+      "items": [
+        {
+          "id": "crunchy-mac",
+          "name": "Crunchy Mac",
+          "desc": "Zinger Chicken, Cheese, Secret Sauce, Macaroni",
+          "variants": [
+            [
+              "Regular",
+              700
+            ],
+            [
+              "Large",
+              1150
+            ]
+          ],
+          "image": "images/items/crunchy-mac.webp",
+          "placeholder": "images/placeholders/pasta.svg"
+        },
+        {
+          "id": "alfredo-pasta",
+          "name": "Alfredo Pasta",
+          "desc": "White Sauce, Chicken, Tomato",
+          "variants": [
+            [
+              "Regular",
+              750
+            ],
+            [
+              "Large",
+              1250
+            ]
+          ],
+          "image": "images/items/alfredo-pasta.webp",
+          "placeholder": "images/placeholders/pasta.svg",
+          "tag": "Cheese Baked"
+        }
+      ]
+    },
+    {
+      "id": "sandwiches",
+      "name": "Sandwiches",
+      "items": [
+        {
+          "id": "cocktail-sandwich",
+          "name": "Cocktail Sandwich",
+          "desc": "Cocktail sandwich, 2 Grill chicken fillet, Bar B.Q. sauce, Chipotle sauce, Vegi",
+          "variants": [
+            [
+              "Regular",
+              800
+            ]
+          ],
+          "image": "images/items/cocktail-sandwich.webp",
+          "placeholder": "images/placeholders/sandwiches.svg"
+        },
+        {
+          "id": "tikka-sandwich",
+          "name": "Tikka Sandwich",
+          "desc": "Tikka sandwich, Grill chicken chunks, Red chilli sauce, Green chilli sauce, Vegi",
+          "variants": [
+            [
+              "Regular",
+              700
+            ]
+          ],
+          "image": "images/items/tikka-sandwich.webp",
+          "placeholder": "images/placeholders/sandwiches.svg"
+        }
+      ]
+    },
+    {
+      "id": "meals",
+      "name": "Meals & Combos",
+      "items": [
+        {
+          "id": "family-meal",
+          "name": "Family Meal",
+          "desc": "4-Zinger Burger / 4-Pcs. Chicken, 1-Lrg. Fries / 1-Drink 1.5 Ltr.",
+          "variants": [
+            [
+              "Meal",
+              2900
+            ]
+          ],
+          "image": "images/items/family-meal.webp",
+          "placeholder": "images/placeholders/meals.svg",
+          "tag": "Family Favourite"
+        },
+        {
+          "id": "wow-meal",
+          "name": "WOW Meal",
+          "desc": "1-Zinger Burger, 1-Drum Stick, 1-Reg. Fries, 1-Drink 300ml · Choice of Piece Rs. 30",
+          "variants": [
+            [
+              "Meal",
+              800
+            ]
+          ],
+          "image": "images/items/wow-meal.webp",
+          "placeholder": "images/placeholders/meals.svg"
+        },
+        {
+          "id": "combo-1",
+          "name": "Combo-1",
+          "desc": "1-Zinger Burger, 1-Drum Stick / 1-Drink 300ml · Choice of Piece Rs. 30",
+          "variants": [
+            [
+              "Meal",
+              700
+            ]
+          ],
+          "image": "images/items/combo-1.webp",
+          "placeholder": "images/placeholders/meals.svg"
+        },
+        {
+          "id": "combo-2",
+          "name": "Combo-2",
+          "desc": "1-Patty Burger, 1-Drum Stick / 1-Drink 300ml · Choice of Piece Rs. 30",
+          "variants": [
+            [
+              "Meal",
+              600
+            ]
+          ],
+          "image": "images/items/combo-2.webp",
+          "placeholder": "images/placeholders/meals.svg"
+        }
+      ]
+    },
+    {
+      "id": "coming-soon",
+      "name": "Coming Soon",
+      "items": [
+        {
+          "id": "stuff-chicken",
+          "name": "Stuff Chicken",
+          "desc": "Stuff chicken, Fries with special Sauce — coming soon to Fried Deek.",
+          "variants": [
+            [
+              "Regular",
+              0
+            ]
+          ],
+          "image": "images/items/stuff-chicken.webp",
+          "placeholder": "images/placeholders/coming-soon.svg",
+          "tag": "Coming Soon",
+          "comingSoon": true
+        },
+        {
+          "id": "chinese-rice",
+          "name": "Chinese Rice",
+          "desc": "Chinese Rice Bowl — coming soon to Fried Deek.",
+          "variants": [
+            [
+              "Regular",
+              0
+            ]
+          ],
+          "image": "images/items/chinese-rice.webp",
+          "placeholder": "images/placeholders/coming-soon.svg",
+          "tag": "Coming Soon",
+          "comingSoon": true
+        }
+      ]
+    },
+    {
+      "id": "sides",
+      "name": "Side Order",
+      "items": [
+        {
+          "id": "double-crisper",
+          "name": "Double Crisper",
+          "desc": "Double crispy chicken goodness on the side.",
+          "variants": [
+            [
+              "Regular",
+              680
+            ]
+          ],
+          "image": "images/items/double-crisper.webp",
+          "placeholder": "images/placeholders/sides.svg"
+        },
+        {
+          "id": "double-chapli",
+          "name": "Double Chapli",
+          "desc": "Two spiced chapli patties, desi style.",
+          "variants": [
+            [
+              "Regular",
+              440
+            ]
+          ],
+          "image": "images/items/double-chapli.webp",
+          "placeholder": "images/placeholders/sides.svg"
+        },
+        {
+          "id": "1-pc-crispy-chicken",
+          "name": "1-Pc Crispy Chicken",
+          "desc": "One piece of crunchy, juicy fried chicken.",
+          "variants": [
+            [
+              "Regular",
+              280
+            ]
+          ],
+          "image": "images/items/1-pc-crispy-chicken.webp",
+          "placeholder": "images/placeholders/sides.svg"
+        },
+        {
+          "id": "cheese-slice",
+          "name": "Cheese Slice",
+          "desc": "Add a melty cheese slice to anything.",
+          "variants": [
+            [
+              "Regular",
+              50
+            ]
+          ],
+          "image": "images/items/cheese-slice.webp",
+          "placeholder": "images/placeholders/sides.svg"
+        },
+        {
+          "id": "dip-sauce",
+          "name": "Dip Sauce",
+          "desc": "Creamy dip sauce for fries, wings and nuggets.",
+          "variants": [
+            [
+              "Regular",
+              70
+            ]
+          ],
+          "image": "images/items/dip-sauce.webp",
+          "placeholder": "images/placeholders/sides.svg"
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "name": "Drinks",
+      "items": [
+        {
+          "id": "bottle-300ml",
+          "name": "Bottle 300ml",
+          "desc": "Chilled soft drink, 300ml — the perfect burger partner.",
+          "variants": [
+            [
+              "300ml",
+              90
+            ]
+          ],
+          "image": "images/items/bottle-300ml.webp",
+          "placeholder": "images/placeholders/drinks.svg"
+        },
+        {
+          "id": "bottle-500ml",
+          "name": "Bottle 500ml",
+          "desc": "Chilled soft drink, 500ml.",
+          "variants": [
+            [
+              "500ml",
+              120
+            ]
+          ],
+          "image": "images/items/bottle-500ml.webp",
+          "placeholder": "images/placeholders/drinks.svg"
+        },
+        {
+          "id": "bottle-1-litre",
+          "name": "Bottle 1 Litre",
+          "desc": "Chilled soft drink, 1 Litre — made for sharing.",
+          "variants": [
+            [
+              "1 Litre",
+              160
+            ]
+          ],
+          "image": "images/items/bottle-1-litre.webp",
+          "placeholder": "images/placeholders/drinks.svg"
+        },
+        {
+          "id": "bottle-1-5-litre",
+          "name": "Bottle 1.5 Litre",
+          "desc": "Chilled soft drink, 1.5 Litre — the family-size refresher.",
+          "variants": [
+            [
+              "1.5 Litre",
+              220
+            ]
+          ],
+          "image": "images/items/bottle-1-5-litre.webp",
+          "placeholder": "images/placeholders/drinks.svg"
+        }
+      ]
+    }
+  ]
+}

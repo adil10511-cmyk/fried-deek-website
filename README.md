@@ -1,18 +1,26 @@
-# Fried Deek Website
-Static HTML/CSS/JS, no build step needed by Vercel. Intended domain: www.frieddeek.pk (packaging prints www.frieddeek.com - confirm with owner).
+# Fried Deek Website — v2 (Adil's portfolio project)
+Live: https://fried-deek-website.vercel.app · GitHub `main` auto-deploys to Vercel.
+Static HTML/CSS/JS, no build step needed by Vercel. No domain purchase; canonical/SEO point at the Vercel URL.
+Restaurant: Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore · WhatsApp 0308-1112238 · 042-37244411.
 
-## Update menu/prices (owner)
-1. Edit `data/menu.json` (one file: categories, items, variants, prices in PKR; `null` = Confirm on WhatsApp).
-2. Run `python3 tools/build.py` - regenerates all HTML (menu text stays in HTML for Google) and `assets/menu-data.js`.
-3. Commit/push; Vercel redeploys automatically.
+## Where to edit (Adil)
+- **Names, prices, sizes, descriptions, categories, image paths:** ONE file — `data/menu.json`
+  (each item: name, desc, variants [[label, price], ...], image, placeholder). Then run `python3 tools/build.py`.
+- **Real food photos:** see `IMAGE-PROMPTS.md` — one AI prompt + exact file name per item.
+  Drop `images/items/<item-id>.webp` in and it replaces the illustrated placeholder automatically.
+- **Design / animations:** `assets/style.css` (v2 section at the bottom) · **Cart, tabs, tilt, Deeky chatbot:** `assets/app.js`
+- **Pages text:** `tools/build.py`, then re-run it. Do not hand-edit the generated .html files.
 
-## Publish (not done yet)
-1. Create GitHub repo, push this folder.
-2. Vercel: Add New Project -> import repo -> Framework: Other, no build command, output = root. Deploy.
-3. Domain: frieddeek.pk must first be REGISTERED/OWNED (.pk via PKNIC or a .pk registrar) - not done, ownership unconfirmed. Then Vercel Project > Settings > Domains > add www.frieddeek.pk and frieddeek.pk, add the DNS records Vercel shows at the registrar.
-4. After live: Google Search Console (verify + submit sitemap.xml), Google Business Profile with real address/hours/photos.
+## v2 changes
+New 56-item menu from the latest menu photos (14 pizzas, pasta, sandwiches, Double Trouble Beef,
+Family Meal Rs. 2,900; old Deals 1-8 removed, page is now Meals & Combos; Stuff Chicken + Chinese
+Rice = Coming Soon, not orderable; Drinks 1 Litre Rs.160 / 1.5 Litre Rs.220). Animated fast-food
+background (drifting SVG burger/pizza/fries/soda/chicken, red-orange gradient, sparkles), 3D tilt +
+floating cards, category tabs, size selectors, loader, scroll reveal, ripple buttons, fly-to-cart,
+badge bounce, order success animation, Google Fonts. Uploaded menu/box photos are NOT used on the site.
+Deeky updated to the new menu. Reduced-motion and mobile performance respected.
 
 ## Notes
-- Orders/cart go to WhatsApp 923081112238; Cash on Delivery. No payments, no passwords, no customer data stored (cart only in browser localStorage).
-- Chatbot "Deeky" is menu-trained JS, no external AI API/key/cost. A real LLM bot would need an API account, key, backend and ongoing cost.
-- Missing: address/city, hours, delivery areas, Family Meal price (glare), Hot Wings piece counts, real reviews, social links, logo file, pizza standalone menu.
+- Orders go to WhatsApp 923081112238; Cash on Delivery. No payments/passwords; cart only in localStorage.
+- Deeky is menu-trained JS, no external AI API/cost. Item photos are designed SVG placeholders until
+  real .webp files are added (prompts provided for all 56).

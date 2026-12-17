@@ -1,0 +1,803 @@
+{
+  "source": "Adil's 2 menu photos 2026-12-17 (4.56.20 PM pizza side, 4.56.21 PM burger side), rotated and zoom-crop verified. Prices PKR. 0 = Rs. 000 missing.",
+  "restaurant": {
+    "name": "Fried Deek",
+    "tagline": "PREMIUM QUALITY FOODS",
+    "branch": "BRANCH NO.1:",
+    "address": "45-Commercial Building, Mall Road, Near Anarkali, Lahore",
+    "phones": [
+      "0308-1112238",
+      "042-37244411"
+    ]
+  },
+  "items": [
+    {
+      "name": "Zinger Burger",
+      "category": "Burgers",
+      "variants": [
+        {
+          "label": "Burger",
+          "price": 390
+        }
+      ],
+      "printed_description": "1-Zinger Burger",
+      "notes": null
+    },
+    {
+      "name": "Chapli Extreme",
+      "category": "Burgers",
+      "variants": [
+        {
+          "label": "Burger",
+          "price": 490
+        }
+      ],
+      "printed_description": "Chicken Chapli Burger",
+      "notes": null
+    },
+    {
+      "name": "Fish Burger",
+      "category": "Burgers",
+      "variants": [
+        {
+          "label": "Burger",
+          "price": 800
+        }
+      ],
+      "printed_description": "1-Fish Burger",
+      "notes": null
+    },
+    {
+      "name": "Tower Burger",
+      "category": "Burgers",
+      "variants": [
+        {
+          "label": "Burger",
+          "price": 550
+        }
+      ],
+      "printed_description": "1-Tower Burger",
+      "notes": null
+    },
+    {
+      "name": "The Fiery Double",
+      "category": "Burgers",
+      "variants": [
+        {
+          "label": "Burger",
+          "price": 790
+        }
+      ],
+      "printed_description": "1-The Fiery Double",
+      "notes": "Printed tag: Spicy"
+    },
+    {
+      "name": "Jumbo Burger",
+      "category": "Burgers",
+      "variants": [
+        {
+          "label": "Burger",
+          "price": 330
+        }
+      ],
+      "printed_description": "1-Jumbo Burger",
+      "notes": null
+    },
+    {
+      "name": "Feast Fillet",
+      "category": "Burgers",
+      "variants": [
+        {
+          "label": "Burger",
+          "price": 490
+        }
+      ],
+      "printed_description": "1-Chicken Fillet",
+      "notes": null
+    },
+    {
+      "name": "Patty Burger",
+      "category": "Burgers",
+      "variants": [
+        {
+          "label": "Burger",
+          "price": 310
+        }
+      ],
+      "printed_description": "1-Patty Burger",
+      "notes": null
+    },
+    {
+      "name": "Gun Smoke Burger",
+      "category": "Burgers",
+      "variants": [
+        {
+          "label": "Burger",
+          "price": 650
+        }
+      ],
+      "printed_description": "1-Gun Smoke",
+      "notes": null
+    },
+    {
+      "name": "Double Trouble Beef",
+      "category": "Burgers",
+      "variants": [
+        {
+          "label": "Single Patty",
+          "price": 680
+        },
+        {
+          "label": "Double Patty",
+          "price": 1180
+        }
+      ],
+      "printed_description": "1-Single Patty Beef / 2-Double Patty Beef",
+      "notes": "NEW item"
+    },
+    {
+      "name": "Doner",
+      "category": "Wraps & Pratha",
+      "variants": [
+        {
+          "label": "Doner",
+          "price": 400
+        }
+      ],
+      "printed_description": "1-Doner",
+      "notes": null
+    },
+    {
+      "name": "Tortilla Wrap",
+      "category": "Wraps & Pratha",
+      "variants": [
+        {
+          "label": "Wrap",
+          "price": 650
+        }
+      ],
+      "printed_description": "1-Tortilla Wrap",
+      "notes": null
+    },
+    {
+      "name": "Bihari Kabab Pratha",
+      "category": "Wraps & Pratha",
+      "variants": [
+        {
+          "label": "Pratha",
+          "price": 390
+        }
+      ],
+      "printed_description": "1-Pratha",
+      "notes": null
+    },
+    {
+      "name": "Zinger Pratha",
+      "category": "Wraps & Pratha",
+      "variants": [
+        {
+          "label": "Pratha",
+          "price": 400
+        }
+      ],
+      "printed_description": "1-Zinger Pratha",
+      "notes": null
+    },
+    {
+      "name": "Pratha Wrap",
+      "category": "Wraps & Pratha",
+      "variants": [
+        {
+          "label": "Pratha Roll",
+          "price": 310
+        }
+      ],
+      "printed_description": "1-Pratha Roll",
+      "notes": null
+    },
+    {
+      "name": "Crispy Fun",
+      "category": "Chicken & Wings",
+      "variants": [
+        {
+          "label": "Meal",
+          "price": 800
+        }
+      ],
+      "printed_description": "3-Pcs. Chicken, 1-Drink 300ml",
+      "notes": null
+    },
+    {
+      "name": "Korean Wings",
+      "category": "Chicken & Wings",
+      "variants": [
+        {
+          "label": "Wings",
+          "price": 550
+        }
+      ],
+      "printed_description": "8-Korean Wings",
+      "notes": null
+    },
+    {
+      "name": "Hot Wings",
+      "category": "Chicken & Wings",
+      "variants": [
+        {
+          "label": "2-Pcs.",
+          "price": 310
+        },
+        {
+          "label": "4-Pcs.",
+          "price": 580
+        }
+      ],
+      "printed_description": null,
+      "notes": "Piece counts read as 2/4 on zoom; small print, confirm"
+    },
+    {
+      "name": "Grilled Wings",
+      "category": "Chicken & Wings",
+      "variants": [
+        {
+          "label": "6-Pcs.",
+          "price": 300
+        },
+        {
+          "label": "with Mayo",
+          "price": 380
+        }
+      ],
+      "printed_description": null,
+      "notes": "6-Pcs label small print; with Mayo presumably same count, confirm"
+    },
+    {
+      "name": "Nuggets",
+      "category": "Chicken & Wings",
+      "variants": [
+        {
+          "label": "5-Pcs.",
+          "price": 250
+        },
+        {
+          "label": "10-Pcs.",
+          "price": 480
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Loaded Fries",
+      "category": "Fries",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 700
+        }
+      ],
+      "printed_description": "White Sauce, Black Olives, Chicken, Capsicum",
+      "notes": null
+    },
+    {
+      "name": "Mayo Fries",
+      "category": "Fries",
+      "variants": [
+        {
+          "label": "Fries",
+          "price": 300
+        }
+      ],
+      "printed_description": "Chose One: Garlic Mayo, Bar. B. Q. Mayo, Peri-Peri Mayo, Italian Sauce",
+      "notes": "Printed 'Chose One'"
+    },
+    {
+      "name": "Regular Fries",
+      "category": "Fries",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 160
+        },
+        {
+          "label": "Large",
+          "price": 250
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Family Meal",
+      "category": "Meals & Combos",
+      "variants": [
+        {
+          "label": "Meal",
+          "price": 2900
+        }
+      ],
+      "printed_description": "4-Zinger Burger / 4-Pcs. Chicken, 1-Lrg. Fries / 1-Drink 1.5 Ltr.",
+      "notes": null
+    },
+    {
+      "name": "WOW Meal",
+      "category": "Meals & Combos",
+      "variants": [
+        {
+          "label": "Meal",
+          "price": 800
+        }
+      ],
+      "printed_description": "1-Zinger Burger, 1-Drum Stick, 1-Reg. Fries, 1-Drink 300ml",
+      "notes": "Printed: Choice of Piece Rs. 30"
+    },
+    {
+      "name": "Combo-1",
+      "category": "Meals & Combos",
+      "variants": [
+        {
+          "label": "Meal",
+          "price": 700
+        }
+      ],
+      "printed_description": "1-Zinger Burger, 1-Drum Stick / 1-Drink 300ml",
+      "notes": "Printed: Choice of Piece Rs. 30"
+    },
+    {
+      "name": "Combo-2",
+      "category": "Meals & Combos",
+      "variants": [
+        {
+          "label": "Meal",
+          "price": 600
+        }
+      ],
+      "printed_description": "1-Patty Burger, 1-Drum Stick / 1-Drink 300ml",
+      "notes": "Printed: Choice of Piece Rs. 30"
+    },
+    {
+      "name": "Crown Crust",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 1750
+        },
+        {
+          "label": "Large",
+          "price": 2150
+        }
+      ],
+      "printed_description": "Crust Dough, Sauce, Crust Chicken, Onion Cheese, Bell Pepper, Creamy Topping",
+      "notes": "Exclusive; no Small"
+    },
+    {
+      "name": "Kabab Crust",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 1550
+        },
+        {
+          "label": "Large",
+          "price": 1950
+        }
+      ],
+      "printed_description": "Crust Kabab, Crust Chicken, Sausages, Black Olives & Cheese",
+      "notes": "Exclusive; no Small"
+    },
+    {
+      "name": "Lasagna Pizza",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 1550
+        },
+        {
+          "label": "Large",
+          "price": 1950
+        }
+      ],
+      "printed_description": "Tomato, Capsicum, Black Olives, Mushroom, Jalepino, Peproni, Chicken",
+      "notes": "Exclusive; printed spellings appear to be Jalepino/Peproni"
+    },
+    {
+      "name": "Bihari Kabab Pizza",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 1450
+        },
+        {
+          "label": "Large",
+          "price": 1850
+        }
+      ],
+      "printed_description": "Bell Pepper, Seekh Kabab, Cheese, Onion, Tomato, Sauce, Black Olive, Special Bihari",
+      "notes": "Exclusive; no Small"
+    },
+    {
+      "name": "Afghani Malai Tikka",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Small",
+          "price": 750
+        },
+        {
+          "label": "Regular",
+          "price": 1350
+        },
+        {
+          "label": "Large",
+          "price": 1750
+        }
+      ],
+      "printed_description": "Afghani Sauce, Afghani Chicken, Onion Cheese, Bell Pepper, Creamy Topping",
+      "notes": "Special"
+    },
+    {
+      "name": "Peri-Peri Pizza",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Small",
+          "price": 750
+        },
+        {
+          "label": "Regular",
+          "price": 1350
+        },
+        {
+          "label": "Large",
+          "price": 1750
+        }
+      ],
+      "printed_description": "Bell Pepper, Cheese, Onion, Peri-Peri Sauce, Peri-Peri Chicken",
+      "notes": "Special"
+    },
+    {
+      "name": "Malai Extreme",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Small",
+          "price": 750
+        },
+        {
+          "label": "Regular",
+          "price": 1350
+        },
+        {
+          "label": "Large",
+          "price": 1750
+        }
+      ],
+      "printed_description": "Malai Boti, Tikka, Fajita Chicken, Olives, Tomato, Capsicum, Onion, Special Cream, Sauce",
+      "notes": "Special"
+    },
+    {
+      "name": "Butter Chicken",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Small",
+          "price": 750
+        },
+        {
+          "label": "Regular",
+          "price": 1350
+        },
+        {
+          "label": "Large",
+          "price": 1750
+        }
+      ],
+      "printed_description": "Butter marinated chicken, Olives, Tomato, Capsicum, Onion, Butter Sauce",
+      "notes": "Special"
+    },
+    {
+      "name": "Pizza Paratha",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 700
+        }
+      ],
+      "printed_description": "Flavors: Peri-Peri, Afghani Malai Tikka",
+      "notes": "Spelled 'Paratha' here (wraps use Pratha)"
+    },
+    {
+      "name": "Super Supreme",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Small",
+          "price": 650
+        },
+        {
+          "label": "Regular",
+          "price": 1150
+        },
+        {
+          "label": "Large",
+          "price": 1600
+        }
+      ],
+      "printed_description": "Bell Pepper, Cheese, Onion, Peri-Peri Sauce, Peri-Peri Chicken",
+      "notes": "Printed description identical to Peri-Peri Pizza - likely menu printing error, confirm"
+    },
+    {
+      "name": "Chicken Fajita",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Small",
+          "price": 650
+        },
+        {
+          "label": "Regular",
+          "price": 1150
+        },
+        {
+          "label": "Large",
+          "price": 1600
+        }
+      ],
+      "printed_description": "Fajita Chunks, Cheese, Tomato, Bell Pepper",
+      "notes": null
+    },
+    {
+      "name": "Chicken Tikka",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Small",
+          "price": 650
+        },
+        {
+          "label": "Regular",
+          "price": 1150
+        },
+        {
+          "label": "Large",
+          "price": 1600
+        }
+      ],
+      "printed_description": "Chicken Chunks, Onion",
+      "notes": null
+    },
+    {
+      "name": "Bar. B. Q. Pizza",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Small",
+          "price": 650
+        },
+        {
+          "label": "Regular",
+          "price": 1150
+        },
+        {
+          "label": "Large",
+          "price": 1600
+        }
+      ],
+      "printed_description": "Bar. B. Q. Chunks, Tomato, Onion, Bar. B. Q. Sauce",
+      "notes": null
+    },
+    {
+      "name": "Tandori Chicken",
+      "category": "Pizza",
+      "variants": [
+        {
+          "label": "Small",
+          "price": 650
+        },
+        {
+          "label": "Regular",
+          "price": 1150
+        },
+        {
+          "label": "Large",
+          "price": 1600
+        }
+      ],
+      "printed_description": "Tandori Chicken, Onion, Tomato, Crush Chilli, Bell Pepper & Cheese",
+      "notes": "Printed spelling 'Tandori'"
+    },
+    {
+      "name": "Crunchy Mac",
+      "category": "Pasta",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 700
+        },
+        {
+          "label": "Large",
+          "price": 1150
+        }
+      ],
+      "printed_description": "Zinger Chicken, Cheese, Secret Sauce, Macaroni",
+      "notes": null
+    },
+    {
+      "name": "Alfredo Pasta",
+      "category": "Pasta",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 750
+        },
+        {
+          "label": "Large",
+          "price": 1250
+        }
+      ],
+      "printed_description": "White Sauce, Chicken, Tomato",
+      "notes": "Printed tag: Cheese Baked"
+    },
+    {
+      "name": "Cocktail Sandwich",
+      "category": "Sandwiches",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 800
+        }
+      ],
+      "printed_description": "Cocktail sandwich, 2 Grill chicken fillet, Bar B.Q. sauce, Chipotle sauce, Vegi",
+      "notes": "Name print looks like 'Cocktall' at this resolution; kept Cocktail, confirm spelling"
+    },
+    {
+      "name": "Tikka Sandwich",
+      "category": "Sandwiches",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 700
+        }
+      ],
+      "printed_description": "Tikka sandwich, Grill chicken chunks, Red chilli sauce, Green chilli sauce, Vegi",
+      "notes": null
+    },
+    {
+      "name": "Stuff Chicken",
+      "category": "Coming Soon",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 0
+        }
+      ],
+      "printed_description": "Stuff chicken, Fries with special Sauce",
+      "notes": "Rs. 000 - handwritten 'coming Soon' sticker covers/no price printed"
+    },
+    {
+      "name": "Chinese Rice",
+      "category": "Coming Soon",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 0
+        }
+      ],
+      "printed_description": "Chinese Rice Bowl",
+      "notes": "Rs. 000 - handwritten 'coming Soon' sticker, no price printed"
+    },
+    {
+      "name": "Bottle 300ml",
+      "category": "Drinks",
+      "variants": [
+        {
+          "label": "300ml",
+          "price": 90
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Bottle 500ml",
+      "category": "Drinks",
+      "variants": [
+        {
+          "label": "500ml",
+          "price": 120
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Bottle 300ml (right column, as printed)",
+      "category": "Drinks",
+      "variants": [
+        {
+          "label": "300ml",
+          "price": 160
+        }
+      ],
+      "printed_description": null,
+      "notes": "PRINTING ERROR SUSPECTED: drinks box repeats 300ml/500ml in both columns. Rs.160 matched old menu 1 Ltr - likely 1 Ltr, MUST confirm"
+    },
+    {
+      "name": "Bottle 500ml (right column, as printed)",
+      "category": "Drinks",
+      "variants": [
+        {
+          "label": "500ml",
+          "price": 220
+        }
+      ],
+      "printed_description": null,
+      "notes": "PRINTING ERROR SUSPECTED: Rs.220 matched old menu 1.5 Ltr - likely 1.5 Ltr, MUST confirm. No water listed in new photos"
+    },
+    {
+      "name": "Double Crisper",
+      "category": "Side Order",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 680
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Double Chapli",
+      "category": "Side Order",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 440
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "1-Pc Crispy Chicken",
+      "category": "Side Order",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 280
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Cheese Slice",
+      "category": "Side Order",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 50
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    },
+    {
+      "name": "Dip Sauce",
+      "category": "Side Order",
+      "variants": [
+        {
+          "label": "Regular",
+          "price": 70
+        }
+      ],
+      "printed_description": null,
+      "notes": null
+    }
+  ]
+}
