@@ -372,3 +372,76 @@ header .cartMenuWrap{margin-left:-14px}
  #botWrap.bubbleFlip #botBubble{right:64px}#botWrap.bubbleBelow #botBubble{top:98px}}
 @media(prefers-reduced-motion:reduce){.dBody,.dEye,.dShadow{animation:none!important}
  #botBubble{transition:none}}
+
+/* ===== v5: KFC-style promo banner + free space / clean feel (Adil) =====
+   Simple, airy, one thing at a time. Offers come from data/offers.json. */
+:root{--panel:rgba(42,20,15,.72)}
+.wrap{max-width:1220px;padding:0 24px}
+section{padding:96px 0}
+.grid{gap:28px}
+.grid2{gap:64px}
+.cardBody{padding:22px 24px 24px;gap:10px}
+h2{margin:.2em 0 .5em}
+.lead{line-height:1.7}
+.sectionHead{max-width:680px;margin:0 auto 52px;text-align:center}
+.sectionHead .lead{margin-inline:auto}
+.btns.centre{justify-content:center;margin-top:48px}
+.visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.topbar{display:block;text-decoration:none;letter-spacing:.04em;padding:9px 14px}
+footer{padding:80px 0 120px} footer .cols{gap:56px;margin-bottom:36px}
+.catHead{margin-top:72px;margin-bottom:8px}
+/* calmer background: motion stays, but the space feels clean */
+.bgfx{opacity:.45}
+.sparkles{opacity:.5}
+.reveal.in{animation:cardIn .65s cubic-bezier(.2,.8,.25,1) both} /* no constant floating = calmer */
+.heroImg{transform:none}
+/* --- promo banner carousel --- */
+.promo{padding:28px 0 8px}
+.promoFrame{position:relative;overflow:hidden;border-radius:32px;border:1px solid rgba(255,194,14,.22);
+ background:radial-gradient(720px 420px at 82% 30%,rgba(255,106,0,.34),transparent 65%),
+ linear-gradient(135deg,#3a0e07,#210806 60%,#2e0b06);box-shadow:0 34px 80px rgba(0,0,0,.45)}
+.promoTrack{display:flex;transition:transform .65s cubic-bezier(.25,.8,.25,1);touch-action:pan-y}
+.promoSlide{flex:0 0 100%;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;
+ gap:40px;padding:56px 64px 72px;min-height:430px}
+.promoTitle{font-size:clamp(2.4rem,5.4vw,4.4rem);line-height:.95;letter-spacing:-.04em;margin:.18em 0 .3em}
+.promoText .lead{font-size:1.08rem;max-width:460px}
+.promoRow{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:30px}
+.promoBadge{font:900 1.25rem Archivo,Inter,sans-serif;color:#2b1500;
+ background:linear-gradient(135deg,#ffc20e,#ff8a00);padding:12px 20px;border-radius:999px;
+ box-shadow:0 12px 28px rgba(255,138,0,.35);transform:rotate(-2deg)}
+.promoBtn{padding:16px 28px;font-size:1.05rem}
+.promoImg{border-radius:26px;overflow:hidden;box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.promoImg img{width:100%;height:340px;object-fit:cover}
+.promoSlide.active .promoImg{animation:cardIn .7s cubic-bezier(.2,.8,.25,1) both}
+.promoArrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:46px;
+ border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(20,6,4,.55);color:#fff;
+ font-size:1.7rem;line-height:1;cursor:pointer;backdrop-filter:blur(6px);transition:.2s}
+.promoArrow:hover{background:#e2231a}
+.promoArrow.prev{left:16px}.promoArrow.next{right:16px}
+.promoDots{position:absolute;left:0;right:0;bottom:20px;display:flex;gap:9px;justify-content:center;z-index:3}
+.promoDot{width:10px;height:10px;border-radius:999px;border:0;padding:0;cursor:pointer;
+ background:rgba(255,255,255,.32);transition:.3s}
+.promoDot.active{width:34px;background:#ffc20e}
+/* --- round category tiles --- */
+.catsSection{padding:72px 0 24px}
+.catTiles{display:grid;grid-template-columns:repeat(5,1fr);gap:34px 20px;justify-items:center}
+.catTile{display:grid;justify-items:center;gap:14px;text-decoration:none;font:800 .96rem Archivo,Inter,sans-serif;
+ text-align:center;transition:transform .2s}
+.catTile:hover{transform:translateY(-5px);color:#ffc20e}
+.catTileImg{width:132px;height:132px;border-radius:50%;overflow:hidden;display:block;
+ border:3px solid rgba(255,194,14,.28);box-shadow:0 18px 38px rgba(0,0,0,.42);transition:.2s}
+.catTile:hover .catTileImg{border-color:#ffc20e}
+.catTileImg img{width:100%;height:100%;object-fit:cover}
+.mealsGrid{grid-template-columns:repeat(2,1fr)}
+@media(min-width:1051px){.mealsGrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:850px){
+ section{padding:64px 0}.catsSection{padding:52px 0 8px}
+ .promo{padding:16px 0 0}.promoFrame{border-radius:24px}
+ .promoSlide{grid-template-columns:1fr;gap:22px;padding:34px 24px 64px;min-height:0;text-align:left}
+ .promoImg{order:-1}.promoImg img{height:210px}
+ .promoTitle{font-size:2.15rem}.promoArrow{display:none}
+ .promoBadge{font-size:1.05rem;padding:10px 16px}
+ .catTiles{grid-template-columns:repeat(3,1fr);gap:28px 12px}
+ .catTileImg{width:94px;height:94px}.catTile{font-size:.84rem}
+ .grid{gap:22px}.sectionHead{margin-bottom:36px}.mealsGrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.promoTrack{transition:none}}

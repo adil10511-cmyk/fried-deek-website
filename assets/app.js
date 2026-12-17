@@ -124,7 +124,7 @@ function fmt(i){return i.name+" — "+i.variants.map(v=>!v[1]?"Coming Soon (Rs. 
 const CTX={lastItem:null,lastCat:null,shown:0};
 const R=(text,items2=[],chips=null)=>({text,items:items2.slice(0,4),chips});
 const CHIPS={
- home:["Menu dikhao","500 ke andar kya hai?","Recommend karo","Delivery?"],
+ home:["Aaj ki offers?","Menu dikhao","500 ke andar kya hai?","Recommend karo"],
  food:["Cart dikhao","Aur dikhao","Sab se sasta?","Order kaise karun?"],
  cart:["Checkout","Menu dikhao","Delivery?","Recommend karo"]};
 const CATS=[["pizza","pizza"],["burger","burgers"],["pasta","pasta"],["sandwich","sandwiches"],
@@ -307,9 +307,16 @@ function answerRich(raw){
  if(/(coming soon|stuff chicken|chinese)/.test(q))
   return R("Stuff Chicken aur Chinese Rice Coming Soon hain — abhi order nahi ho sakte. Tab tak ye try karein:",
    [byId("zinger-burger"),byId("crown-crust")].filter(Boolean),CHIPS.food);
- if(/\b(deal|deals|offer|discount)\b/.test(q)){
+ if(/\b(deal|deals|offer|offers|discount|promo|banner|sale|bachat)\b/.test(q)||/(koi deal|kya naya|new update|nayi offer|naya kya)/.test(q)){
+  const offers=window.OFFERS||[];
+  if(offers.length){
+   const hasPct=offers.some(o=>/%/.test((o.badge||"")+(o.title||"")));
+   const its=[...new Map(offers.map(o=>o.itemId&&byId(o.itemId)).filter(Boolean).map(i=>[i.id,i])).values()];
+   return R("Abhi ye offers aur updates chal rahe hain:\n"+offers.map(o=>"• "+o.title+(o.badge?" — "+o.badge:"")+"\n  "+(o.subtitle||"")).join("\n")+
+    (hasPct?"":"\n\nSach baat: abhi koi % wala discount nahi chal raha — jo offer aayegi, website ke bare banner par sab se pehle dikhegi.")+
+    "\nKuch cart mein daal dun?",remember(its),CHIPS.food)}
   const l=all.filter(i=>i.catId==="meals");CTX.lastCat="meals";
-  return R("Purani Deals 1-8 ab menu mein nahi — ab Meals & Combos hain:",remember(l),CHIPS.food)}
+  return R("Abhi koi khaas offer nahi — lekin Meals & Combos hamesha value mein hain:",remember(l),CHIPS.food)}
  /* context: more / that one */
  if(/(aur dikhao|aur batao|more|next|baaki|baki)/.test(q)&&CTX.lastCat){
   const l=all.filter(i=>i.catId===CTX.lastCat); CTX.shown=(CTX.shown+4)%Math.max(l.length,1);
@@ -617,3 +624,46 @@ function initDeeky(){
 initDeeky();
 if(typeof module!=="undefined")Object.assign(module.exports,
  {clampMascotPos,mascotFractions,mascotFromFractions,isDragMove,pickBehaviour,DEEKY_BEHAVIOURS});
+
+/* ===== v5: promo banner carousel (data/offers.json) + category deep links =====
+   One offer at a time, auto-slide 5s, arrows/dots/swipe, pauses on hover,
+   touch, hidden tab and while the visitor is reading it. */
+function initPromo(){
+ const frame=document.getElementById("promoCarousel"); if(!frame)return;
+ const track=frame.querySelector(".promoTrack"),
+  slides=[...frame.querySelectorAll(".promoSlide")],
+  dots=[...frame.querySelectorAll(".promoDot")];
+ if(slides.length<2){slides[0]&&slides[0].classList.add("active");return}
+ let i=0,timer=null,paused=false;
+ function go(n){
+  i=(n+slides.length)%slides.length;
+  track.style.transform="translateX("+(-i*100)+"%)";
+  slides.forEach((sl,k)=>{sl.classList.toggle("active",k===i);
+   sl.setAttribute("aria-hidden",k===i?"false":"true");
+   sl.querySelectorAll("a,button").forEach(el=>el.tabIndex=k===i?0:-1)});
+  dots.forEach((d,k)=>d.classList.toggle("active",k===i))}
+ function play(){stop(); if(REDUCED)return;
+  timer=setInterval(()=>{if(!paused&&!document.hidden)go(i+1)},5000)}
+ function stop(){if(timer)clearInterval(timer);timer=null}
+ frame.querySelector(".next")?.addEventListener("click",()=>{go(i+1);play()});
+ frame.querySelector(".prev")?.addEventListener("click",()=>{go(i-1);play()});
+ dots.forEach(d=>d.addEventListener("click",()=>{go(+d.dataset.goto);play()}));
+ frame.addEventListener("pointerenter",()=>paused=true);
+ frame.addEventListener("pointerleave",()=>paused=false);
+ frame.addEventListener("focusin",()=>paused=true);
+ frame.addEventListener("focusout",()=>paused=false);
+ /* swipe on mobile (horizontal only, page still scrolls vertically) */
+ let sx=0,sy=0,swiping=false;
+ frame.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;swiping=true;paused=true});
+ frame.addEventListener("pointerup",e=>{paused=false; if(!swiping)return; swiping=false;
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4){go(dx<0?i+1:i-1);play()}});
+ frame.addEventListener("pointercancel",()=>{swiping=false;paused=false});
+ document.addEventListener("visibilitychange",()=>document.hidden?stop():play());
+ go(0); play();
+ window.__promo={go,current:()=>i,count:slides.length}}
+initPromo();
+/* menu.html#pizza (category tiles) opens the menu already filtered */
+(function(){if(typeof location==="undefined")return; const id=(location.hash||"").slice(1); if(!id)return;
+ const tab=document.querySelector('[data-filter="'+CSS.escape(id)+'"]');
+ if(tab){tab.click(); setTimeout(()=>document.querySelector(".cats")?.scrollIntoView({behavior:REDUCED?"auto":"smooth"}),60)}})();

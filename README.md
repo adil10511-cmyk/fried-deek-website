@@ -24,3 +24,24 @@ Deeky updated to the new menu. Reduced-motion and mobile performance respected.
 - Orders go to WhatsApp 923081112238; Cash on Delivery. No payments/passwords; cart only in localStorage.
 - Deeky is menu-trained JS, no external AI API/cost. Item photos are designed SVG placeholders until
   real .webp files are added (prompts provided for all 56).
+
+## Promo banners / discounts (v5 — KFC-style, Adil)
+**ONE file: `data/offers.json`.** The big home-page banner carousel, the slim bar above the
+header, and Deeky's "offers?" answer all read from it.
+
+**Add a new discount in 1 minute:**
+1. Open `data/offers.json`, copy one offer block inside `"offers"`.
+2. Change `id`, `kicker`, `title` (e.g. "20% OFF PIZZA"), `subtitle`, `badge` (e.g. "20% OFF"),
+   `image` (any `images/photos/*.svg`), `buttonText`.
+3. `itemId` = a `data/menu.json` item id so Order Now adds it to cart (`variant` = size index),
+   or set `itemId: null` and `link: "menu.html#pizza"`.
+4. `active: true`. Optional `startDate` / `endDate` ("YYYY-MM-DD") — expired or inactive
+   offers disappear by themselves. First offer in the list shows first.
+5. Announcement bar: change `announcement.text` in the same file.
+6. Run `python3 tools/build.py`, push to GitHub `main` — Vercel goes live automatically.
+   (Or just tell Muse: "Friday ko pizza par 20% off ka banner laga do".)
+
+Initial offers are real menu facts only (Family Meal Rs.2,900, Free Home Delivery, WOW Meal
+Rs.800, Crown Crust pizza range, Coming Soon) — no invented % discount.
+v5 design: much more free space — bigger section padding/gaps, centred headings, round
+category tiles, calmer animated background, no constant card floating.

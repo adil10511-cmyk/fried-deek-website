@@ -7,7 +7,7 @@ Real food photos: drop images/items/<item-id>.webp in (see IMAGE-PROMPTS.md);
 until then each card falls back to its designed category illustration.
 Menu text is rendered into static HTML so Google can read it.
 """
-import json, html, pathlib
+import json, html, pathlib, datetime
 R = pathlib.Path(__file__).resolve().parent.parent
 data = json.loads((R / 'data/menu.json').read_text()); cats = data['categories']
 BASE = 'https://fried-deek-website.vercel.app'
@@ -15,7 +15,41 @@ ADDRESS = 'Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore
 WA = 'https://wa.me/923081112238'; E = html.escape
 for c in cats:
     for i in c['items']: i['_cat'] = c['id']
-(R / 'assets/menu-data.js').write_text('window.MENU=' + json.dumps(cats, ensure_ascii=False) + ';\n')
+# --- Promo banners/offers: ONE file, data/offers.json (inactive/expired hidden) ---
+_off = json.loads((R / 'data/offers.json').read_text())
+_today = datetime.date.today().isoformat()
+OFFERS = [o for o in _off['offers'] if o.get('active', True)
+          and (not o.get('startDate') or o['startDate'] <= _today)
+          and (not o.get('endDate') or o['endDate'] >= _today)]
+ANNOUNCE = _off.get('announcement') or {}
+(R / 'assets/menu-data.js').write_text(
+    'window.MENU=' + json.dumps(cats, ensure_ascii=False) + ';\n'
+    'window.OFFERS=' + json.dumps(OFFERS, ensure_ascii=False) + ';\n'
+    'window.ANNOUNCEMENT=' + json.dumps(ANNOUNCE, ensure_ascii=False) + ';\n')
+
+def promo_carousel():
+    """KFC-style promo banner: one big offer at a time, from data/offers.json."""
+    if not OFFERS: return ''
+    slides = ''
+    for n, o in enumerate(OFFERS):
+        if o.get('itemId'):
+            btn = (f'<button class="btn promoBtn" data-add="{o["itemId"]}" '
+                   f'data-variant="{o.get("variant",0)}">{E(o.get("buttonText","Order Now"))}</button>')
+        else:
+            btn = f'<a class="btn promoBtn" href="{E(o.get("link") or "menu.html")}">{E(o.get("buttonText","Order Now"))}</a>'
+        slides += (f'<article class="promoSlide" data-slide="{n}" aria-hidden="{"false" if n==0 else "true"}">'
+                   f'<div class="promoText"><div class="eyebrow">{E(o.get("kicker",""))}</div>'
+                   f'<h2 class="promoTitle">{E(o["title"])}</h2><p class="lead">{E(o.get("subtitle",""))}</p>'
+                   f'<div class="promoRow"><span class="promoBadge">{E(o.get("badge",""))}</span>{btn}</div></div>'
+                   f'<div class="promoImg"><img src="{o["image"]}" alt="{E(o["title"])}" '
+                   f'{"fetchpriority=high" if n==0 else "loading=lazy"} width="800" height="600"></div></article>')
+    dots = ''.join(f'<button class="promoDot{" active" if n==0 else ""}" data-goto="{n}" '
+                   f'aria-label="Offer {n+1}: {E(o["title"])}"></button>' for n, o in enumerate(OFFERS))
+    return (f'<section class="promo" aria-label="Current offers and updates"><div class="wrap">'
+            f'<div class="promoFrame" id="promoCarousel"><div class="promoTrack">{slides}</div>'
+            f'<button class="promoArrow prev" aria-label="Previous offer">‹</button>'
+            f'<button class="promoArrow next" aria-label="Next offer">›</button>'
+            f'<div class="promoDots">{dots}</div></div></div></section>')
 
 def card(i):
     """One menu card: image (webp -> illustrated fallback), name, description,
@@ -152,7 +186,7 @@ def page(fn, title, desc, body, current=''):
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></head><body>
 <div id="loader" aria-hidden="true"><div class="loaderBurger"><svg><use href="#i-burger"/></svg></div><span>Fried Deek</span></div>
 {BG}
-<div class="topbar">FREE HOME DELIVERY · Mall Road, Lahore · WhatsApp 0308-1112238</div>
+{('<a class="topbar" href="' + E(ANNOUNCE.get('link') or 'menu.html') + '">' + E(ANNOUNCE.get('text','')) + '</a>') if ANNOUNCE.get('active') and ANNOUNCE.get('text') else ''}
 <header><div class="wrap nav"><a class="logo" href="index.html">Fri<b>e</b>d <span>Deek</span><small>PREMIUM QUALITY FOODS</small></a>
 <button class="menuBtn" aria-label="Open navigation">☰</button><nav>{nav}</nav><a class="cartlink" id="cartLink" href="checkout.html">Cart (<span data-cart-count>0</span>)</a></div></header>
 <main>{body}</main>
@@ -165,18 +199,25 @@ def page(fn, title, desc, body, current=''):
 
 allitems = [i for c in cats for i in c['items']]
 find = lambda n: next(i for i in allitems if i['name'] == n)
-featured = ''.join(card(find(n)) for n in ['Zinger Burger','Crown Crust','Tower Burger','Bihari Kabab Pratha','Family Meal','Loaded Fries'])
+featured = ''.join(card(find(n)) for n in ['Zinger Burger','Crown Crust','Tower Burger','Bihari Kabab Pratha','Loaded Fries','WOW Meal'])
+meals_strip = ''.join(card(i) for c in cats if c['id'] == 'meals' for i in c['items'])
+# round category tiles (clean, KFC-inspired) — tap opens the menu filtered to that category
+tiles = ''.join(
+    f'<a class="catTile" href="menu.html#{c["id"]}"><span class="catTileImg">'
+    f'<img src="{c["items"][0]["image"]}" alt="{E(c["name"])}" loading="lazy"></span>'
+    f'<span>{E(c["name"])}</span></a>'
+    for c in cats if c['id'] != 'coming-soon')
 page('index.html','Fried Deek Lahore | Burgers, Pizza & Free Home Delivery — Order Online',
- 'Fried Deek Premium Quality Foods, Mall Road Lahore: Zinger and Tower burgers, Crown Crust pizza, Bihari Kabab Pratha, wings, pasta and free home delivery. Order on WhatsApp 0308-1112238.', f'''
-<div class="hero"><div class="wrap heroGrid"><div><div class="eyebrow">Premium Quality Foods · Lahore</div><h1>Flavor<br>on <em>your</em><br><span class="red">terms.</span></h1>
-<p class="lead">Crispy Zingers, Crown Crust pizza, Bihari Kabab Pratha, wings and a Family Meal for the whole table — made fresh at Fried Deek and delivered free.</p>
-<div class="btns"><a class="btn" href="menu.html">Order from the Menu</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div>
-<div class="stats"><div><b>{len(allitems)}</b><span>menu items</span></div><div><b>14</b><span>pizzas</span></div><div><b>FREE</b><span>home delivery</span></div></div></div>
-<div class="heroImg tilt"><img src="images/photos/hero.svg" alt="Fried Deek crispy zinger burger with fries and drink" width="600" height="450"></div></div></div>
-<section><div class="wrap"><div class="eyebrow">Customer favourites</div><h2>Start with the legends</h2><p class="lead">Real items and prices from the Fried Deek menu. Add to cart and send your order straight to WhatsApp.</p><div class="grid">{featured}</div>
-<div class="btns"><a class="btn yellow" href="menu.html">See the full menu</a><a class="btn ghost" href="deals.html">Meals &amp; Combos</a></div></div></section>
-<section class="alt"><div class="wrap grid2"><div class="heroImg tilt"><img src="images/photos/pizza-crown.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
-<div><div class="eyebrow">How ordering works</div><h2>Three taps. Hot food.</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery. Questions? Tap Deeky, our burger assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a></div></div></div></section>''', 'index.html')
+ 'Fried Deek Premium Quality Foods, Mall Road Lahore: Zinger and Tower burgers, Crown Crust pizza, Bihari Kabab Pratha, wings, pasta and free home delivery. Order on WhatsApp 0308-1112238.', f"""
+<h1 class="visuallyHidden">Fried Deek Lahore — Burgers, Pizza and Free Home Delivery</h1>
+{promo_carousel()}
+<section class="catsSection"><div class="wrap"><div class="sectionHead"><div class="eyebrow">Explore the menu</div><h2>What are you craving?</h2></div>
+<div class="catTiles">{tiles}</div></div></section>
+<section><div class="wrap"><div class="sectionHead"><div class="eyebrow">Customer favourites</div><h2>Best sellers</h2><p class="lead">Real items and prices from the Fried Deek menu. Add to cart and send your order straight to WhatsApp.</p></div><div class="grid">{featured}</div>
+<div class="btns centre"><a class="btn yellow" href="menu.html">See the full menu</a></div></div></section>
+<section class="alt"><div class="wrap"><div class="sectionHead"><div class="eyebrow">Save more, eat more</div><h2>Meals &amp; combos</h2></div><div class="grid mealsGrid">{meals_strip}</div></div></section>
+<section><div class="wrap grid2"><div class="heroImg"><img src="images/photos/pizza-crown.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
+<div><div class="eyebrow">How ordering works</div><h2>Three taps. Hot food.</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery, free home delivery. Questions? Tap Deeky, our assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>""", 'index.html')
 
 menu_body = '''<section><div class="wrap"><div class="eyebrow">Fried Deek Menu</div><h1 style="font-size:clamp(2.4rem,6vw,4rem)">The full <em>menu</em></h1><p class="lead">Burgers, pizza, wraps, wings, fries, pasta, sandwiches, meals and drinks — with prices from our menu.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">'''
 menu_body += '<div class="cats" role="tablist"><button class="tab active" data-filter="all">All</button>' + ''.join(
