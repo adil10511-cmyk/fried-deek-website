@@ -877,11 +877,11 @@ footer h3{color:var(--cream)} footer a:hover{color:var(--gold)}
 @keyframes sceneFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 #botWrap::after{display:none}
 #cafePill{position:relative;right:auto;bottom:auto;z-index:1;width:auto;
- height:60px;padding:5px 70px 5px 6px;animation:cafePillGlow 3.4s ease-in-out infinite}
+ height:60px;padding:5px 50px 5px 6px;animation:cafePillGlow 3.4s ease-in-out infinite}
 #cafePill:hover{transform:none;filter:brightness(1.08)}
 .cafePillSteam{top:-13px}.cafePillSteam i{height:19px}
 /* the burger himself */
-#botFab{position:absolute;right:0;bottom:26px;z-index:3;width:88px;height:auto;
+#botFab{position:absolute;right:-6px;bottom:35px;z-index:3;width:66px;height:auto;
  padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;
  overflow:visible;backdrop-filter:none;-webkit-backdrop-filter:none;cursor:pointer;
  display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45));
@@ -895,9 +895,9 @@ footer h3{color:var(--cream)} footer a:hover{color:var(--gold)}
 @keyframes legSwing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
 .deekyBurger .eyes{transform-box:fill-box;transform-origin:center;animation:deekyBlink 4.4s infinite}
 @keyframes deekyBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}}
-.deekyTag{position:absolute;left:-40px;top:16px;display:flex;align-items:center;gap:5px;
- padding:4px 10px;border-radius:999px;transform:rotate(-7deg);pointer-events:none;
- font:800 .72rem Inter,sans-serif;color:#f7ead9;letter-spacing:.02em;
+.deekyTag{position:absolute;left:-34px;top:10px;display:flex;align-items:center;gap:5px;
+ padding:3px 8px;border-radius:999px;transform:rotate(-7deg);pointer-events:none;
+ font:800 .64rem Inter,sans-serif;color:#f7ead9;letter-spacing:.02em;
  background:linear-gradient(150deg,rgba(70,40,20,.96),rgba(30,17,8,.97));
  border:1px solid rgba(227,192,127,.6);box-shadow:0 8px 20px rgba(0,0,0,.45)}
 .deekyTag i{width:7px;height:7px;border-radius:50%;background:#2fe07c;
@@ -905,17 +905,17 @@ footer h3{color:var(--cream)} footer a:hover{color:var(--gold)}
 #botWrap.celebrate #botFab{animation:deekyPop .8s cubic-bezier(.2,.9,.3,1.3)}
 #botWrap.thinking #botFab{animation:deekySway 1.1s ease-in-out infinite}
 #botWrap.chatOpen #botFab{animation:deekySway 3.6s ease-in-out infinite}
-#botTip{left:auto;right:6px;bottom:calc(100% + 82px)}
+#botTip{left:auto;right:6px;bottom:calc(100% + 62px)}
 /* WhatsApp: its own circle below the cafe, exactly where it was */
 #waFab{position:absolute;right:0;top:calc(100% + 14px);animation:none}
 footer{padding-bottom:190px}
 @media(max-width:640px){
  #botWrap{right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
- #cafePill{display:flex!important;height:54px;padding:4px 60px 4px 5px}
+ #cafePill{display:flex!important;height:54px;padding:4px 42px 4px 5px}
  .cafePillCup{width:44px;height:44px}.cafePillCup svg{width:27px;height:27px}
  .cafePillText b{font-size:.95rem;white-space:nowrap}.cafePillText small{display:none}
- #botFab{width:76px;bottom:22px;right:-2px}
- .deekyTag{left:-34px;top:12px;font-size:.68rem;padding:3px 8px}
+ #botFab{width:56px;bottom:33px;right:-5px}
+ .deekyTag{left:-30px;top:8px;font-size:.6rem;padding:2px 7px}
  #waFab{width:52px;height:52px;top:calc(100% + 12px)}
  footer{padding-bottom:200px}
  /* checkout mobile: WhatsApp goes, scene drops low so the order CTA is clear */
