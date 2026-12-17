@@ -126,12 +126,13 @@ def page(fn, title, desc, body, current=''):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Playfair+Display:ital,wght@0,700;1,500&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
-<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></head><body>
+<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script></head><body data-page="{fn}">
 <div id="loader" aria-hidden="true"><div class="loaderBurger"><svg><use href="#i-burger"/></svg></div><span>Fried Deek</span></div>
 {BG}
 {('<a class="topbar" href="' + E(ANNOUNCE.get('link') or 'menu.html') + '">' + E(ANNOUNCE.get('text','')) + '</a>') if ANNOUNCE.get('active') and ANNOUNCE.get('text') else ''}
 <header><div class="wrap nav"><a class="logo" href="index.html">Fri<b>e</b>d <span>Deek</span><small>PREMIUM QUALITY FOODS</small></a>
-<button class="menuBtn" aria-label="Open navigation">☰</button><nav>{nav}</nav><a class="cartlink" id="cartLink" href="checkout.html">Cart (<span data-cart-count>0</span>)</a></div></header>
+<button class="menuBtn" aria-label="Open navigation">☰</button><nav>{nav}</nav><a class="cartlink" id="cartLink" href="checkout.html">Cart (<span data-cart-count>0</span>)</a></div>
+<nav class="siteSwitch" aria-label="Restaurant or cafe"><a class="on" href="index.html" aria-current="true">🍔 Fried Deek</a><a href="cafe.html">☕ Fredez Cafe</a></nav></header>
 <main>{body}</main>
 <footer><div class="wrap cols"><div><a class="logo" href="index.html">Fri<b>e</b>d <span>Deek</span></a><p>Premium Quality Foods. Flavor on your terms — burgers, pizza, pratha wraps, wings, pasta and free home delivery.</p><p>{ADDRESS}</p>{socials('restaurant')}</div>
 <div><h3>Explore</h3><a href="menu.html">Full Menu</a><a href="deals.html">Meals &amp; Combos</a><a href="cafe.html">Fredez Cafe</a><a href="about.html">About</a><a href="reviews.html">Reviews</a><a href="checkout.html">Order Online</a></div>

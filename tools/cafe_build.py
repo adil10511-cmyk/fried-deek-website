@@ -171,7 +171,8 @@ def build_cafe(R, cafe):
 <button class="menuBtn" aria-label="Open navigation">☰</button>
 <nav><a href="#cafe-menu">Menu</a><a href="#about">About</a><a href="#gallery">Gallery</a><a href="#visit">Visit</a>
 <a class="backRest" href="index.html">← Back to Restaurant</a></nav>
-<a class="cartlink" id="cartLink" href="checkout.html?dest=cafe">Cart (<span data-cart-count>0</span>)</a></div></header>
+<a class="cartlink" id="cartLink" href="checkout.html?dest=cafe">Cart (<span data-cart-count>0</span>)</a></div>
+<nav class="siteSwitch" aria-label="Restaurant or cafe"><a href="index.html">← 🍔 Fried Deek Restaurant</a><a class="on" href="cafe.html" aria-current="true">☕ Fredez Cafe</a></nav></header>
 <main>
 <section class="hero"><div class="wrap heroGrid">
 <div class="heroText"><div class="eyebrow">A Project by Fried Deek · Mall Road, Lahore</div>

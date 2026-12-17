@@ -27,8 +27,7 @@ const CAFE_ALIASES=[
  ["biscoff","cafe-lotus-biscoff-shake"],["red velvet","cafe-red-velvet-shake"],
  ["oreo nutella","cafe-oreo-nutella-shake"],["oreo","cafe-oreo-nutella-shake"],
  ["nutella shake","cafe-oreo-nutella-shake"],["cloud berry","cafe-cloud-berry-shake"],
- ["passion fruit","cafe-passion-fruit-mojito"],["strawberry","cafe-strawberry-mojito"],
- ["blue berry","cafe-blue-berry-mojito"],["blueberry","cafe-blue-berry-mojito"],
+ ["passion fruit","cafe-passion-fruit-mojito"],
  ["peach iced tea","cafe-peach-iced-tea"],["lychee iced tea","cafe-lychee-iced-tea"],
  ["lychee","cafe-lychee-iced-tea"],["peach mojito","cafe-peach-mojito"],
  ["peach tea","cafe-peach-iced-tea"],["peach","AMBIG:peach"],
@@ -40,15 +39,45 @@ const CAFE_ALIASES=[
  ["nut coated brownie","cafe-nut-coated-brownie"],["nut brownie","cafe-nut-coated-brownie"],
  ["fudge brownie","cafe-fudge-brownie"],["ny cheese cake","cafe-ny-cheese-cake"],
  ["cheese cake","cafe-ny-cheese-cake"],
- /* generic words -> one sensible default, always named clearly in the reply */
- ["donut","cafe-sprinkle-donut",1],["doughnut","cafe-sprinkle-donut",1],
- ["brownie","cafe-fudge-brownie",1],["eclair","cafe-chocolate-eclair",1],
- ["shake","cafe-lotus-biscoff-shake",1],["mojito","cafe-passion-fruit-mojito",1],
+ ["frappe","cafe-matcha-frappe"],["lychee tea","cafe-lychee-iced-tea"],
+ ["passion mojito","cafe-passion-fruit-mojito"],
+ /* v9 (Adil bug): generic words NEVER guess an item. Old defaults silently
+    turned "shake" into Lotus Biscoff and "strawberry shake" into mojito+shake,
+    and "coffee" was a stop-word so it vanished. Now generics ASK with cards. */
+ ["hot coffee","AMBIG:hot-coffee",1],["garam coffee","AMBIG:hot-coffee",1],
+ ["coffee garam","AMBIG:hot-coffee",1],["iced coffee","AMBIG:cold-coffee",1],
+ ["cold coffee","AMBIG:cold-coffee",1],["thandi coffee","AMBIG:cold-coffee",1],
+ ["thanda coffee","AMBIG:cold-coffee",1],["coffee thandi","AMBIG:cold-coffee",1],
+ ["coffee","AMBIG:coffee",1],
+ ["donut","AMBIG:donut",1],["doughnut","AMBIG:donut",1],
+ ["brownie","AMBIG:brownie",1],["eclair","AMBIG:eclair",1],
+ ["shake","AMBIG:shake",1],["milkshake","AMBIG:shake",1],
+ ["mojito","AMBIG:mojito",1],["iced tea","AMBIG:tea",1],["ice tea","AMBIG:tea",1],
+ ["tea","AMBIG:tea",1],["chai","AMBIG:tea",1],
+ ["dessert","AMBIG:dessert",1],["desserts","AMBIG:dessert",1],
+ ["pastry","AMBIG:dessert",1],["meetha","AMBIG:dessert",1],
+ ["cake","AMBIG:cake",1],["lotus","AMBIG:lotus",1],
  ["latte","AMBIG:latte"]];
+const AMBIG_ITEMS={
+ coffee:["cafe-cafe-latte","cafe-iced-latte","cafe-cappacino","cafe-espresso"],
+ "hot-coffee":["cafe-cafe-latte","cafe-cappacino","cafe-espresso","cafe-americano"],
+ "cold-coffee":["cafe-iced-latte","cafe-iced-americano","cafe-spanish-latte-iced"],
+ donut:["cafe-sprinkle-donut","cafe-lotus-donut"],
+ brownie:["cafe-fudge-brownie","cafe-nut-coated-brownie"],
+ eclair:["cafe-chocolate-eclair","cafe-large-lotus-eclair"],
+ shake:["cafe-lotus-biscoff-shake","cafe-oreo-nutella-shake","cafe-pistachio-blast","cafe-cloud-berry-shake","cafe-red-velvet-shake"],
+ mojito:["cafe-passion-fruit-mojito","cafe-strawberry-mojito","cafe-blue-berry-mojito","cafe-peach-mojito"],
+ tea:["cafe-peach-iced-tea","cafe-lychee-iced-tea"],
+ dessert:["cafe-lotus-donut","cafe-ny-cheese-cake","cafe-fudge-brownie","cafe-chocolate-eclair"],
+ cake:["cafe-ny-cheese-cake"],
+ lotus:["cafe-lotus-biscoff-shake","cafe-lotus-donut","cafe-large-lotus-eclair"],
+ peach:["cafe-peach-mojito","cafe-peach-iced-tea"],
+ latte:["cafe-cafe-latte","cafe-iced-latte","cafe-spanish-latte-hot","cafe-spanish-latte-iced"]};
+const AMBIG_LABEL={coffee:"Coffee","hot-coffee":"Hot coffee","cold-coffee":"Iced / cold coffee",
+ donut:"Donut",brownie:"Brownie",eclair:"Éclair",shake:"Shake",mojito:"Mojito",tea:"Iced tea",
+ dessert:"Dessert",cake:"Cake",lotus:"Lotus",peach:"Peach",latte:"Latte"};
 function ambigItems(key){
- if(key==="latte")return[byId("cafe-cafe-latte"),byId("cafe-iced-latte"),
-  byId("cafe-spanish-latte-hot"),byId("cafe-spanish-latte-iced")].filter(Boolean);
- if(key==="peach")return[byId("cafe-peach-mojito"),byId("cafe-peach-iced-tea")].filter(Boolean);
+ if(AMBIG_ITEMS[key])return AMBIG_ITEMS[key].map(byId).filter(Boolean);
  return[byId("cafe-"+key+"-latte-hot"),byId("cafe-"+key+"-latte-iced")].filter(Boolean)}
 const CAFE_STOP=new Set(("cart mein me add karo kar karna do dein dena daal dal daalo dalo shamil please "+
  "mujhe mujko mera meri mere chahiye chahye chaiye want need get give put order mangwa bhi the a an of for to "+
@@ -79,12 +108,25 @@ function parseCafeItems(raw){
   /* STRICT: one mention per item per phrase; a generic word beside a named
      item of the same category belongs to that item ("lotus donut DONUT") */
   const catOf=id=>(byId(id)||{}).catId;
-  const named=picked.filter(h=>!h.generic&&!h.id.startsWith("AMBIG:"));
-  const seen=new Set(),seenGen=new Set();
+  const named=picked.filter(h=>!h.id.startsWith("AMBIG:"));
+  /* descriptor right beside its own named item is part of that mention:
+     "iced spanish latte COFFEE", "matcha TEA", "lotus biscoff SHAKE" (consumed
+     by longest match), "red velvet CAKE". A generic anywhere else is a real
+     second mention and must be ASKED about, never dropped or guessed. */
+  const DESC={coffee:["hot-coffee","specialty-lattes","iced-latte"],
+   "hot-coffee":["hot-coffee","specialty-lattes"],"cold-coffee":["iced-latte"],
+   shake:["shakes"],mojito:["mojito"],tea:["ice-tea-matcha"],
+   dessert:["pastry-desserts"],cake:["pastry-desserts","shakes"],
+   donut:["pastry-desserts"],brownie:["pastry-desserts"],eclair:["pastry-desserts"]};
+  const beside=(a,b)=>Math.min(Math.abs(a.start-b.end),Math.abs(b.start-a.end))<=2;
+  const seen=new Set();
   const strict=picked.filter(h=>{
-   if(h.generic&&named.some(x=>catOf(x.id)===catOf(h.id)))return false;
+   if(h.id.startsWith("AMBIG:")){
+    const key=h.id.slice(6),cats=DESC[key];
+    /* type words (donut/brownie/eclair) only describe an item of that type */
+    if(cats&&named.some(x=>beside(h,x)&&cats.includes(catOf(x.id))&&
+        (!["donut","brownie","eclair"].includes(key)||x.id.includes(key))))return false}
    if(seen.has(h.id))return false; seen.add(h.id);
-   if(h.generic){const c=catOf(h.id); if(seenGen.has(c))return false; seenGen.add(c)}
    return true});
   strict.forEach((h,n)=>{
    const before=seg.slice(n?strict[n-1].end:0,h.start);
@@ -125,7 +167,7 @@ function parseCafeItems(raw){
   if(left.length)unknown.push(left.join(" "))}
  return {found,ambiguous:[...new Set(ambiguous)],unknown}}
 
-const CR=(text,items2=[],chips=null,links=null)=>({text,items:items2.filter(Boolean).slice(0,4),chips,links});
+const CR=(text,items2=[],chips=null,links=null)=>({text,items:items2.filter(Boolean).slice(0,8),chips,links});
 const CCHIPS={
  home:["Coffee menu dikhao","Iced lattes?","600 ke andar kya hai?","Desserts dikhao"],
  food:["Cart dikhao","Shakes dikhao","Matcha kya hai?","Order kaise karun?"],
@@ -142,15 +184,16 @@ function cafeCartSummary(){
   "\n\nTotal: "+rs(cartTotal())+"\nCheckout par aap khud chunein ge ke order cafe ke WhatsApp par jaye ya restaurant ke.",
   [],CCHIPS.cart,[["Checkout","checkout.html?dest=cafe"]])}
 function ambigReply(keys,prefix){
- const its=keys.flatMap(ambigItems);
- const names=keys.map(k=>k==="latte"?"Latte":k==="peach"?"Peach"
-  :k[0].toUpperCase()+k.slice(1)+" Latte").join(", ");
- return CR((prefix?prefix+"\n\n":"")+names+" hot bhi hai aur iced bhi — main guess karke ghalat cup cart mein nahi daalunga.\n"+
-  its.map(cfmt).join("\n")+"\n\nNeeche se chunein, ya likhein: 'iced spanish large add karo'.",
+ const its=[...new Map(keys.flatMap(ambigItems).map(i=>[i.id,i])).values()];
+ const names=keys.map(k=>AMBIG_LABEL[k]||(k[0].toUpperCase()+k.slice(1)+" Latte")).join(", ");
+ const hotIced=keys.some(k=>FLAVOURS.includes(k)||k==="latte");
+ return CR((prefix?prefix+"\n\n":"")+names+" mein ye options hain"+(hotIced?" — hot bhi, iced bhi":"")+
+  ". Main khud se koi item cart mein nahi daalunga, aap chunein:\n"+
+  its.map(cfmt).join("\n")+"\n\nNeeche card se Add karein, ya pura naam likhein.",
   its,CCHIPS.food)}
 function cafeAddReply(raw){
  const {found,ambiguous,unknown}=parseCafeItems(raw);
- if(!found.length&&ambiguous.length)return ambigReply(ambiguous);
+ if(!found.length&&ambiguous.length)return ambigReply(ambiguous,unknown.length?"Ye cafe menu mein nahi mila: “"+unknown.join("”, “")+"”.":"");
  if(!found.length&&!unknown.length)return null;
  const already=cart.reduce((a,c)=>a+c.qty,0);
  found.forEach(f=>addToCartById(f.it.id,f.v,f.qty));
@@ -159,17 +202,20 @@ function cafeAddReply(raw){
   text="Done! Ye cart mein add ho gaya:\n"+found.map(f=>
    "• "+f.qty+" x "+f.it.name+" ("+f.it.variants[f.v][0]+") — "+rs(f.it.variants[f.v][1]*f.qty)).join("\n")+
    "\n\nCart total: "+rs(cartTotal());
-  if(found.some(f=>f.generic))
-   text+="\n(Jahan aapne sirf donut/brownie kaha, wahan upar likha hua item daala hai — badalna ho to naam likh dein.)";
   if(already)text+="\nNote: cart mein pehle se "+already+" item"+(already>1?"s":"")+" thay, total mein woh bhi shamil hain."}
  if(unknown.length)text+=(text?"\n\n":"")+"Ye cafe menu mein nahi mila: “"+unknown.join("”, “")+"”.";
  if(ambiguous.length)return ambigReply(ambiguous,text);
  return CR(text+"\nAur kuch add karun, ya checkout karein?",found.map(f=>f.it),CCHIPS.cart,
   [["Checkout · cafe","checkout.html?dest=cafe"]])}
 function cafeRemoveReply(raw){
- const {found,ambiguous}=parseCafeItems(raw);
- if(!found.length&&ambiguous.length)return ambigReply(ambiguous);
- if(!found.length)return null;
+ const parsed=parseCafeItems(raw),found=[...parsed.found],askKeys=[];
+ for(const key of parsed.ambiguous){
+  const inCart=[...new Set(ambigItems(key).filter(i=>cart.some(c=>c.id===i.id)).map(i=>i.id))];
+  if(inCart.length===1)found.push({it:byId(inCart[0]),v:0,qty:1});
+  else if(inCart.length>1)askKeys.push(key)}
+ if(askKeys.length&&!found.length)return ambigReply(askKeys,"Cart mein is ki ek se zyada types hain — konsi hataun?");
+ if(!found.length)return parsed.ambiguous.length
+  ? CR("Woh item cart mein hai hi nahi, is liye kuch nahi hataya. Cart total: "+rs(cartTotal())+".",[],CCHIPS.cart) : null;
  if(!cart.length)return CR("Cart pehle se khaali hai.",[],CCHIPS.home);
  const removed=[],notIn=[];
  for(const f of found){
@@ -219,7 +265,7 @@ function cafeAnswer(raw){
  if(/(hata|remove|nikaal|nikal|delete|cancel kar)/.test(q)&&!/(sab|sara|sari)/.test(q)){
   const rm=cafeRemoveReply(raw); if(rm)return rm}
  if(/(add|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa do|order kar do)/.test(q)
-    ||(/(chahiye|chaiye)/.test(q)&&parseCafeItems(raw).found.length)){
+    ||(/(chahiye|chaiye)/.test(q)&&(()=>{const z=parseCafeItems(raw);return z.found.length||z.ambiguous.length})())){
   const r=cafeAddReply(raw); if(r)return r}
  if(/(cart|basket|mera order|total kitna|kitna hua|bill)/.test(q))return cafeCartSummary();
  if(/(checkout|order kaise|how.*order|order.*how|order kar)/.test(q))

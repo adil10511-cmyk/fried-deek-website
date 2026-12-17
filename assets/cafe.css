@@ -314,3 +314,19 @@ footer .cafeLogo{display:inline-flex}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
  .reveal{opacity:1}#loader{display:none}html{scroll-behavior:auto}}
+
+/* ===== v9: mobile floating UI + visible Back to Restaurant ===== */
+.siteSwitch{display:none}
+@media(max-width:640px){
+ .siteSwitch{display:flex;gap:6px;padding:0 16px 10px}
+ .siteSwitch a{flex:1;text-align:center;text-decoration:none;font:800 .8rem Inter,sans-serif;
+  padding:9px 4px;border-radius:999px;border:1px solid var(--line);color:var(--cream);
+  background:rgba(247,234,217,.06);white-space:nowrap}
+ .siteSwitch a.on{background:linear-gradient(135deg,var(--gold),var(--caramel));border-color:transparent;color:#2a180a}
+ #cafeChatWrap{left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ #cafeFab{height:56px;padding:5px 18px 5px 6px}
+ .cafeFabText small{display:none}
+ #waFab{right:19px;width:50px;height:50px;
+  bottom:calc(84px + env(safe-area-inset-bottom,0px));box-shadow:0 10px 26px rgba(0,0,0,.45)}
+ #waFab svg{width:26px;height:26px}
+ footer{padding-bottom:150px}}

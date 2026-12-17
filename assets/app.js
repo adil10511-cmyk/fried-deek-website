@@ -657,7 +657,9 @@ function initDeeky(){
   if(remember)try{localStorage.setItem("fd_deeky_pos",
     JSON.stringify(mascotFractions(pos.x,pos.y,vw(),vh(),w,h)))}catch(e){}
   return pos}
- try{const saved=JSON.parse(localStorage.getItem("fd_deeky_pos")||"null");
+ const MOBILE=()=>vw()<=640;
+ if(MOBILE()){wrap.style.left=wrap.style.top=wrap.style.bottom="";pos={x:vw()-150,y:vh()-80}}
+ else try{const saved=JSON.parse(localStorage.getItem("fd_deeky_pos")||"null");
   if(saved&&isFinite(saved.fx)){const{w,h}=size();const p=mascotFromFractions(saved,vw(),vh(),w,h);apply(p.x,p.y)}
   else{const p=defaultPos();apply(p.x,p.y)}
  }catch(e){const p=defaultPos();apply(p.x,p.y)}
@@ -673,6 +675,7 @@ function initDeeky(){
  let down=null;
  fab.addEventListener("contextmenu",e=>e.preventDefault());
  fab.addEventListener("pointerdown",e=>{
+  if(MOBILE())return;                 /* mobile: fixed professional spot, no drag */
   if(e.button!=null&&e.button>0)return;
   down={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:pos.x,oy:pos.y,moved:false}});
  fab.addEventListener("pointermove",e=>{
@@ -719,6 +722,7 @@ function initDeeky(){
    tip.style.left=pos.x>vw()/2?"auto":"4px"; tip.style.right=pos.x>vw()/2?"4px":"auto";
    tip.hidden=false; setTimeout(hideTip,7500)},6000)}
  addEventListener("resize",()=>{
+  if(MOBILE()){wrap.style.left=wrap.style.top=wrap.style.bottom="";return}
   const{w,h}=size();
   const f=mascotFractions(pos.x,pos.y,Math.max(vw(),w+1),Math.max(vh(),h+1),w,h);
   const p=mascotFromFractions(f,vw(),vh(),w,h); apply(p.x,p.y,false);

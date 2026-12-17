@@ -646,3 +646,24 @@ nav a.navCafe:hover{color:#f7ead9;border-color:#e3c07f}
  .cafePillCup{width:44px;height:44px}.cafePillText small{display:none}
  .cafePillText b{font-size:.95rem}}
 @media(prefers-reduced-motion:reduce){#cafePill,.cafeSteam i,.cafePillSteam i{animation:none!important}}
+
+/* ===== v9: mobile floating UI, professional (Adil: bots looked forced) =====
+   Mobile: ONE chat button bottom-right, WhatsApp small above it in the same
+   column, NO floating cafe pill (cafe lives in the header switcher + home
+   section + nav). No drag on mobile, so no weird saved spots. */
+.siteSwitch{display:none}
+@media(max-width:640px){
+ .siteSwitch{display:flex;gap:6px;padding:0 16px 10px;max-width:1160px;margin:auto}
+ .siteSwitch a{flex:1;text-align:center;text-decoration:none;font:800 .82rem Inter,sans-serif;
+  padding:9px 6px;border-radius:999px;border:1px solid var(--line);color:#ddd;background:rgba(255,255,255,.05)}
+ .siteSwitch a.on{background:var(--red);border-color:var(--red);color:#fff}
+ #cafePill{display:none!important}
+ #botWrap{left:auto!important;top:auto!important;right:16px;
+  bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+ #botTip{display:none!important}
+ #waFab{right:19px;width:50px;height:50px;
+  bottom:calc(84px + env(safe-area-inset-bottom,0px));box-shadow:0 10px 26px rgba(0,0,0,.45)}
+ #waFab svg{width:26px;height:26px}
+ body[data-page="checkout.html"] #waFab{display:none}
+ body[data-page="checkout.html"] #botWrap{bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+ footer{padding-bottom:150px}}

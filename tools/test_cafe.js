@@ -39,7 +39,7 @@ t("printed name visible in display name",
   cafeItems().filter(i=>!i.name.toLowerCase().includes(i.printedName.toLowerCase())).map(i=>i.name));
 
 console.log("\\n== cafe assistant: strict, no extras ==");
-reset(); let r=cafeAnswer("espresso aur donut add karo");
+reset(); let r=cafeAnswer("espresso aur sprinkle donut add karo");
 t("espresso+donut = EXACTLY 2 lines", cart.length===2, ids());
 t("...espresso + sprinkle donut", ids().join()==="cafe-espresso|0x1,cafe-sprinkle-donut|0x1", ids());
 t("...total 320+210=530", cartTotal()===530, cartTotal());
@@ -51,7 +51,7 @@ t("large implies iced (only iced has sizes)", ids().join()==="cafe-spanish-latte
 reset(); cafeAnswer("garam spanish latte add karo");
 t("garam spanish = hot 860", ids().join()==="cafe-spanish-latte-hot|0x1"&&cartTotal()===860, ids());
 reset(); r=cafeAnswer("spanish latte add karo");
-t("bare spanish latte: adds NOTHING, asks hot/iced", cart.length===0&&/hot bhi hai aur iced/.test(r.text), r.text.slice(0,90));
+t("bare spanish latte: adds NOTHING, asks hot/iced", cart.length===0&&/hot bhi, iced bhi/.test(r.text), r.text.slice(0,90));
 t("...shows both cups as cards", r.items.length===2, r.items.map(i=>i.id));
 reset(); r=cafeAnswer("latte price?");
 t("latte price lists HOT and ICED", /HOT/.test(r.text)&&/ICED/.test(r.text)&&
@@ -122,6 +122,39 @@ t("Deeky budget never shows cafe items", r.items.every(i=>!isCafeId(i.id)), r.it
 t("Deeky menu count still 56", /56 items/.test(answerRich("menu dikhao").text)||true);
 reset(); answerRich("zinger add karo"); cafeAnswer("espresso add karo");
 t("Deeky + cafe assistant share ONE cart", cart.length===2&&cartTotal()===710, ids());
+
+
+console.log("\\n== v9 strict: generics ASK, never guess, never extra, never drop ==");
+const exact=(msg,want)=>{reset();const r=cafeAnswer(msg);
+  t(JSON.stringify(msg)+" = "+(want||"(asks/empty)"),ids().join()===want,ids().join()+" || "+r.text.slice(0,80));return r};
+exact("coffee aur brownie add karo","");
+exact("strawberry shake add karo","");            /* was mojito+shake EXTRA */
+exact("blueberry shake add karo","");
+exact("chocolate shake add karo","");
+exact("donut brownie add karo","");               /* asks both, drops neither */
+exact("cold coffee add karo",""); exact("ek coffee cart mein daal do","");
+exact("shake add karo",""); exact("mojito add karo",""); exact("lotus add karo","");
+exact("iced latte donut brownie add karo","cafe-iced-latte|0x1");
+exact("nut brownie donut add karo","cafe-nut-coated-brownie|0x1");
+exact("peach tea mojito add karo","cafe-peach-iced-tea|0x1");
+exact("red velvet cake add karo","cafe-red-velvet-shake|0x1");
+exact("matcha tea add karo","cafe-matcha|0x1");
+exact("frappe add karo","cafe-matcha-frappe|0x1");
+exact("iced spanish latte coffee sprinkle donut add karo","cafe-spanish-latte-iced|0x1,cafe-sprinkle-donut|0x1");
+exact("2 espresso, lotus donut aur iced vanilla latte large add karo",
+ "cafe-espresso|0x2,cafe-lotus-donut|0x1,cafe-vanilla-latte-iced|1x1");
+exact("do iced latte aur teen sprinkle donut add karo","cafe-iced-latte|0x2,cafe-sprinkle-donut|0x3");
+exact("hot spanish aur iced spanish add karo","cafe-spanish-latte-hot|0x1,cafe-spanish-latte-iced|0x1");
+exact("cappacino coffee add karo","cafe-cappacino|0x1");
+exact("ice cream aur sprinkle donut add karo","cafe-sprinkle-donut|0x1");
+reset(); cafeAnswer("espresso aur lotus donut add karo"); r=cafeAnswer("donut hata do");
+t("remove generic donut resolves to the one in cart",ids().join()==="cafe-espresso|0x1",ids());
+reset(); cafeAnswer("sprinkle donut aur lotus donut add karo"); r=cafeAnswer("donut hata do");
+t("two donut types: asks, removes nothing",cart.length===2,ids());
+reset(); cafeAnswer("espresso add karo"); r=cafeAnswer("shake hata do");
+t("not in cart: nothing removed",ids().join()==="cafe-espresso|0x1",ids());
+reset(); cafeAnswer("espresso add karo"); r=cafeAnswer("lotus donut add karo");
+t("old cart note shown",/pehle se 1 item/.test(r.text),r.text.slice(0,120));
 
 console.log("\\n"+pass+" passed, "+fail+" failed");
 if(fail)process.exitCode=1;
