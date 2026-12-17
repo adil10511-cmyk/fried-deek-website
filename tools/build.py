@@ -37,24 +37,80 @@ def card(i):
             f'data-search="{E((i["name"]+" "+i["desc"]).lower())}">{img}'
             f'<div class="cardBody"><h3>{E(i["name"])}</h3><p>{E(i["desc"])}</p>{action}</div></article>')
 
-BOT='''<button class="fab" id="botFab" aria-label="Chat with Deeky, the Fried Deek assistant">
-<span class="botRing"><svg class="burgerBot" viewBox="0 0 100 100" role="img" aria-label="Deeky burger assistant">
-<defs><linearGradient id="bunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b04a"/><stop offset="1" stop-color="#c97216"/></linearGradient></defs>
-<path d="M14 47 Q17 15 50 14 Q83 15 86 47 Z" fill="url(#bunG)"/>
-<g fill="#ffe9bd"><ellipse cx="33" cy="26" rx="3" ry="1.6"/><ellipse cx="50" cy="21" rx="3" ry="1.6"/><ellipse cx="67" cy="27" rx="3" ry="1.6"/></g>
-<path d="M11 49 Q21 59 31 50 Q41 60 50 51 Q60 60 70 50 Q81 59 89 49 L89 55 L11 55Z" fill="#4e8f31"/>
-<rect x="14" y="56" width="72" height="9" rx="4.5" fill="#5c2d0d"/>
-<path d="M15 66 L85 66 L73 76 L61 68 L50 78 L39 68 L27 75Z" fill="#ffc20e"/>
-<path d="M16 75 Q50 88 84 75 L81 84 Q50 93 19 84Z" fill="url(#bunG)"/>
-<g class="eye"><circle cx="39" cy="41" r="4.6" fill="#fff"/><circle cx="39" cy="41" r="2.3" fill="#17100a"/></g>
-<g class="eye"><circle cx="61" cy="41" r="4.6" fill="#fff"/><circle cx="61" cy="41" r="2.3" fill="#17100a"/></g>
-</svg></span><span class="botDot" aria-hidden="true">1</span><span class="botLabel">Deeky</span></button>
+BOT='''<div id="botWrap">
+<div id="botBubble" aria-hidden="true"></div>
+<button class="fab" id="botFab" aria-label="Chat with Deeky, the Fried Deek assistant. Drag to move Deeky anywhere">
+<svg class="deeky" viewBox="0 0 160 160" role="img" aria-label="Deeky, Fried Deek burger assistant wearing a headset">
+<defs>
+<linearGradient id="bunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c263"/><stop offset=".55" stop-color="#e79a33"/><stop offset="1" stop-color="#bd6c14"/></linearGradient>
+<linearGradient id="bunB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eda743"/><stop offset="1" stop-color="#a95c0e"/></linearGradient>
+<linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ffc20e"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
+<linearGradient id="cupG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d3cc"/></linearGradient>
+<radialGradient id="cheekG"><stop offset="0" stop-color="#ff7a3c" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse class="dShadow" cx="80" cy="151" rx="38" ry="6" fill="#000" opacity=".38"/>
+<g class="dBody">
+ <!-- legs and smart shoes -->
+ <g class="dLegs" stroke="#241611" stroke-width="7" stroke-linecap="round"><path d="M66 124 L63 141"/><path d="M95 124 L98 141"/></g>
+ <g fill="#17110e"><ellipse cx="58" cy="145" rx="13" ry="5.5"/><ellipse cx="103" cy="145" rx="13" ry="5.5"/></g>
+ <g fill="#e2231a"><rect x="48" y="141" width="20" height="3" rx="1.5"/><rect x="93" y="141" width="20" height="3" rx="1.5"/></g>
+ <!-- arms (behind the burger, sleeves with gold cuffs) -->
+ <g class="dArmL"><path d="M38 94 Q22 100 18 116" fill="none" stroke="#241611" stroke-width="11" stroke-linecap="round"/><circle cx="19" cy="112" r="6.5" fill="#ffc20e"/><circle cx="17" cy="120" r="7.5" fill="#f0bd8e"/><path d="M12 118 Q17 114 22 118" fill="none" stroke="#c98a5a" stroke-width="1.6" stroke-linecap="round"/></g>
+ <g class="dArmR"><path d="M122 94 Q138 100 142 116" fill="none" stroke="#241611" stroke-width="11" stroke-linecap="round"/><circle cx="141" cy="112" r="6.5" fill="#ffc20e"/><circle cx="143" cy="120" r="7.5" fill="#f0bd8e"/><path d="M138 118 Q143 114 148 118" fill="none" stroke="#c98a5a" stroke-width="1.6" stroke-linecap="round"/></g>
+ <!-- burger -->
+ <path d="M31 74 Q34 27 80 25 Q126 27 129 74 Q80 82 31 74Z" fill="url(#bunG)"/>
+ <path d="M40 43 Q48 31 70 28" fill="none" stroke="#ffdf9e" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+ <g fill="#ffedb8"><ellipse cx="50" cy="35" rx="4" ry="2" transform="rotate(-18 50 35)"/><ellipse cx="80" cy="31" rx="4" ry="2"/><ellipse cx="109" cy="36" rx="4" ry="2" transform="rotate(16 109 36)"/><ellipse cx="40" cy="50" rx="3.4" ry="1.7" transform="rotate(20 40 50)"/><ellipse cx="120" cy="51" rx="3.4" ry="1.7" transform="rotate(-20 120 51)"/></g>
+ <path d="M26 76 Q38 88 50 78 Q62 90 74 79 Q86 90 98 78 Q112 89 134 75 L133 84 L27 84Z" fill="#5da83c"/>
+ <rect x="31" y="84" width="98" height="7" rx="3.5" fill="#d92c1c"/>
+ <rect x="29" y="91" width="102" height="13" rx="6.5" fill="#5c2d0d"/>
+ <g fill="#7a4218"><circle cx="48" cy="97" r="2"/><circle cx="76" cy="100" r="2"/><circle cx="108" cy="96" r="2"/></g>
+ <path d="M33 104 Q80 114 127 104 L122 126 Q80 136 38 126Z" fill="url(#bunB)"/>
+ <path d="M30 102 L130 102 L116 112 L102 104 L88 116 L73 105 L58 113 L45 104Z" fill="url(#goldG)"/>
+ <!-- face -->
+ <circle cx="51" cy="64" r="8" fill="url(#cheekG)"/><circle cx="109" cy="64" r="8" fill="url(#cheekG)"/>
+ <g class="dBrows" fill="none" stroke="#3a1d08" stroke-width="3.4" stroke-linecap="round"><path d="M56 42 Q64 38 72 41"/><path d="M88 41 Q96 38 104 42"/></g>
+ <g class="dEye"><ellipse cx="64" cy="52" rx="7" ry="8.5" fill="#fff"/></g>
+ <g class="dEye"><ellipse cx="96" cy="52" rx="7" ry="8.5" fill="#fff"/></g>
+ <g class="dPupils"><circle cx="64" cy="53" r="3.8" fill="#1b1007"/><circle cx="96" cy="53" r="3.8" fill="#1b1007"/><circle cx="65.5" cy="51.5" r="1.3" fill="#fff"/><circle cx="97.5" cy="51.5" r="1.3" fill="#fff"/></g>
+ <path class="dMouth dSmile" d="M70 65 Q80 73 90 65" fill="none" stroke="#3a1d08" stroke-width="3.4" stroke-linecap="round"/>
+ <g class="dMouth dHappy"><path d="M69 63 Q80 79 91 63 Q80 69 69 63Z" fill="#4a1c0d"/><path d="M74 71 Q80 76 86 71 Q80 73 74 71Z" fill="#e2675a"/></g>
+ <ellipse class="dMouth dO" cx="80" cy="68" rx="4.5" ry="5.5" fill="#4a1c0d"/>
+ <ellipse class="dMouth dYawn" cx="80" cy="69" rx="7" ry="9" fill="#4a1c0d"/>
+ <!-- professional headset -->
+ <path d="M33 60 Q37 14 80 12 Q123 14 127 60" fill="none" stroke="#17110e" stroke-width="6.5" stroke-linecap="round"/>
+ <path d="M33 60 Q37 14 80 12" fill="none" stroke="#ffc20e" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+ <rect x="23" y="50" width="15" height="27" rx="7.5" fill="#17110e"/><rect x="27" y="55" width="7" height="17" rx="3.5" fill="#e2231a"/>
+ <rect x="122" y="50" width="15" height="27" rx="7.5" fill="#17110e"/><rect x="126" y="55" width="7" height="17" rx="3.5" fill="#e2231a"/>
+ <path class="dMic" d="M130 76 Q122 88 102 84" fill="none" stroke="#17110e" stroke-width="4" stroke-linecap="round"/>
+ <ellipse class="dMic" cx="99" cy="84" rx="7" ry="4.6" fill="#17110e"/><circle class="dMicDot" cx="99" cy="84" r="2" fill="#35e07a"/>
+ <!-- soda, for drink breaks -->
+ <g class="dSoda">
+  <path class="dStraw" d="M84 66 L122 82" stroke="#e2231a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M108 84 L140 84 L135 136 Q124 140 113 136Z" fill="url(#cupG)"/>
+  <path d="M110 100 L138 100 L135 136 Q124 140 113 136Z" fill="#8c1d08"/>
+  <rect x="105" y="79" width="38" height="8" rx="4" fill="url(#goldG)"/>
+  <g class="dBubbles" fill="#ffd98a"><circle cx="119" cy="122" r="2.4"/><circle cx="128" cy="112" r="1.8"/><circle cx="123" cy="131" r="1.5"/></g>
+ </g>
+ <!-- fries, for snack breaks -->
+ <g class="dFries">
+  <g fill="#f6c453" stroke="#d99a25" stroke-width="1"><rect x="10" y="72" width="7" height="34" rx="3" transform="rotate(-14 13 89)"/><rect x="23" y="66" width="7" height="38" rx="3"/><rect x="36" y="72" width="7" height="34" rx="3" transform="rotate(13 39 89)"/></g>
+  <path d="M6 94 Q27 106 48 94 L42 136 Q27 141 12 136Z" fill="#c8160f"/>
+  <circle cx="27" cy="117" r="8" fill="#ffc20e"/><path d="M21 117 Q27 110 33 117 Q27 121 21 117Z" fill="#8c4a00"/>
+ </g>
+ <rect class="dFryBite" x="66" y="48" width="6" height="26" rx="3" fill="#f6c453" stroke="#d99a25"/>
+ <g class="dZzz" fill="#ffc20e" font-family="Archivo,sans-serif" font-weight="900"><text x="122" y="34" font-size="15">z</text><text x="134" y="20" font-size="20">Z</text></g>
+ <g class="dStars" fill="#ffc20e"><path d="M18 30 l3 7 7 1 -5 5 1 7 -6-4 -6 4 1-7 -5-5 7-1Z"/><path d="M142 26 l2.4 5.6 5.6.8 -4 4 .8 5.6 -4.8-3.2 -4.8 3.2 .8-5.6 -4-4 5.6-.8Z"/><circle cx="80" cy="6" r="3"/></g>
+</g>
+</svg>
+<span class="botDot" aria-hidden="true">1</span><span class="botLabel">Deeky</span></button>
+</div>
 <div id="chatPanel" role="dialog" aria-label="Deeky, Fried Deek assistant">
 <div class="chatHead"><span class="chatHeadAvatar">FD</span><span class="chatHeadText"><b>Deeky</b><small><i class="onlineDot"></i>Fried Deek Assistant · Online</small></span>
-<span class="chatActions"><button id="chatClear" title="Clear chat" aria-label="Clear chat">↺</button><button id="chatClose" aria-label="Minimize chat">—</button></span></div>
+<span class="chatActions"><button id="botReset" title="Deeky ko wapas apni jagah par rakhein" aria-label="Reset Deeky position">⌖</button><button id="chatClear" title="Clear chat" aria-label="Clear chat">↺</button><button id="chatClose" aria-label="Minimize chat">—</button></span></div>
 <div id="chatLog" aria-live="polite"></div><div class="chips" id="chatChips"></div>
 <form class="chatForm" id="chatForm"><input id="chatInput" placeholder="Ask Deeky… 500 ke andar kya hai?" autocomplete="off" aria-label="Message Deeky"><button aria-label="Send message">➤</button></form>
-<div class="chatFoot">Menu-trained assistant · Prices from the Fried Deek menu</div></div>
+<div class="chatFoot">Menu-trained assistant · Deeky ko pakar kar kahin bhi rakhein</div></div>
 <a class="fab" id="waFab" href="https://wa.me/923081112238?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg></a>'''
 
 # Animated fast-food background: SVG symbols + drifting pieces (transform/opacity only)

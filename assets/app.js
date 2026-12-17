@@ -11,7 +11,7 @@ document.addEventListener("click",e=>{
   const id=b.dataset.add,v=sel?+sel.value:+(b.dataset.variant||0);const it=byId(id);
   if(!it||it.comingSoon||!it.variants[v][1])return;
   const found=cart.find(c=>c.id===id&&c.v===v); found?found.qty++:cart.push({id,v,qty:1}); save();
-  toast(it.name+" ("+it.variants[v][0]+") added to cart"); flyToCart(card); return;}
+  toast(it.name+" ("+it.variants[v][0]+") added to cart"); flyToCart(card); if(window.__deekyCelebrate)setTimeout(window.__deekyCelebrate,650); return;}
  const q=e.target.closest("[data-qty]"); if(q){const i=+q.dataset.index;cart[i].qty+=+q.dataset.qty; if(cart[i].qty<1)cart.splice(i,1); save(); renderCart();}
  if(e.target.closest(".menuBtn"))document.querySelector("nav").classList.toggle("open");
 });
@@ -135,7 +135,7 @@ function addToCartById(id,v=0,qty=1){const it=byId(id);
  if(!it||it.comingSoon||!it.variants[v]||!it.variants[v][1])return null;
  qty=Math.max(1,Math.min(50,Math.round(qty)||1));
  const f=cart.find(c=>c.id===id&&c.v===v); f?f.qty+=qty:cart.push({id,v,qty});
- save(); renderCart(); bounceCart(); return it}
+ save(); renderCart(); bounceCart(); if(window.__deekyCelebrate)window.__deekyCelebrate(); return it}
 function cartSummary(){
  if(!cart.length)return R("Aapki cart abhi khaali hai. Main kuch suggest karun? Zinger Burger Rs. 390 se shuru karte hain.",
    [byId("zinger-burger"),byId("crown-crust")].filter(Boolean),CHIPS.home);
@@ -407,21 +407,21 @@ function initChat(){
    box.className="chatCards"; r.items.forEach(i=>box.append(itemCard(i))); log.append(box)}
   if(r.chips)setChips(r.chips); scroll()}
  let greeted=false;
- function openChat(){p.classList.add("open");document.getElementById("botFab")?.classList.add("seen");
+ function openChat(){if(window.__deekyPositionPanel)window.__deekyPositionPanel();p.classList.add("open");if(window.__deekyChatState)window.__deekyChatState(true);document.getElementById("botFab")?.classList.add("seen");
   if(!greeted){greeted=true;
    botReply(R("Assalam-o-Alaikum! Main Deeky hoon, Fried Deek ka assistant.\nMenu, prices, budget ya recommendation — English ya Roman Urdu mein poochain. Main cart mein add bhi kar sakta hoon.",
     [],CHIPS.home))}
   setTimeout(()=>document.getElementById("chatInput")?.focus(),220)}
- document.getElementById("botFab").onclick=()=>p.classList.contains("open")?p.classList.remove("open"):openChat();
- document.getElementById("chatClose").onclick=()=>p.classList.remove("open");
+ document.getElementById("botFab").onclick=()=>{if(window.__deekySuppressClick&&Date.now()<window.__deekySuppressClick)return;if(p.classList.contains("open")){p.classList.remove("open");if(window.__deekyChatState)window.__deekyChatState(false)}else openChat()};
+ document.getElementById("chatClose").onclick=()=>{p.classList.remove("open");if(window.__deekyChatState)window.__deekyChatState(false)};
  const clear=document.getElementById("chatClear");
  if(clear)clear.onclick=()=>{log.innerHTML="";CTX.lastItem=null;CTX.lastCat=null;
   botReply(R("Chat clear ho gayi. Nayi shuruaat karte hain — aaj kya khana hai?",[],CHIPS.home))};
  function send(t){t=(t||"").trim(); if(!t)return; bubble(t,true);
   const typing=document.createElement("div"); typing.className="msgRow";
   typing.innerHTML='<span class="botAvatar" aria-hidden="true">FD</span><div class="msg typing"><span></span><span></span><span></span></div>';
-  log.append(typing); scroll();
-  setTimeout(()=>{typing.remove();botReply(answerRich(t))},520+Math.random()*380)}
+  log.append(typing); scroll(); if(window.__deekyThink)window.__deekyThink(true);
+  setTimeout(()=>{typing.remove();if(window.__deekyThink)window.__deekyThink(false);botReply(answerRich(t))},520+Math.random()*380)}
  document.getElementById("chatForm").onsubmit=e=>{e.preventDefault();
   const i=document.getElementById("chatInput"); send(i.value); i.value=""};
  setChips(CHIPS.home)}
@@ -459,3 +459,161 @@ function flyToCart(card){const cart=document.getElementById("cartLink");
   {duration:750,easing:"cubic-bezier(.3,.7,.3,1)"}).onfinish=()=>{c.remove();bounceCart()};}
 function bounceCart(){const c=document.getElementById("cartLink"); if(!c)return;
  c.classList.remove("bouncing"); void c.offsetWidth; c.classList.add("bouncing");}
+
+/* ===== v4: Deeky alive — human-like behaviours + hold-and-drag anywhere =====
+   Idle breathing/blinking/looking, then every ~6-11s he does something human:
+   waves hello, sips a soda, eats fries, thinks, hops happily — and yawns off
+   to sleep if the page is left alone. Hold him and drag him anywhere; his spot
+   is remembered. Tap still opens chat. Transform/opacity only. */
+const DEEKY_BEHAVIOURS=[
+ {name:"hello", weight:3, ms:3400, lines:["Hello! Bhook lagi hai?","Assalam-o-Alaikum! Kya khayenge aaj?",
+   "Hi! Main Deeky hoon","Zinger ya pizza? Pooch lein!"]},
+ {name:"drink", weight:3, ms:4600, lines:["Ek sip ho jaye…","Thandi bottle, garam burger!"]},
+ {name:"fries", weight:3, ms:4600, lines:["Fries to banti hain!","Crispy fries, mera favourite"]},
+ {name:"think", weight:2, ms:3200, lines:["Soch raha hoon, aaj ka best combo…"]},
+ {name:"happy", weight:2, ms:2600, lines:["Family Meal sirf Rs. 2,900!","Free home delivery!"]}];
+function clampMascotPos(x,y,vw,vh,w,h,margin){
+ margin=margin==null?6:margin;
+ return {x:Math.min(Math.max(x,margin),Math.max(margin,vw-w-margin)),
+         y:Math.min(Math.max(y,margin),Math.max(margin,vh-h-margin))}}
+function mascotFractions(x,y,vw,vh,w,h){
+ return {fx:vw>w?x/(vw-w):0, fy:vh>h?y/(vh-h):0}}
+function mascotFromFractions(f,vw,vh,w,h){
+ return clampMascotPos((f.fx||0)*(vw-w),(f.fy||0)*(vh-h),vw,vh,w,h)}
+function isDragMove(dx,dy,threshold){return Math.hypot(dx,dy)>(threshold==null?7:threshold)}
+function pickBehaviour(random,last){
+ const pool=DEEKY_BEHAVIOURS.filter(b=>b.name!==last);
+ const total=pool.reduce((a,b)=>a+b.weight,0); let r=(random==null?Math.random():random)*total;
+ for(const b of pool){r-=b.weight; if(r<=0)return b}
+ return pool[pool.length-1]}
+function initDeeky(){
+ const wrap=document.getElementById("botWrap"),fab=document.getElementById("botFab"),
+ bubble=document.getElementById("botBubble"),panel=document.getElementById("chatPanel");
+ if(!wrap||!fab)return;
+ const vw=()=>innerWidth, vh=()=>innerHeight;
+ const size=()=>({w:wrap.offsetWidth||104,h:wrap.offsetHeight||118});
+ let pos={x:14,y:0},chatOpen=false,dragging=false,lastBehaviour=null,lineIndex=0;
+ let lastActive=Date.now(),stateTimer=null,nextTimer=null,bubbleTimer=null,hoverCooldown=0;
+ function defaultPos(){const{w,h}=size();return clampMascotPos(vw()<=640?8:14,vh()-h-10,vw(),vh(),w,h)}
+ function apply(x,y,remember){
+  const{w,h}=size(); pos=clampMascotPos(x,y,vw(),vh(),w,h);
+  wrap.style.left=pos.x+"px"; wrap.style.top=pos.y+"px"; wrap.style.bottom="auto";
+  wrap.classList.toggle("bubbleFlip",pos.x+w+175>vw());
+  wrap.classList.toggle("bubbleBelow",pos.y<125);
+  if(remember)try{localStorage.setItem("fd_deeky_pos",
+    JSON.stringify(mascotFractions(pos.x,pos.y,vw(),vh(),w,h)))}catch(e){}
+  return pos}
+ /* restore the spot Adil left him in (any page, any reload) */
+ try{const saved=JSON.parse(localStorage.getItem("fd_deeky_pos")||"null");
+  if(saved&&isFinite(saved.fx)){const{w,h}=size();const p=mascotFromFractions(saved,vw(),vh(),w,h);apply(p.x,p.y)}
+  else{const p=defaultPos();apply(p.x,p.y)}
+ }catch(e){const p=defaultPos();apply(p.x,p.y)}
+ function say(text,ms){if(!bubble||chatOpen)return;
+  bubble.textContent=text; bubble.classList.add("show");
+  clearTimeout(bubbleTimer); bubbleTimer=setTimeout(()=>bubble.classList.remove("show"),ms||2800)}
+ function clearState(){[...wrap.classList].filter(c=>c.startsWith("st-")&&c!=="st-dragging")
+   .forEach(c=>wrap.classList.remove(c));
+  if(chatOpen)wrap.classList.add("calm")}
+ function setState(name,ms){
+  clearTimeout(stateTimer); clearState(); wrap.classList.remove("calm");
+  if(name)wrap.classList.add("st-"+name);
+  if(name&&ms)stateTimer=setTimeout(clearState,ms)}
+ function act(){
+  if(REDUCED||dragging||chatOpen||document.hidden)return schedule(4000);
+  if(Date.now()-lastActive>60000){          /* left alone: yawn and doze */
+   lastBehaviour="sleepy"; setState("sleepy",7000); return schedule(9000+Math.random()*4000)}
+  const b=pickBehaviour(Math.random(),lastBehaviour); lastBehaviour=b.name;
+  setState(b.name,b.ms);
+  if(b.name==="hello"||Math.random()<.38)
+   say(b.lines[(lineIndex++)%b.lines.length],Math.min(b.ms,3200));
+  schedule(6000+Math.random()*5000)}
+ function schedule(ms){clearTimeout(nextTimer); if(!REDUCED)nextTimer=setTimeout(act,ms)}
+ if(!REDUCED){                              /* first hello, then the idle loop */
+  setTimeout(()=>{if(!chatOpen&&!dragging&&!document.hidden){
+    lastBehaviour="hello"; setState("hello",3400); say("Hello! Bhook lagi hai?",3200)}
+   schedule(6500+Math.random()*4000)},2600);
+  /* eyes wander when idle */
+  setInterval(()=>{if(chatOpen||dragging||document.hidden||wrap.className.includes("st-"))return;
+   wrap.style.setProperty("--lookX",(Math.random()*6-3).toFixed(1)+"px");
+   wrap.style.setProperty("--lookY",(Math.random()*3-1.5).toFixed(1)+"px")},2900)}
+ /* eyes follow the cursor a little (desktop only) */
+ let lastLook=0;
+ if(FINE&&!REDUCED)addEventListener("pointermove",e=>{
+  const now=Date.now(); if(now-lastLook<80||dragging||chatOpen)return; lastLook=now;
+  const{w,h}=size(),dx=e.clientX-(pos.x+w/2),dy=e.clientY-(pos.y+h/2);
+  wrap.style.setProperty("--lookX",Math.max(-3.2,Math.min(3.2,dx/90)).toFixed(1)+"px");
+  wrap.style.setProperty("--lookY",Math.max(-2.2,Math.min(2.2,dy/90)).toFixed(1)+"px")},{passive:true});
+ function wake(){lastActive=Date.now();
+  if(wrap.classList.contains("st-sleepy")){setState("hello",2200); say("Oh! Main jaag gaya. Kya khayenge?",2400)}}
+ ["pointerdown","keydown","wheel","touchstart"].forEach(t=>
+  addEventListener(t,wake,{passive:true}));
+ document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){clearState();bubble&&bubble.classList.remove("show")}
+  else{lastActive=Date.now();schedule(5000)}});
+ fab.addEventListener("pointerenter",()=>{
+  if(!FINE||REDUCED||dragging||chatOpen||Date.now()<hoverCooldown)return;
+  hoverCooldown=Date.now()+9000; lastBehaviour="hello"; setState("hello",2200)});
+ /* hooks used by the chat and cart */
+ window.__deekyCelebrate=()=>{if(dragging||REDUCED)return;
+  lastActive=Date.now(); setState("celebrate",1800);
+  if(!chatOpen)say(["Zabardast choice!","Cart mein gaya!","Wah, tasty choice!"][(lineIndex++)%3],1900)};
+ window.__deekyThink=on=>{if(dragging)return; on?setState("think",0):clearState()};
+ window.__deekyChatState=open=>{chatOpen=open; lastActive=Date.now();
+  bubble&&bubble.classList.remove("show");
+  if(open){clearState();wrap.classList.add("calm")}else{wrap.classList.remove("calm");schedule(6000)}};
+ window.__deekyPositionPanel=()=>{
+  if(!panel)return;
+  if(vw()<=640){panel.style.left=panel.style.top=panel.style.bottom=panel.style.right="";return}
+  const w=Math.min(404,vw()-24),h=Math.min(620,vh()*.78),m=size();
+  const px=pos.x>vw()/2?pos.x+m.w-w:pos.x;
+  const above=pos.y-h-14, py=above>=12?above:Math.min(pos.y+m.h+14,vh()-h-12);
+  panel.style.left=Math.min(Math.max(px,12),vw()-w-12)+"px";
+  panel.style.top=Math.max(12,py)+"px"; panel.style.bottom="auto"; panel.style.right="auto"};
+ /* ---- hold and drag anywhere (mouse + touch); a tap still opens chat ---- */
+ let down=null;
+ fab.addEventListener("contextmenu",e=>e.preventDefault());
+ fab.addEventListener("pointerdown",e=>{
+  if(e.button!=null&&e.button>0)return;
+  down={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:pos.x,oy:pos.y,lastX:e.clientX,moved:false}});
+ fab.addEventListener("pointermove",e=>{
+  if(!down||e.pointerId!==down.id)return;
+  const dx=e.clientX-down.sx,dy=e.clientY-down.sy;
+  if(!down.moved&&!isDragMove(dx,dy))return;          /* still a tap */
+  if(!down.moved){down.moved=true; dragging=true;
+   clearTimeout(stateTimer); clearState(); wrap.classList.remove("calm");
+   wrap.classList.add("st-dragging"); bubble&&bubble.classList.remove("show");
+   try{fab.setPointerCapture(e.pointerId)}catch(err){}}
+  e.preventDefault();
+  wrap.style.setProperty("--dragTilt",
+   Math.max(-14,Math.min(14,(e.clientX-down.lastX)*.7)).toFixed(1)+"deg");
+  down.lastX=e.clientX;
+  apply(down.ox+dx,down.oy+dy,false)});
+ function endDrag(e){
+  if(!down||(e.pointerId!=null&&e.pointerId!==down.id))return;
+  const moved=down.moved; down=null; if(!moved)return;
+  dragging=false;
+  window.__deekySuppressClick=Date.now()+400;         /* dropping him must not open chat */
+  wrap.classList.remove("st-dragging");
+  wrap.style.setProperty("--dragTilt","0deg");
+  apply(pos.x,pos.y,true);                            /* remember this spot */
+  if(!REDUCED){wrap.classList.add("landing");
+   setTimeout(()=>wrap.classList.remove("landing"),600);
+   say("Yahan theek hai!",1500)}
+  if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel();
+  lastActive=Date.now(); schedule(7000)}
+ fab.addEventListener("pointerup",endDrag);
+ fab.addEventListener("pointercancel",endDrag);
+ /* reset: ⌖ button in the chat header */
+ const reset=document.getElementById("botReset");
+ if(reset)reset.onclick=()=>{try{localStorage.removeItem("fd_deeky_pos")}catch(e){}
+  const p=defaultPos(); apply(p.x,p.y,false);
+  if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel();
+  toast("Deeky wapas apni jagah par")};
+ addEventListener("resize",()=>{
+  const{w,h}=size();
+  const f=mascotFractions(pos.x,pos.y,Math.max(vw(),w+1),Math.max(vh(),h+1),w,h);
+  const p=mascotFromFractions(f,vw(),vh(),w,h); apply(p.x,p.y,false);
+  if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel()})}
+initDeeky();
+if(typeof module!=="undefined")Object.assign(module.exports,
+ {clampMascotPos,mascotFractions,mascotFromFractions,isDragMove,pickBehaviour,DEEKY_BEHAVIOURS});
