@@ -90,7 +90,7 @@ CHAT = f'''
 <button id="cafeFab" aria-label="Chat with the Fredez Cafe assistant" aria-haspopup="dialog" aria-expanded="false">
 <span class="cafeFabSteam" aria-hidden="true"><i></i><i></i><i></i></span>
 <span class="cafeFabCup">{CUP}</span>
-<span class="cafeFabText"><b>Ask Fredez</b><small>coffee assistant</small></span><i class="cafeOnline" aria-hidden="true"></i></button>
+<span class="cafeFabText"><b>Ask Fredez</b><small>coffee assistant</small></span><i class="cafeOnline" aria-hidden="true"></i></button><a class="fab" id="waFab" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!" target="_blank" rel="noopener" aria-label="Chat with Fredez Cafe on WhatsApp">{WA_ICON}</a>
 </div>
 <div id="cafePanel" role="dialog" aria-label="Fredez Cafe assistant">
 <div class="cafeChatHead"><span class="cafeChatMark">{CUP}</span>
@@ -100,7 +100,7 @@ CHAT = f'''
 <div id="cafeChatLog" aria-live="polite"></div><div class="cafeChips" id="cafeChatChips"></div>
 <form class="cafeChatForm" id="cafeChatForm"><input id="cafeChatInput" placeholder="Iced Spanish large add karo…" autocomplete="off" aria-label="Message the cafe assistant"><button aria-label="Send message">➤</button></form>
 <div class="cafeChatFoot">Trained on the Fredez menu · Cafe WhatsApp 0301-4112444</div></div>
-<a class="fab" id="waFab" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!" target="_blank" rel="noopener" aria-label="Chat with Fredez Cafe on WhatsApp">{WA_ICON}</a>'''
+'''
 
 def _card(i, cat):
     tag = f'<span class="tag">{E(i["tag"])}</span>' if i.get('tag') else ''

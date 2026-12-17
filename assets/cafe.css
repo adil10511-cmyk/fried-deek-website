@@ -330,3 +330,20 @@ footer .cafeLogo{display:inline-flex}
   bottom:calc(84px + env(safe-area-inset-bottom,0px));box-shadow:0 10px 26px rgba(0,0,0,.45)}
  #waFab svg{width:26px;height:26px}
  footer{padding-bottom:150px}}
+
+/* WhatsApp: same unified contact dock as restaurant, bottom-right */
+#cafeChatWrap{left:auto;right:18px;bottom:18px;display:flex;align-items:center;gap:10px}
+#cafePanel{left:auto;right:18px}
+#waFab{position:static;flex:none;width:58px;height:58px;border-radius:50%;
+ display:grid;place-items:center;text-decoration:none;
+ background:linear-gradient(150deg,rgba(70,48,28,.94),rgba(36,20,8,.96));
+ border:1px solid rgba(47,224,124,.55);backdrop-filter:blur(10px);
+ box-shadow:0 16px 38px rgba(0,0,0,.5),inset 0 1px 0 rgba(247,234,217,.2);
+ animation:cafeFloat 5.5s ease-in-out .5s infinite;transition:transform .2s,box-shadow .2s}
+#waFab svg{width:28px;height:28px;fill:#2fe07c}
+#waFab:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 26px rgba(47,224,124,.35)}
+@media(max-width:640px){
+ #cafeChatWrap{right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ #waFab{width:52px;height:52px;right:auto;bottom:auto}
+ #cafePanel{left:0;right:0}}
+@media(prefers-reduced-motion:reduce){#waFab{animation:none!important}}

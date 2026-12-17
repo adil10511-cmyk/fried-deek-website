@@ -650,7 +650,7 @@ function initDeeky(){
  const vw=()=>innerWidth, vh=()=>innerHeight;
  const size=()=>({w:wrap.offsetWidth||132,h:wrap.offsetHeight||56});
  let pos={x:16,y:0};
- function defaultPos(){const{w,h}=size();return clampMascotPos(16,vh()-h-16,vw(),vh(),w,h)}
+ function defaultPos(){const{w,h}=size();return clampMascotPos(vw()-w-18,vh()-h-18,vw(),vh(),w,h)}
  function apply(x,y,remember){
   const{w,h}=size(); pos=clampMascotPos(x,y,vw(),vh(),w,h);
   wrap.style.left=pos.x+"px"; wrap.style.top=pos.y+"px"; wrap.style.bottom="auto";
