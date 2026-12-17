@@ -866,7 +866,7 @@ footer h3{color:var(--cream)} footer a:hover{color:var(--gold)}
 /* ===== Burger Deeky hanging on Fredez Cafe (Adil's correction) =====
    Fredez Cafe is back exactly where it was: bottom-right, above WhatsApp,
    same gold/brown coffee pill. No stack, no Deeky pill. Deeky is now a small
-   burger character perched on the pill's top-LEFT edge (Adil, 2026-12-18) — hands gripping the
+   burger character perched on the pill's top-RIGHT end, exactly where Adil circled it in his screenshot (2026-12-18) — hands gripping the
    edge, legs dangling and swinging in front of the pill, blinking, swaying
    gently. Tap the burger = chat. Tap the pill = cafe. WhatsApp keeps its
    own cafe-style circle below, where it always was. Fixed scene, no drag,
@@ -877,11 +877,11 @@ footer h3{color:var(--cream)} footer a:hover{color:var(--gold)}
 @keyframes sceneFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 #botWrap::after{display:none}
 #cafePill{position:relative;right:auto;bottom:auto;z-index:1;width:auto;
- height:60px;padding:5px 18px 5px 58px;animation:cafePillGlow 3.4s ease-in-out infinite}
+ height:60px;padding:5px 40px 5px 6px;animation:cafePillGlow 3.4s ease-in-out infinite}
 #cafePill:hover{transform:none;filter:brightness(1.08)}
-.cafePillSteam{top:-13px;left:82px}.cafePillSteam i{height:19px}
+.cafePillSteam{top:-13px;left:30px}.cafePillSteam i{height:19px}
 /* the burger himself */
-#botFab{position:absolute;left:-6px;right:auto;bottom:35px;z-index:3;width:66px;height:auto;
+#botFab{position:absolute;left:auto;right:-2px;bottom:35px;z-index:3;width:66px;height:auto;
  padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;
  overflow:visible;backdrop-filter:none;-webkit-backdrop-filter:none;cursor:pointer;
  display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45));
@@ -895,7 +895,7 @@ footer h3{color:var(--cream)} footer a:hover{color:var(--gold)}
 @keyframes legSwing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
 .deekyBurger .eyes{transform-box:fill-box;transform-origin:center;animation:deekyBlink 4.4s infinite}
 @keyframes deekyBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}}
-.deekyTag{position:absolute;left:-34px;top:10px;display:flex;align-items:center;gap:5px;
+.deekyTag{position:absolute;left:auto;right:52px;top:8px;white-space:nowrap;display:flex;align-items:center;gap:5px;
  padding:3px 8px;border-radius:999px;transform:rotate(-7deg);pointer-events:none;
  font:800 .64rem Inter,sans-serif;color:#f7ead9;letter-spacing:.02em;
  background:linear-gradient(150deg,rgba(70,40,20,.96),rgba(30,17,8,.97));
@@ -905,18 +905,18 @@ footer h3{color:var(--cream)} footer a:hover{color:var(--gold)}
 #botWrap.celebrate #botFab{animation:deekyPop .8s cubic-bezier(.2,.9,.3,1.3)}
 #botWrap.thinking #botFab{animation:deekySway 1.1s ease-in-out infinite}
 #botWrap.chatOpen #botFab{animation:deekySway 3.6s ease-in-out infinite}
-#botTip{left:0;right:auto;bottom:calc(100% + 62px)}
+#botTip{left:auto;right:0;bottom:calc(100% + 62px)}
 /* WhatsApp: clean circle bottom-LEFT (bot+cafe right, WhatsApp left) */
 #waFab{position:fixed;left:18px;right:auto;top:auto;z-index:85;bottom:calc(18px + env(safe-area-inset-bottom,0px));animation:none}
 footer{padding-bottom:190px}
 @media(max-width:640px){
  #botWrap{right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
- #cafePill{display:flex!important;height:54px;padding:4px 14px 4px 50px}
- .cafePillSteam{left:72px}
+ #cafePill{display:flex!important;height:54px;padding:4px 34px 4px 5px;gap:9px}
+ .cafePillSteam{left:27px}
  .cafePillCup{width:44px;height:44px}.cafePillCup svg{width:27px;height:27px}
  .cafePillText b{font-size:.95rem;white-space:nowrap}.cafePillText small{display:none}
- #botFab{width:56px;bottom:33px;left:-5px;right:auto}
- .deekyTag{left:-30px;top:8px;font-size:.6rem;padding:2px 7px}
+ #botFab{width:56px;bottom:33px;left:auto;right:-2px}
+ .deekyTag{left:auto;right:44px;top:6px;font-size:.6rem;padding:2px 7px}
  #waFab{width:52px;height:52px;left:12px;top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  footer{padding-bottom:200px}
  /* checkout mobile: WhatsApp goes, scene drops low so the order CTA is clear */
