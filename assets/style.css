@@ -837,16 +837,26 @@ footer h3{color:var(--cream)} footer a:hover{color:var(--gold)}
  .ember:nth-child(n+8){display:none}}
 @media(prefers-reduced-motion:reduce){.ember,.steamWisp,.loaderSteam i,.clocheLid,.loaderRule{animation:none!important}}
 
-/* WhatsApp: one unified contact dock, never a stray green circle */
+/* WhatsApp (Adil: cafe par theek hai, restaurant par ajeeb) — the glyph was
+   already identical; restaurant differed in three ways, all fixed here:
+   1. Deeky's orange pulse ring was drawn around the WHOLE dock, so a pill-
+      shaped ring kept sweeping around the WhatsApp circle too.
+   2. WhatsApp used Deeky's fast float WITH rotation and a .4s delay, so it
+      tilted and bobbed against the pill instead of moving with it.
+   3. It was smaller and darker than the cafe's (56px/27px, near-black).
+   Now it is the cafe's exact button: 58px, 28px glyph, same warm glass,
+   green ring and shadow, moving in sync with Deeky, no rotation. */
 #botWrap{display:flex;align-items:center;gap:10px}
-#waFab{position:static;flex:none;width:56px;height:56px;border-radius:50%;
+#botWrap::before{display:none}
+#waFab{position:static;flex:none;width:58px;height:58px;border-radius:50%;
  display:grid;place-items:center;text-decoration:none;
- background:linear-gradient(150deg,rgba(46,34,26,.94),rgba(22,16,12,.96));
+ background:linear-gradient(150deg,rgba(70,48,28,.94),rgba(36,20,8,.96));
  border:1px solid rgba(47,224,124,.55);backdrop-filter:blur(10px);
- box-shadow:0 16px 38px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16);
- transition:transform .2s,box-shadow .2s;animation:deekyFloat8 3.8s ease-in-out .4s infinite}
-#waFab svg{width:27px;height:27px;fill:#2fe07c}
-#waFab:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 26px rgba(47,224,124,.35)}
+ box-shadow:0 16px 38px rgba(0,0,0,.5),inset 0 1px 0 rgba(247,234,217,.2);
+ transition:box-shadow .2s;animation:waFloat 3.8s ease-in-out infinite}
+@keyframes waFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#waFab svg{width:28px;height:28px;fill:#2fe07c;display:block}
+#waFab:hover{box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 26px rgba(47,224,124,.35)}
 #botWrap.dragging #waFab{animation:none}
 @media(max-width:640px){
  #waFab{width:52px;height:52px;bottom:auto;right:auto}
