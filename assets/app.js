@@ -5,7 +5,28 @@ const rs=n=>"Rs. "+Number(n).toLocaleString("en-PK");
 let cart=[]; try{cart=JSON.parse(localStorage.getItem("fd_cart")||"[]")}catch(e){cart=[]}
 const save=()=>{localStorage.setItem("fd_cart",JSON.stringify(cart));renderCount()};
 function renderCount(){const n=cart.reduce((a,c)=>a+c.qty,0);document.querySelectorAll("[data-cart-count]").forEach(e=>e.textContent=n)}
-function toast(t){let e=document.querySelector(".toast");if(!e){e=document.createElement("div");e.className="toast";document.body.append(e)}e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)}
+function toast(t){let e=document.querySelector(".toast");if(!e){e=document.createElement("div");e.className="toast";document.body.append(e)}e.className="toast";e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1800)}
+/* selective removal (Adil: main khud select karun kya remove ho, kya nahi) */
+const cartKey=c=>c.id+"|"+c.v;
+let cartSelected=new Set();
+function toastUndo(t,snapshot){let e=document.querySelector(".toast");
+ if(!e){e=document.createElement("div");document.body.append(e)}
+ e.className="toast hasUndo show"; e.textContent="";
+ const span=document.createElement("span"); span.textContent=t;
+ const b=document.createElement("button"); b.type="button"; b.textContent="Undo";
+ b.onclick=()=>{cart=snapshot; cartSelected.clear(); save(); renderCart();
+  e.classList.remove("show"); toast("Wapas aa gaya")};
+ e.append(span,b); clearTimeout(e._t);
+ e._t=setTimeout(()=>e.classList.remove("show"),5200)}
+function removeCartLines(keys){
+ const before=cart.map(c=>({...c}));
+ const removed=cart.filter(c=>keys.includes(cartKey(c)));
+ if(!removed.length)return removed;
+ cart=cart.filter(c=>!keys.includes(cartKey(c)));
+ keys.forEach(k=>cartSelected.delete(k)); save(); renderCart();
+ const n=removed.reduce((a,c)=>a+c.qty,0);
+ toastUndo(n+" item"+(n>1?"s":"")+" removed",before);
+ return removed}
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-add]"); if(b){const card=b.closest(".card"),sel=card&&card.querySelector(".sizeSel");
   const id=b.dataset.add,v=sel?+sel.value:+(b.dataset.variant||0);const it=byId(id);
@@ -13,14 +34,36 @@ document.addEventListener("click",e=>{
   const found=cart.find(c=>c.id===id&&c.v===v); found?found.qty++:cart.push({id,v,qty:1}); save();
   toast(it.name+" ("+it.variants[v][0]+") added to cart"); flyToCart(card); if(window.__deekyCelebrate)setTimeout(window.__deekyCelebrate,650); return;}
  const q=e.target.closest("[data-qty]"); if(q){const i=+q.dataset.index;cart[i].qty+=+q.dataset.qty; if(cart[i].qty<1)cart.splice(i,1); save(); renderCart();}
+ const rm=e.target.closest("[data-remove]"); if(rm){removeCartLines([rm.dataset.remove]); return;}
+ if(e.target.closest("[data-remove-selected]")){removeCartLines([...cartSelected]); return;}
+ if(e.target.closest("[data-sel-none]")){cartSelected.clear(); renderCart(); return;}
  if(e.target.closest(".menuBtn"))document.querySelector("nav").classList.toggle("open");
 });
 function cartTotal(){return cart.reduce((a,c)=>{const i=byId(c.id);return i?a+i.variants[c.v][1]*c.qty:a},0)}
 function renderCart(){const box=document.getElementById("cartItems");if(!box)return;
  cart=cart.filter(c=>byId(c.id)&&byId(c.id).variants[c.v]);
- box.innerHTML=cart.length?cart.map((c,i)=>{const it=byId(c.id),v=it.variants[c.v];return `<div class="cartItem"><div><b>${it.name}</b><br><small>${v[0]} · ${rs(v[1])}</small></div><div class="qty"><button aria-label="Decrease" data-qty="-1" data-index="${i}">−</button><b>${c.qty}</b><button aria-label="Increase" data-qty="1" data-index="${i}">+</button></div><b>${rs(v[1]*c.qty)}</b></div>`}).join(""):`<div class="notice">Your cart is empty. <a href="menu.html"><b>Browse the menu →</b></a></div>`;
+ cartSelected=new Set([...cartSelected].filter(k=>cart.some(c=>cartKey(c)===k)));
+ if(!cart.length){box.innerHTML=`<div class="notice">Your cart is empty. <a href="menu.html"><b>Browse the menu \u2192</b></a></div>`}
+ else{
+  const n=cartSelected.size;
+  const bar=`<div class="selBar"><label class="selAll"><input type="checkbox" data-sel-all ${n===cart.length?"checked":""}> Select all</label>`+
+   (n?`<span class="selActions"><button type="button" data-sel-none>None</button>`+
+      `<button type="button" class="removeSel" data-remove-selected>Remove selected (${n})</button></span>`
+     :`<small>Tick items to remove only those</small>`)+`</div>`;
+  box.innerHTML=bar+cart.map((c,i)=>{const it=byId(c.id),v=it.variants[c.v],k=cartKey(c);
+   return `<div class="cartItem${cartSelected.has(k)?" picked":""}">
+    <input type="checkbox" class="cartCheck" data-sel="${k}" ${cartSelected.has(k)?"checked":""} aria-label="Select ${it.name} to remove">
+    <div class="cartInfo"><b>${it.name}</b><br><small>${v[0]} \u00b7 ${rs(v[1])}</small></div>
+    <div class="qty"><button aria-label="Decrease" data-qty="-1" data-index="${i}">\u2212</button><b>${c.qty}</b><button aria-label="Increase" data-qty="1" data-index="${i}">+</button></div>
+    <b class="cartLine">${rs(v[1]*c.qty)}</b>
+    <button type="button" class="cartRemove" data-remove="${k}" aria-label="Remove ${it.name} from cart" title="Remove">\u2715</button></div>`}).join("")}
  const t=document.getElementById("cartTotal"); if(t)t.textContent=rs(cartTotal());
 }
+document.addEventListener("change",e=>{
+ const c=e.target.closest("[data-sel]");
+ if(c){c.checked?cartSelected.add(c.dataset.sel):cartSelected.delete(c.dataset.sel); renderCart(); return}
+ if(e.target.closest("[data-sel-all]")){
+  cartSelected=e.target.checked?new Set(cart.map(cartKey)):new Set(); renderCart()}});
 
 /* ---- ⋮ three-dots cart menu (header on every page + checkout order box) ----
    Clear cart always asks first, so a tap can never wipe the order by accident. */
@@ -188,7 +231,7 @@ const PARSE_STOP=new Set(("cart mein me add karo kar karna do dein dena daal dal
  "small regular large medium single double patty pcs pc piece pieces mayo size adad quantity qty x "+
  "tasty acha achi mazaydar fresh hot garam crispy sirf bas only total sab kuch item items cheez cheezein "+
  "wo woh ye yeh is us ek aik one do teen chaar char paanch panch cheh saat aath nau dus das "+
- "two three four five six seven eight nine ten litre liter bottle").split(" "));
+ "two three four five six seven eight nine ten litre liter bottle hata hatao hatana remove nikaal nikal nikalo delete cancel nahi nahin dont").split(" "));
 function parseCartItems(raw){
  const all=items();
  /* every real menu name is an alias too, so new menu items work automatically */
@@ -279,6 +322,32 @@ function addManyReply(raw){
  if(unknown.length)text+=(text?"\n\n":"")+"Ye mujhe menu mein nahi mila: “"+unknown.join("”, “")+"”. Naam thoda saaf likh dein, main add kar dunga.";
  if(added.length){CTX.lastItem=added[added.length-1].it;CTX.lastCat=CTX.lastItem.catId}
  return R(text,added.map(f=>f.it),CHIPS.cart)}
+function removeManyReply(raw){
+ const {found,unknown}=parseCartItems(raw);
+ if(!found.length&&!unknown.length)return null;
+ if(!cart.length)return R("Cart pehle se khaali hai — remove karne ko kuch hai hi nahi.",[],CHIPS.home);
+ const removed=[],notIn=[];
+ for(const f of found){
+  let lines=cart.filter(c=>c.id===f.it.id);   /* sirf naam wali cheez, aur kuch nahi */
+  /* generic word ("bottle", "fries") means the one actually in the cart,
+     even if it is the 500ml / Loaded one - reply names it clearly */
+  if(!lines.length&&f.generic)
+   lines=cart.filter(c=>(byId(c.id)||{}).catId===f.it.catId);
+  if(!lines.length){notIn.push(f.it.name); continue}
+  lines.forEach(c=>{const i=byId(c.id);
+   removed.push(c.qty+" x "+i.name+" ("+i.variants[c.v][0]+")")});
+  const keys=lines.map(cartKey); cart=cart.filter(c=>!keys.includes(cartKey(c)))}
+ if(removed.length){cartSelected.clear(); save(); renderCart()}
+ let text="";
+ if(removed.length)text="Remove kar diya:\n"+removed.map(x=>"\u2022 "+x).join("\n");
+ if(notIn.length)text+=(text?"\n\n":"")+notIn.join(", ")+" cart mein tha hi nahi, is liye kuch nahi hataya.";
+ if(unknown.length)text+=(text?"\n\n":"")+"Ye samajh nahi aaya: \u201c"+unknown.join("\u201d, \u201c")+"\u201d.";
+ text+="\n\n"+(cart.length
+  ? "Cart mein ab ye reh gaya:\n"+cart.map(c=>{const i=byId(c.id);
+     return "\u2022 "+c.qty+" x "+i.name+" ("+i.variants[c.v][0]+") \u2014 "+rs(i.variants[c.v][1]*c.qty)}).join("\n")+
+    "\nTotal: "+rs(cartTotal())
+  : "Cart ab khaali hai.");
+ return R(text,[],cart.length?CHIPS.cart:CHIPS.home)}
 function answerRich(raw){
  const q=norm(raw),all=items(),orderable=all.filter(i=>!i.comingSoon&&i.variants[0][1]);
  const remember=list=>{if(list[0]){CTX.lastItem=list[0];CTX.lastCat=list[0].catId}return list};
@@ -296,6 +365,9 @@ function answerRich(raw){
   CTX.pendingClear=true;
   return R("Cart mein "+cart.reduce((a,c)=>a+c.qty,0)+" items hain ("+rs(cartTotal())+"). Sab clear kar dun?",
    [],["Haan, cart clear karo","Nahi, rehne do"])}
+ /* remove ONLY the named items: "fries hata do", "bottle aur fries nikaal do" */
+ if(/(hata|remove|nikaal|nikal|delete|cancel kar)/.test(q)&&!/(sab|sara|sari)/.test(q)){
+  const rm=removeManyReply(raw); if(rm)return rm}
  /* add to cart - one item or many in a single message */
  if(/(add|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa do|order kar do)/.test(q)
     ||(/(chahiye|chaiye)/.test(q)&&parseCartItems(raw).found.length)){
@@ -452,7 +524,7 @@ function initChat(){
  setChips(CHIPS.home)}
 
 renderCount();renderCart();initCartMenus();initChat();
-if(typeof module!=="undefined")module.exports={answer,answerRich,cartTotal,addToCartById,findItems,parseCartItems,clearCart,CTX,getCart:()=>cart};
+if(typeof module!=="undefined")module.exports={answer,answerRich,cartTotal,addToCartById,findItems,parseCartItems,clearCart,removeCartLines,removeManyReply,cartKey,CTX,getCart:()=>cart};
 
 /* ===== v2 motion: loader, scroll reveal, 3D tilt, ripple, fly-to-cart =====
    Transform/opacity only; tilt+float off on touch and reduced-motion. */
