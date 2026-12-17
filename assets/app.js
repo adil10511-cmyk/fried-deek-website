@@ -644,65 +644,17 @@ function mascotFromFractions(f,vw,vh,w,h){
  return clampMascotPos((f.fx||0)*(vw-w),(f.fy||0)*(vh-h),vw,vh,w,h)}
 function isDragMove(dx,dy,threshold){return Math.hypot(dx,dy)>(threshold==null?7:threshold)}
 function initDeeky(){
+ /* Burger Deeky hangs on the Fredez Cafe pill: fixed scene, no drag, so he
+    never falls off. Chat panel opens bottom-right; mobile is a full sheet. */
  const wrap=document.getElementById("botWrap"),fab=document.getElementById("botFab"),
  panel=document.getElementById("chatPanel");
  if(!wrap||!fab)return;
- const vw=()=>innerWidth, vh=()=>innerHeight;
- const size=()=>({w:wrap.offsetWidth||132,h:wrap.offsetHeight||56});
- let pos={x:16,y:0};
- function defaultPos(){const{w,h}=size();return clampMascotPos(vw()-w-18,vh()-h-18,vw(),vh(),w,h)}
- function apply(x,y,remember){
-  const{w,h}=size(); pos=clampMascotPos(x,y,vw(),vh(),w,h);
-  wrap.style.left=pos.x+"px"; wrap.style.top=pos.y+"px"; wrap.style.bottom="auto";
-  if(remember)try{localStorage.setItem("fd_deeky_pos",
-    JSON.stringify(mascotFractions(pos.x,pos.y,vw(),vh(),w,h)))}catch(e){}
-  return pos}
- const MOBILE=()=>vw()<=640;
- if(MOBILE()){wrap.style.left=wrap.style.top=wrap.style.bottom="";pos={x:vw()-150,y:vh()-80}}
- else try{const saved=JSON.parse(localStorage.getItem("fd_deeky_pos")||"null");
-  if(saved&&isFinite(saved.fx)){const{w,h}=size();const p=mascotFromFractions(saved,vw(),vh(),w,h);apply(p.x,p.y)}
-  else{const p=defaultPos();apply(p.x,p.y)}
- }catch(e){const p=defaultPos();apply(p.x,p.y)}
+ try{localStorage.removeItem("fd_deeky_pos")}catch(e){}
+ wrap.style.left=wrap.style.top=wrap.style.bottom="";
  window.__deekyPositionPanel=()=>{
   if(!panel)return;
-  if(vw()<=640){panel.style.left=panel.style.top=panel.style.bottom=panel.style.right="";return}
-  const w=Math.min(404,vw()-24),h=Math.min(620,vh()*.78),m=size();
-  const px=pos.x>vw()/2?pos.x+m.w-w:pos.x;
-  const above=pos.y-h-14, py=above>=12?above:Math.min(pos.y+m.h+14,vh()-h-12);
-  panel.style.left=Math.min(Math.max(px,12),vw()-w-12)+"px";
-  panel.style.top=Math.max(12,py)+"px"; panel.style.bottom="auto"; panel.style.right="auto"};
- /* hold and drag anywhere (mouse + touch); a tap still opens the chat */
- let down=null;
- fab.addEventListener("contextmenu",e=>e.preventDefault());
- fab.addEventListener("pointerdown",e=>{
-  if(MOBILE())return;                 /* mobile: fixed professional spot, no drag */
-  if(e.button!=null&&e.button>0)return;
-  down={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:pos.x,oy:pos.y,moved:false}});
- fab.addEventListener("pointermove",e=>{
-  if(!down||e.pointerId!==down.id)return;
-  const dx=e.clientX-down.sx,dy=e.clientY-down.sy;
-  if(!down.moved&&!isDragMove(dx,dy))return;          /* still a tap */
-  if(!down.moved){down.moved=true; wrap.classList.add("dragging");
-   try{fab.setPointerCapture(e.pointerId)}catch(err){}}
-  e.preventDefault();
-  apply(down.ox+dx,down.oy+dy,false)});
- function endDrag(e){
-  if(!down||(e.pointerId!=null&&e.pointerId!==down.id))return;
-  const moved=down.moved; down=null; if(!moved)return;
-  window.__deekySuppressClick=Date.now()+400;         /* dropping it must not open chat */
-  wrap.classList.remove("dragging");
-  wrap.classList.add("landed"); setTimeout(()=>wrap.classList.remove("landed"),700);
-  apply(pos.x,pos.y,true);                            /* remember this spot */
-  if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel()}
- fab.addEventListener("pointerup",endDrag);
- fab.addEventListener("pointercancel",endDrag);
- const reset=document.getElementById("botReset");
- if(reset)reset.onclick=()=>{try{localStorage.removeItem("fd_deeky_pos")}catch(e){}
-  const p=defaultPos(); apply(p.x,p.y,false);
-  if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel();
-  toast("Chat button wapas apni jagah par")};
- /* v8 life, without a cartoon: cart bounce, thinking shimmer, calm states,
-    and one elegant tooltip per session */
+  if(innerWidth<=640){panel.style.left=panel.style.top=panel.style.bottom=panel.style.right="";return}
+  panel.style.left="auto";panel.style.top="auto";panel.style.right="18px";panel.style.bottom="18px"};
  const tip=document.getElementById("botTip");
  function hideTip(){if(tip)tip.hidden=true}
  window.__deekyCelebrate=()=>{if(REDUCED)return; hideTip();
@@ -716,17 +668,9 @@ function initDeeky(){
   let shown=false; try{shown=sessionStorage.getItem("fd_deeky_tip")==="1"}catch(e){}
   if(!shown)setTimeout(()=>{
    if(panel&&panel.classList.contains("open"))return;
-   if(wrap.classList.contains("dragging"))return;
    try{sessionStorage.setItem("fd_deeky_tip","1")}catch(e){}
-   tip.classList.toggle("below",pos.y<130);
-   tip.style.left=pos.x>vw()/2?"auto":"4px"; tip.style.right=pos.x>vw()/2?"4px":"auto";
    tip.hidden=false; setTimeout(hideTip,7500)},6000)}
- addEventListener("resize",()=>{
-  if(MOBILE()){wrap.style.left=wrap.style.top=wrap.style.bottom="";return}
-  const{w,h}=size();
-  const f=mascotFractions(pos.x,pos.y,Math.max(vw(),w+1),Math.max(vh(),h+1),w,h);
-  const p=mascotFromFractions(f,vw(),vh(),w,h); apply(p.x,p.y,false);
-  if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel()})}
+ addEventListener("resize",()=>{if(panel&&panel.classList.contains("open"))window.__deekyPositionPanel()})}
 initDeeky();
 if(typeof module!=="undefined")Object.assign(module.exports,
  {clampMascotPos,mascotFractions,mascotFromFractions,isDragMove});
