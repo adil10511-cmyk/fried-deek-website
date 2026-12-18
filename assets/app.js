@@ -404,8 +404,14 @@ function findItems(q,all){
  const top=scored[0].score;
  return scored.filter(x=>x.score>=Math.max(16,top*.55)).map(x=>x.i)}
 function fmt(i){return i.name+" — "+i.variants.map(v=>!v[1]?"Coming Soon":v[0]+" "+rs(v[1])).join(", ")}
-const CTX={lastItem:null,lastCat:null,shown:0};
-const R=(text,items2=[],chips=null)=>({text,items:items2.slice(0,4),chips});
+const CTX={lastItem:null,lastCat:null,shown:0,fdShown:[],fdPending:null};
+/* every reply that shows photo cards remembers them in order, so "teenon
+   add karo / 2 wala" can refer to them. "Done!" cart replies do not
+   overwrite the list the customer is still looking at. */
+const R=(text,items2=[],chips=null)=>{const its=(items2||[]).filter(Boolean).slice(0,4);
+ if(its.length&&!/^Done!/.test(text)){
+  CTX.fdShown=its.map(i=>({id:i.id,qty:1,local:""})); CTX.fdPending=null}
+ return{text,items:its,chips}};
 const CHIPS={
  home:["Aaj ki offers?","Menu dikhao","500 ke andar kya hai?","Recommend karo"],
  food:["Cart dikhao","Aur dikhao","Sab se sasta?","Order kaise karun?"],
@@ -597,19 +603,457 @@ function removeManyReply(raw){
   : "Cart ab khaali hai.");
  const askChips=asks.flatMap(a=>[...new Set(a.lines.map(c=>byId(c.id).name))]).map(n=>n+" hata do");
  return R(text,[],askChips.length?askChips.slice(0,4):cart.length?CHIPS.cart:CHIPS.home)}
+
+/* ---- Deeky smart upgrade (Adil, 2026-12-18): partial names, typing
+   mistakes, and "jo dikhaya tha wahi add karo" --------------------------
+   Rules that keep the strict parser strict:
+   * Exact names / exact aliases / exact generic words ("pizza add karo")
+     behave exactly as before - this layer only looks at what the strict
+     parser did NOT cleanly understand, plus tokens that were typos in the
+     RAW message before norm()/FIX quietly repaired them ("zngr", "piza").
+   * A partial or mistyped name is NEVER added silently. Deeky shows the
+     photo card(s), numbers them, and asks; "haan / yeh wala / 2 wala /
+     dusra" (or the card's own Add button) is what puts it in the cart.
+   * Every reply that shows item cards remembers them IN ORDER
+     (CTX.fdShown, set centrally in R(); "Done!" cart replies do not
+     overwrite it, so the list the customer is looking at stays the list
+     "teenon / sab / pehle 2 / 2 wala" refers to). Asking for more than
+     was shown adds NOTHING and clarifies. */
+const FD_TYPO={zingar:"zinger",zngr:"zinger",zingr:"zinger",
+ piza:"pizza",pizz:"pizza",pijja:"pizza",pija:"pizza",pizaa:"pizza",pizzza:"pizza",
+ burgar:"burger",burgr:"burger",barger:"burger",burgre:"burger",
+ parata:"pratha",prata:"pratha",chiken:"chicken",chickn:"chicken",
+ chikan:"chicken",chikn:"chicken",frise:"fries",frys:"fries",fraiz:"fries",fryz:"fries",
+ wngs:"wings",wingz:"wings",malie:"malai",malae:"malai",cown:"crown",crwon:"crown",
+ kraun:"crown",krust:"crust",sandwitch:"sandwich",sandvich:"sandwich",sendwich:"sandwich",
+ psta:"pasta",alfraido:"alfredo",alfrado:"alfredo",comboo:"combo",kombo:"combo",
+ combbo:"combo",towr:"tower",tover:"tower",tawar:"tower",chaplee:"chapli",
+ botel:"bottle",bottal:"bottle",botle:"bottle",nagets:"nuggets",nugets:"nuggets",
+ tika:"tikka",donar:"doner",raap:"wrap",tortila:"tortilla",
+ korian:"korean",lasania:"lasagna",fajitta:"fajita",supreem:"supreme"};
+const FD_GENERIC={
+ pizza:["crown-crust","chicken-tikka","malai-extreme","super-supreme"],
+ burger:["zinger-burger","tower-burger","chapli-extreme","patty-burger"],
+ fries:["regular-fries","loaded-fries","mayo-fries"],
+ pasta:["alfredo-pasta","crunchy-mac"],
+ sandwich:["tikka-sandwich","cocktail-sandwich"],
+ wings:["korean-wings","hot-wings","grilled-wings"],
+ wrap:["tortilla-wrap","zinger-pratha","bihari-kabab-pratha","pratha-wrap"],
+ pratha:["bihari-kabab-pratha","zinger-pratha","pratha-wrap","pizza-paratha"],
+ combo:["combo-1","combo-2","family-meal","wow-meal"],
+ meal:["family-meal","wow-meal","combo-1","combo-2"],
+ drink:["bottle-300ml","bottle-500ml","bottle-1-litre","bottle-1-5-litre"],
+ bottle:["bottle-300ml","bottle-500ml","bottle-1-litre","bottle-1-5-litre"],
+ chicken:["crispy-fun","korean-wings","hot-wings","grilled-wings"]};
+const FD_CATWORD={pizza:"pizza",burger:"burgers",fries:"fries",pasta:"pasta",
+ sandwich:"sandwiches",wings:"chicken",wrap:"wraps",pratha:"wraps",drink:"drinks",
+ bottle:"drinks",cola:"drinks",coke:"drinks",soda:"drinks",combo:"meals",meal:"meals",
+ chicken:"chicken"};
+const FD_IGNORE=new Set(("add karo kar karna karun karain karein dein dena daal dal daalo dalo shamil cart "+
+ "mein me please plz mujhe mujko mera meri mere hamara chahiye chahye chaiye want need get give put order "+
+ "mangwa mangwana mangwain mangwana bhi the a an of for to in on with wala wali wale ka ki ke ko hai hain ho "+
+ "jaye jayen jayega jayegi bhej bhejo sirf bas only total sab sabhi saare saaray sare kuch item items cheez "+
+ "cheezein cheezain wo woh ye yeh is us iss uss inn un yahan wahan kya kyon kab kahan kaise kaisi konsa konsi "+
+ "kon kitna kitni kitne price rate rupees rs dikhao dikha batao bata show menu list options option recommend "+
+ "recommended suggest suggestion suggestions mashwara best acha achi ache tasty mazaydar mazedar fresh garam "+
+ "size small regular large medium bara bari big chhota chota chhoti pcs pc piece pieces adad quantity qty "+
+ "litre liter ltr cold thanda thandi haan han yes okay theek sahi bilkul nahi nahin mat dont don not thanks "+
+ "shukria hello salam hey assalam alaikum khana khao bhook mood spicy cheesy creamy desi halka light sasta "+
+ "sasti mehenga mehngi cheap expensive premium budget andar under below tak deal deals offer offers discount "+
+ "promo sale group dost party upar neeche dikhaye dikhai hue hui wahi yehi yahi pehle pehli pehla "+
+ "dusra dusri doosra doosri teesra teesri chautha chauthi paanchwa panchwa akhri aakhri last first second "+
+ "third fourth fifth dusre doosre teesre chauthe number teenon teeno dono donon chaaron charon paanchon panchon saaton all aur and phir "+
+ "plus saath sath phir ab abhi aaj kal log banda banday afraad persons people janab bhai sir madam "+
+ "zara thoda thora jaldi foran shukriya mehrbani meherbani koi kisi liye lie par se "+
+ "hoga hogi honge sakta sakti sakte cheezon try khayen khaon khaun "+
+ "piyen pina peena maza mazay flavour flavor taste").split(/\s+/));
+/* descriptive words: a suggestion on their own ("crispy add karo"), but
+   never a second item next to a named one ("crispy zinger", "chicken burger") */
+const FD_DESCRIPTIVE=new Set("crispy hot mayo double single patty chicken beef grilled loaded".split(" "));
+const FD_ORDINAL={pehla:1,pehli:1,first:1,dusra:2,doosra:2,dusri:2,doosri:2,second:2,
+ teesra:3,teesri:3,teesre:3,third:3,chautha:4,chauthi:4,chauthe:4,fourth:4,dusre:2,doosre:2,paanchwa:5,panchwa:5,fifth:5,
+ akhri:-1,aakhri:-1,last:-1};
+const FD_ALL_N={dono:2,donon:2,teenon:3,teeno:3,chaaron:4,charon:4,paanchon:5,panchon:5,chehon:6,saaton:7};
+const fdWords=s=>String(s).toLowerCase().replace(/(\d),(?=\d)/g,"$1")
+ .replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
+const fdAddIntent=q=>/(\badd\b|daal|daalo|\bdal do\b|\bdalo\b|cart karo|cart kar|cart mein|shamil|mangwa|\ble lo\b|chahiye|chaiye)/.test(q);
+const fdSkeleton=w=>w[0]+w.slice(1).replace(/[aeiou]/g,"");
+let fdVocabCache=null;
+function fdVocab(){
+ if(fdVocabCache)return fdVocabCache;
+ const map=new Map();
+ for(const[w,ids]of Object.entries(FD_GENERIC))map.set(w,{word:w,ids:[...ids],generic:true});
+ /* a one-word alias is the canonical short name, so "zing" means the same
+    thing "zinger" already means (the burger), not a coin toss with pratha */
+ for(const[alias,id,generic]of ALIASES)
+  if(!generic&&!alias.includes(" ")&&alias.length>=3&&!/\d/.test(alias)&&!map.has(alias))
+   map.set(alias,{word:alias,ids:[id],alias:true});
+ for(const[w,ids]of Object.entries({bbq:["bar-b-q-pizza"],barbeque:["bar-b-q-pizza"],
+   shawarma:FD_GENERIC.wrap,shwarma:FD_GENERIC.wrap,chips:FD_GENERIC.fries,
+   broast:["crispy-fun"],roll:["pratha-wrap","bihari-kabab-pratha","zinger-pratha"]}))
+  if(!map.has(w))map.set(w,{word:w,ids:[...ids],generic:ids.length>1});
+ for(const it of items())for(const w of norm(it.name).split(" ")){
+  if(w.length<3||/\d/.test(w)||FD_IGNORE.has(w))continue;
+  const e=map.get(w);
+  if(!e)map.set(w,{word:w,ids:[it.id]});
+  else if(!e.generic&&!e.alias&&!e.ids.includes(it.id))e.ids.push(it.id)}
+ return fdVocabCache=[...map.values()]}
+/* exact word > prefix/substring > typo (edit distance / dropped vowels).
+   Only the best tier is offered, so "fris" is fries and never fish. */
+function fdMatch(token){
+ const vocab=fdVocab();
+ const exact=vocab.find(e=>e.word===token);
+ if(exact)return{entries:[exact],kind:"word"};
+ if(token.length<3)return null;
+ const pre=vocab.filter(e=>(e.word.length>token.length&&e.word.startsWith(token))
+   ||(e.word.length>=4&&token.length>e.word.length&&token.length-e.word.length<=2&&token.startsWith(e.word)))
+  .sort((a,b)=>a.word.length-b.word.length);
+ if(pre.length)return{entries:pre,kind:"partial"};
+ if(token.length>=4){
+  const sub=vocab.filter(e=>e.word.includes(token));
+  if(sub.length)return{entries:sub,kind:"partial"}}
+ const limit=token.length<=4?1:2,sk=fdSkeleton(token);
+ const scored=vocab.map(e=>{
+   let d=lev(token,e.word);
+   if(sk.length>=3&&sk===fdSkeleton(e.word))d=Math.min(d,1);   /* zngr, towr, fris */
+   return{e,d}}).filter(x=>x.d<=limit&&(x.e.word[0]===token[0]||x.d===1));
+ if(!scored.length)return null;
+ const best=Math.min(...scored.map(x=>x.d));
+ return{entries:scored.filter(x=>x.d===best).map(x=>x.e),kind:"typo"}}
+function fdQtyAround(words,idx){
+ const after=words.slice(idx+1,idx+3).join(" ");
+ const xm=after.match(/^x\s?(\d{1,2})\b/)||after.match(/^(\d{1,2})\s+adad\b/);
+ if(xm)return{qty:+xm[1],qtySpecified:true};
+ for(let k=idx-1;k>=0&&idx-k<=3;k--){
+  if(QTY[words[k]])return{qty:QTY[words[k]],qtySpecified:true};
+  if(/^\d{1,2}$/.test(words[k])&&+words[k]>0&&+words[k]<=50)
+   return{qty:+words[k],qtySpecified:true}}
+ return{qty:1,qtySpecified:false}}
+/* strict parse per phrase, then keep only what it could not cleanly read */
+function fdParseSmart(raw){
+ const segments=String(raw).toLowerCase().replace(/\bliter\b/g,"litre").replace(/\bltr\b/g,"litre")
+  .split(/[,;+&]|\b(?:aur|and|phir|plus|ke saath|ke sath|saath mein)\b/);
+ const exact=[],groups=[],unknown=[];
+ for(const segRaw of segments){
+  const rawWords=fdWords(segRaw); if(!rawWords.length)continue;
+  const typoOf={};                       /* fixed word -> what was actually typed */
+  rawWords.forEach(w=>{if(FD_TYPO[w])typoOf[FD_TYPO[w]]=w});
+  const segFixed=rawWords.map(w=>FD_TYPO[w]||w).join(" ");
+  const parsed=parseCartItems(segFixed);
+  const segNorm=norm(segFixed),segWords=segNorm.split(" ").filter(Boolean);
+  const consumed={};
+  parsed.found.forEach(f=>f.alias.split(" ").forEach(w=>consumed[w]=(consumed[w]||0)+1));
+  for(const f of parsed.found){
+   const typoWord=f.alias.split(" ").find(w=>typoOf[w]);
+   if(!typoWord){exact.push(f);continue}
+   /* "cown crust large" / "chiken tikka": the parser found the item and its
+      size and quantity, but the NAME was mistyped, so it becomes a photo
+      card to confirm instead of a silent add. A mistyped category word
+      ("piza") asks which one; it never defaults to Chicken Tikka. */
+   groups.push({token:typoWord,original:typoOf[typoWord],kind:"typo",
+    generic:!!f.generic,qty:f.qty,qtySpecified:f.qtySpecified,local:segNorm,
+    ids:f.generic?(FD_GENERIC[typoWord]||FD_GENERIC[f.alias]||[f.it.id]):[f.it.id]})}
+  const foundItems=parsed.found.map(f=>f.it),seen=new Set();
+  segWords.forEach((w,idx)=>{
+   if(consumed[w]>0){consumed[w]--;return}
+   if(w.length<3||/^\d+$/.test(w)||/^x\d+$/.test(w)||FD_IGNORE.has(w)||QTY[w]||seen.has(w))return;
+   seen.add(w);
+   if(foundItems.length&&FD_DESCRIPTIVE.has(w))return;
+   if(FD_CATWORD[w]&&foundItems.some(it=>it.catId===FD_CATWORD[w]))return; /* crown crust PIZZA */
+   if(foundItems.some(it=>norm(it.name).split(" ").includes(w)))return;
+   const original=rawWords[idx]||w,match=fdMatch(w);
+   if(!match){unknown.push(original);return}
+   const ids=[...new Set(match.entries.flatMap(e=>e.ids))];
+   const {qty,qtySpecified}=fdQtyAround(segWords,idx);
+   groups.push({token:w,word:match.entries.length===1?match.entries[0].word:w,
+    original,kind:FD_TYPO[original]?"typo":match.kind,
+    generic:match.entries.length===1&&!!match.entries[0].generic,
+    qty,qtySpecified,ids,local:segWords.slice(Math.max(0,idx-4),idx+5).join(" ")})})}
+ /* "zing burg" is one burger, not a burger plus a burger menu */
+ const kept=groups.filter(g=>!(g.generic&&FD_CATWORD[g.token]&&groups.some(o=>o!==g&&o.local===g.local
+   &&o.ids.length===1&&(byId(o.ids[0])||{}).catId===FD_CATWORD[g.token]))
+  &&!(g.ids.length===1&&exact.some(f=>f.it.id===g.ids[0])));
+ const merged=[];
+ for(const f of exact){
+  const d=merged.find(x=>x.it.id===f.it.id&&x.v===f.v);
+  d?d.qty+=f.qty:merged.push({...f})}
+ return{exact:merged,groups:kept,unknown:[...new Set(unknown)]}}
+const fdEntry=(id,qty,local)=>({id,qty:qty||1,local:local||""});
+function fdLine(e,n){
+ const it=byId(e.id); if(!it)return"";
+ const {v,specified}=pickVariant(it,e.local||"");
+ const price=it.comingSoon||!it.variants[v][1]?"Coming Soon"
+  :specified?it.variants[v][0]+" · "+rs(it.variants[v][1])
+  :rs(it.variants[0][1])+(it.variants.length>1?" se shuru":"");
+ return (n?n+". ":"")+it.name+" — "+price+(e.qty>1?"  ("+e.qty+" adad)":"")}
+function fdSetPending(entries,mode,queue){
+ CTX.fdPending={entries,mode:mode||"choose",queue:queue||[]};
+ CTX.fdShown=entries.map(e=>({...e}))}
+function fdAddEntries(entries){
+ const added=[],soon=[];
+ for(const e of entries){
+  const it=byId(e.id); if(!it)continue;
+  const v=pickVariant(it,e.local||"").v;
+  if(it.comingSoon||!it.variants[v][1]){soon.push(it.name);continue}
+  addToCartById(it.id,v,e.qty||1); added.push({it,v,qty:e.qty||1})}
+ if(added.length)CTX.lastItem=added[added.length-1].it;
+ return{added,soon}}
+function fdAddedText(added,soon,lead){
+ let text=added.length
+  ? (lead||"Done! Cart mein add ho gaya:")+"\n"+added.map(f=>
+     "• "+f.qty+" x "+f.it.name+" ("+f.it.variants[f.v][0]+") — "+rs(f.it.variants[f.v][1]*f.qty)).join("\n")+
+    "\n\nCart total: "+rs(cartTotal())+" · "+deliveryLine()
+  : "";
+ if(soon.length)text+=(text?"\n\n":"")+soon.join(", ")+" abhi Coming Soon hai, is liye woh add nahi kiya — baaki sab theek hai.";
+ return text}
+function fdFinishAdd(entries,queue,lead){
+ const {added,soon}=fdAddEntries(entries);
+ CTX.fdPending=null;
+ const text=fdAddedText(added,soon,lead)||"Kuch add nahi hua.";
+ if(queue&&queue.length)return fdPresentGroups(queue,text+"\n\nAb agli cheez — ");
+ return R(text+"\nAur kuch add karun, ya checkout karein?",
+  added.map(f=>f.it),CHIPS.cart)}
+/* photo card(s) + a question. Nothing here touches the cart. */
+function fdPresentGroups(groups,prefix){
+ prefix=prefix||"";
+ if(groups.length>1&&groups.every(g=>g.ids.length===1&&byId(g.ids[0])&&!byId(g.ids[0]).comingSoon)){
+  const entries=groups.map(g=>fdEntry(g.ids[0],g.qty,g.local));
+  const r=R(prefix+"Shayad aap ka matlab ye hai? Photo dekh kar confirm kar dein:\n"+
+   entries.map((e,i)=>fdLine(e,i+1)).join("\n")+
+   "\n\n‘Haan’ likhein to ye sab add kar dunga, ya number bata dein (masalan ‘2 wala’). Card ka Add button bhi chalega.",
+   entries.map(e=>byId(e.id)),["Haan, sab add karo",...entries.map((e,i)=>(i+1)+" wala add karo")].slice(0,4));
+  fdSetPending(entries,"all",[]); return r}
+ const g=groups[0],queue=groups.slice(1);
+ const ids=g.ids.filter(id=>byId(id)).slice(0,4);
+ const entries=ids.map(id=>fdEntry(id,g.qty,g.local));
+ if(ids.length&&ids.every(id=>byId(id).comingSoon)){
+  const text=prefix+ids.map(id=>byId(id).name).join(", ")+" abhi Coming Soon hai — order nahi ho sakta. Tab tak ye try karein:";
+  if(queue.length)return fdPresentGroups(queue,text+"\n\n");
+  return R(text,[byId("zinger-burger"),byId("crown-crust")].filter(Boolean),CHIPS.food)}
+ const typed="‘"+g.original+"’";
+ let head;
+ if(entries.length===1)
+  head=(g.kind==="typo"?"Shayad aap ka matlab ye hai? ":"Samajh gaya — ")+
+   typed+" se ye mila, photo dekh lein:";
+ else if(g.generic)
+  head=(g.kind==="typo"?"Shayad aap ka matlab "+(g.word||g.token)+" hai? ":"")+typed+
+   " mein ye options hain — konsa wala chahiye?";
+ else head=typed+" se "+g.ids.length+" items mile hain — konsa wala?";
+ const ask=entries.length===1
+  ? "\n\nYeh wala add karun"+(g.qty>1?" ("+g.qty+" adad)":"")+"? ‘Haan’ likh dein, ya card ka Add button dabayein."
+  : "\n\nNumber likh dein — masalan ‘2 wala’ ya ‘dusra’ — ya photo walay card se Add dabayein."+
+    (g.ids.length>4?" Aur bhi hain; naam thoda sa aur likh dein to bilkul sahi wala dikha dunga.":"");
+ const r=R(prefix+head+"\n"+entries.map((e,i)=>fdLine(e,i+1)).join("\n")+ask,
+  entries.map(e=>byId(e.id)),
+  entries.length===1?["Haan, yeh wala add karo","Nahi"]
+   :entries.map((e,i)=>(i+1)+" wala add karo"));
+ fdSetPending(entries,"choose",queue);
+ return r}
+function fdUnknownReply(unknown){
+ const what=unknown.length?"‘"+unknown.join("’, ‘")+"’ mujhe menu mein nahi mila. ":"";
+ return R(what+"Koi baat nahi — aadha naam bhi chalega, spelling ghalat ho to bhi photo dikha kar pooch lunga.\n"+
+  "Try karein: ‘zing’, ‘cown crust’, ‘piza’, ya ‘3 items recommend karo’. Phir ‘teenon add karo’ keh dein, sab cart mein chala jayega.",
+  [byId("zinger-burger"),byId("crown-crust"),byId("loaded-fries")].filter(Boolean),
+  ["3 items recommend karo","Menu dikhao","500 ke andar kya hai?","Aaj ki offers?"])}
+function fdHandleSmartAdd(raw,q){
+ const {exact,groups,unknown}=fdParseSmart(raw);
+ if(!exact.length&&!groups.length){
+  if(!unknown.length&&/(kaise|how|order|checkout)/.test(q))return null; /* let checkout answer */
+  return fdUnknownReply(unknown)}
+ if(exact.length&&!groups.length&&!unknown.length)return addManyReply(raw);
+ const added=[],soon=[];
+ for(const f of exact){
+  if(f.it.comingSoon||!f.it.variants[f.v][1]){soon.push(f.it.name);continue}
+  addToCartById(f.it.id,f.v,f.qty); added.push(f)}
+ if(added.length)CTX.lastItem=added[added.length-1].it;
+ let prefix=fdAddedText(added,soon);
+ if(unknown.length)prefix+=(prefix?"\n\n":"")+"‘"+unknown.join("’, ‘")+
+  "’ menu mein nahi mila, woh add nahi kiya.";
+ if(groups.length)return fdPresentGroups(groups,prefix?prefix+"\n\nLekin ek cheez confirm kar lein — ":"");
+ return R(prefix+"\nAur kuch add karun, ya checkout karein?",added.map(f=>f.it),CHIPS.cart)}
+const fdNum=w=>/^\d{1,2}$/.test(w)?+w:(QTY[w]||null);
+function fdOrdinals(q){
+ const out=[],push=n=>{if(n&&Math.abs(n)<=9&&!out.includes(n))out.push(n)};
+ const multi=q.match(/\b(\d{1,2}(?:\s+(?:aur|and)\s+\d{1,2})+)\s+(?:wala|wale|wali)\b/);
+ if(multi)(multi[1].match(/\d{1,2}/g)||[]).forEach(n=>push(+n));
+ const words=q.split(" ");
+ words.forEach((w,i)=>{
+  if(FD_ORDINAL[w])push(FD_ORDINAL[w]);
+  else if(w==="pehle"&&/^(wala|wali|wale|ki|ka)$/.test(words[i+1]||""))push(1);
+  else if(/^\d{1,2}$/.test(w)&&(/^(wala|wali|wale|number|no)$/.test(words[i+1]||"")
+    ||words[i-1]==="number"))push(+w)});
+ return out}
+function fdShownRequest(q){
+ const ords=fdOrdinals(q);
+ if(ords.length)return{type:"ordinal",ords};
+ const words=q.split(" ");
+ for(const w of words)if(FD_ALL_N[w])return{type:"first",n:FD_ALL_N[w],word:w};
+ for(let i=0;i<words.length;i++){
+  const n=fdNum(words[i]); if(!n||n>12)continue;
+  const prev=words[i-1]||"",next=words[i+1]||"";
+  if(["pehle","first","shuru","upar","yeh","ye","wo","woh","wahi","yehi","sirf","se"].includes(prev)
+     ||["items","item","cheezein","cheezain","cheez","options","option"].includes(next)
+     ||(prev==="ke"&&["shuru","upar"].includes(words[i-2]||"")))
+   return{type:"first",n}}
+ if(/\b(sabhi|saare|saaray|sare|all)\b/.test(q)||(/\bsab\b/.test(q)&&!/sab se\b/.test(q))
+    ||/(recommended|upar|dikhaye|dikhai|yeh|ye|wahi|in)\s+(wale|items|cheezein|options)\b/.test(q)
+    ||/\bpoori list\b/.test(q))return{type:"all"};
+ return null}
+function fdClarifyShown(shown,wanted){
+ const r=R("Maine abhi "+shown.length+" item"+(shown.length>1?"s":"")+" dikhaye thay, "+
+  wanted+" nahi — is liye maine kuch add nahi kiya, ghalat cheez cart mein na chali jaye.\n"+
+  shown.map((e,i)=>fdLine(e,i+1)).join("\n")+
+  "\n\n‘Sab add karo’ likh dein, ya number bata dein (masalan ‘2 wala’).",
+  shown.map(e=>byId(e.id)),["Sab add karo",...shown.map((e,i)=>(i+1)+" wala add karo")].slice(0,4));
+ CTX.fdShown=shown.map(e=>({...e}));
+ return r}
+/* "yeh 3 items add kar do" / "teenon" / "sab" / "pehle 2" / "2 wala" */
+function fdHandleShown(raw,q){
+ if(/(hata|remove|nikaal|nikal|delete|clear)/.test(q))return null;
+ const req=fdShownRequest(q); if(!req)return null;
+ const wantsAdd=fdAddIntent(q);
+ if(req.type!=="ordinal"&&!wantsAdd)return null;
+ if(parseCartItems(raw).found.length)return null;      /* a named item always wins */
+ if(fdParseSmart(raw).groups.length)return null;        /* "sab zing" is about zing */
+ const shown=(CTX.fdPending&&CTX.fdPending.entries)||CTX.fdShown||[];
+ const queue=(CTX.fdPending&&CTX.fdPending.queue)||[];
+ if(!shown.length){
+  if(!wantsAdd)return null;
+  const recs=["zinger-burger","crown-crust","bihari-kabab-pratha"].map(byId).filter(Boolean);
+  return R("Abhi maine kuch dikhaya hi nahi, to guess karke cart nahi bharunga. Ye meri 3 recommendations hain:\n"+
+   recs.map((it,i)=>fdLine(fdEntry(it.id),i+1)).join("\n")+
+   "\n\nPasand aayen to ‘teenon add karo’ likh dein, ya number bata dein.",
+   recs,["Teenon add karo","1 wala add karo","Menu dikhao"])}
+ if(req.type==="ordinal"&&!wantsAdd&&/(price|kitna|kitni|kya hai|dikhao|batao|detail)/.test(q)){
+  const i=req.ords[0]===-1?shown.length-1:req.ords[0]-1;
+  if(!shown[i])return fdClarifyShown(shown,req.ords[0]+" number wala");
+  const it=byId(shown[i].id);
+  const r=R(fmt(it)+"\n"+(it.desc||"")+"\nAdd karun to ‘haan’ likh dein.",[it],
+   ["Haan, yeh wala add karo","Nahi"]);
+  fdSetPending([shown[i]],"choose",queue); return r}
+ let entries;
+ if(req.type==="all")entries=shown;
+ else if(req.type==="first"){
+  if(req.n>shown.length)return fdClarifyShown(shown,req.n);
+  entries=shown.slice(0,req.n)}
+ else{
+  const idx=req.ords.map(n=>n===-1?shown.length-1:n-1);
+  if(idx.some(i=>!shown[i]))return fdClarifyShown(shown,req.ords.join(", ")+" number wala");
+  entries=idx.map(i=>shown[i])}
+ entries=entries.map(e=>({...e}));
+ if(/\b(large|small|regular|medium|bara|bari|chhota|chota|mayo|double)\b/.test(q))
+  entries.forEach(e=>e.local=q);                        /* "2 wala large add karo" */
+ const adad=q.match(/\b(\d{1,2})\s+adad\b/);
+ if(adad)entries.forEach(e=>e.qty=+adad[1]);
+ return fdFinishAdd(entries,queue)}
+function fdHandleConfirm(raw,q){
+ if(/(hata|remove|nikaal|nikal|delete|clear)/.test(q))return null;
+ const pending=CTX.fdPending,shown=CTX.fdShown||[];
+ const decline=/\b(nahi|nahin)\b/.test(q)||/^(no|na)\b/.test(q);
+ const yes=/\b(haan|han|ji|yes|bilkul|yehi|yahi)\b/.test(q)
+  ||/^(ok|okay|theek|sahi|add karo|add kar do|daal do|dal do|kar do|chahiye|le lo|yeh wala|ye wala)\b/.test(q)
+  ||/\b(yeh|ye) wala\b/.test(q)
+  ||(fdAddIntent(q)&&q.split(" ").length<=5);
+ if(!decline&&!yes)return null;
+ if(parseCartItems(raw).found.length||fdParseSmart(raw).groups.length)return null;
+ if(decline){
+  if(!pending)return null;
+  const queue=pending.queue||[]; CTX.fdPending=null;
+  if(queue.length)return fdPresentGroups(queue,"Theek hai, woh nahi add kiya. Ab agli cheez — ");
+  CTX.fdShown=[];                        /* a declined card stays declined */
+  return R("Theek hai, kuch add nahi kiya — cart waisi hi hai"+
+   (cart.length?" ("+rs(cartTotal())+")":" (khaali hai)")+". Aur kya dikhaun?",
+   [],["3 items recommend karo","Menu dikhao","500 ke andar kya hai?","Cart dikhao"])}
+ if(!pending){
+  if(shown.length===1&&/\b(yeh|ye|yehi|yahi|haan|han)\b/.test(q))return fdFinishAdd(shown,[]);
+  if(shown.length>1&&/^(haan|han|ji|yes|ok|okay|add karo|add kar do|daal do)\b/.test(q)){
+   const r=R("Zaroor — in mein se konsa add karun?\n"+shown.map((e,i)=>fdLine(e,i+1)).join("\n")+
+    "\n\nNumber likh dein (masalan ‘2 wala’), ya ‘sab add karo’.",
+    shown.map(e=>byId(e.id)),["Sab add karo",...shown.map((e,i)=>(i+1)+" wala add karo")].slice(0,4));
+   fdSetPending(shown.map(e=>({...e})),"choose",[]); return r}
+  return null}
+ if(pending.mode!=="all"&&pending.entries.length>1){
+  const entries=pending.entries;
+  const r=R("Konsa wala? Number bata dein, main ghalat cheez add nahi karna chahta:\n"+
+   entries.map((e,i)=>fdLine(e,i+1)).join("\n"),
+   entries.map(e=>byId(e.id)),entries.map((e,i)=>(i+1)+" wala add karo"));
+  fdSetPending(entries,"choose",pending.queue||[]); return r}
+ return fdFinishAdd(pending.entries,pending.queue||[])}
+const FD_POOLS=[
+ [/(spicy|mirchi|teekha|fiery)/,["the-fiery-double","hot-wings","peri-peri-pizza","tikka-sandwich","korean-wings"]],
+ [/(cheesy|cheese|creamy)/,["crown-crust","alfredo-pasta","malai-extreme","loaded-fries","kabab-crust"]],
+ [/(family|ghar wal|group|dost|party)/,["family-meal","crown-crust","wow-meal","combo-1","combo-2"]],
+ [/(light|halka|snack)/,["patty-burger","regular-fries","nuggets","pratha-wrap","jumbo-burger"]],
+ [/(desi)/,["bihari-kabab-pratha","chapli-extreme","bihari-kabab-pizza","tandori-chicken","double-chapli"]]];
+function fdRecPool(q){
+ const all=items().filter(i=>!i.comingSoon&&i.variants[0][1]);
+ const num=(q.match(/\b(\d{3,5})\b/)||[])[1];
+ if(num&&/(andar|under|below|tak|budget)/.test(q))
+  return all.filter(i=>i.variants[0][1]<=+num&&!["sides","drinks"].includes(i.catId))
+   .sort((a,b)=>b.variants[0][1]-a.variants[0][1]);
+ for(const[re,ids]of FD_POOLS)if(re.test(q))return ids.map(byId).filter(Boolean);
+ for(const[w,cat]of Object.entries(FD_CATWORD))
+  if(w!=="chicken"&&new RegExp("\\b"+w+"\\b").test(q))
+   return w==="wings"?["korean-wings","hot-wings","grilled-wings"].map(byId).filter(Boolean)
+    :all.filter(i=>i.catId===cat);
+ return ["zinger-burger","crown-crust","bihari-kabab-pratha","family-meal",
+  "loaded-fries","alfredo-pasta","korean-wings","tower-burger"].map(byId).filter(Boolean)}
+function fdRecommendN(q){
+ const words=q.split(" ");
+ for(let i=0;i<words.length;i++){
+  const n=fdNum(words[i]); if(!n||n>8)continue;
+  if(["items","item","cheezein","cheezain","cheez","options","option","recommend","suggest",
+      "recommendations",...Object.keys(FD_CATWORD),"burgers","pizzas"].includes(words[i+1]||"")||["recommend","suggest","sirf","mujhe"].includes(words[i-1]||""))return n}
+ return null}
+/* "3 items recommend karo" shows exactly 3, and "...aur add kar do" in the
+   same breath adds exactly those 3 */
+function fdHandleRecommend(raw,q){
+ /* "recommended wale add karo" means the cards already on screen, not a
+    fresh recommendation */
+ if(!/(\brecommend\b|\bsuggest\b|mashwara)/.test(q))return null;
+ const n=fdRecommendN(q),wantsAdd=fdAddIntent(q);
+ if(!n&&!wantsAdd)return null;
+ if(parseCartItems(raw).found.some(f=>!f.generic))return null;
+ const pool=fdRecPool(q),count=n||3;
+ if(!pool.length)return R("Is budget mein main item nahi mila. Sab se sasta Patty Burger Rs. 310 hai — woh dikhaun?",
+   [byId("patty-burger")].filter(Boolean),CHIPS.food);
+ if(count>pool.length){
+  const r=R("Is mein sirf "+pool.length+" items hain, "+count+" nahi — is liye maine kuch add nahi kiya:\n"+
+   pool.slice(0,4).map((it,i)=>fdLine(fdEntry(it.id),i+1)).join("\n")+
+   "\n\n‘Sab add karo’ likh dein ya number bata dein.",
+   pool.slice(0,4),["Sab add karo","Menu dikhao","Cart dikhao"]);
+  CTX.fdShown=pool.map(it=>fdEntry(it.id)); return r}
+ const chosen=pool.slice(0,count),entries=chosen.map(it=>fdEntry(it.id));
+ if(wantsAdd){
+  const {added,soon}=fdAddEntries(entries); CTX.fdPending=null;
+  const r=R(fdAddedText(added,soon,"Done! Maine ye "+count+" items recommend kiye aur cart mein add bhi kar diye:")+
+   "\nPasand na aaye to naam likh kar hata bhi sakte hain, masalan ‘fries hata do’. Checkout karein?",
+   chosen,CHIPS.cart);
+  CTX.fdShown=entries; return r}
+ const r=R("Ye rahe "+count+" recommendations:\n"+entries.map((e,i)=>fdLine(e,i+1)).join("\n")+
+  "\n\nSab chahiye to ‘"+(count===3?"teenon":count===2?"dono":"sab")+" add karo’ likh dein, "+
+  "ya number bata dein (masalan ‘2 wala’).",
+  chosen,["Sab add karo","1 wala add karo","Cart dikhao","Menu dikhao"]);
+ CTX.fdShown=entries; CTX.fdPending=null;
+ if(chosen[0]){CTX.lastItem=chosen[0];CTX.lastCat=chosen[0].catId}
+ return r}
+function fdHandleBare(raw){
+ const {groups}=fdParseSmart(raw);
+ return groups.length?fdPresentGroups(groups,""):null}
+
 function answerRich(raw){
  const q=norm(raw),all=items(),orderable=all.filter(i=>!i.comingSoon&&i.variants[0][1]);
  const remember=list=>{if(list[0]){CTX.lastItem=list[0];CTX.lastCat=list[0].catId}return list};
  if(/\b(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28
     &&!/(\badd\b|daal|cart|hata|remove|menu|price|chahiye|order|dikhao|address)/.test(q))
-  return R("Wa Alaikum Assalam! Main Deeky hoon, Fried Deek ka assistant. Aaj kya khana hai — burger, pizza, ya family ke liye kuch bara?",[],CHIPS.home);
- if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q))
+  return R("Wa Alaikum Assalam! Main Deeky hoon, Fried Deek ka assistant. Aaj kya khana hai — burger, pizza, ya family ke liye kuch bara?\nAadha naam bhi chalega, spelling ghalat ho to bhi photo dikha kar pooch lunga.",[],CHIPS.home);
+ if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q)){CTX.fdPending=null;
   return R("Samajh gaya — maine kuch add ya clear nahi kiya, cart waisi hi hai"+
    (cart.length?" (Total: "+rs(cartTotal())+")":" (khaali hai)")+
-   ". Jo chahiye woh naam likh kar bata dein.",[],cart.length?CHIPS.cart:CHIPS.home);
+   ". Jo chahiye woh naam likh kar bata dein — aadha naam bhi chalega.",[],cart.length?CHIPS.cart:CHIPS.home)}
  /* clear cart, with confirmation */
  if(CTX.pendingClear){
-  const decision=pendingClearDecision(q);
+  const decision=(/(\badd\b|daal|shamil)/.test(q)&&!/clear/.test(q))?null:pendingClearDecision(q);
   CTX.pendingClear=false;
   if(decision==="yes"){
    clearCart();
@@ -627,15 +1071,23 @@ function answerRich(raw){
   const rm=removeManyReply(raw); if(rm)return rm}
  if(/\b(address|location)\b/.test(q)&&!/\badd\b/.test(q))
   return R("Fried Deek — Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nWhatsApp: 0308-1112238 · Call: 042-37244411",[],CHIPS.home);
- /* add to cart - one item or many in a single message */
- if(/(\badd\b|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa do|order kar do)/.test(q)
-    ||(/(chahiye|chaiye)/.test(q)&&parseCartItems(raw).found.length)){
+ /* smart context: recommendations, the cards already on screen
+    ("teenon / sab / pehle 2 / 2 wala"), and confirming a photo card.
+    Anything else is a new request, so a stale suggestion is dropped. */
+ const fdSmart=fdHandleRecommend(raw,q)||fdHandleShown(raw,q)||fdHandleConfirm(raw,q);
+ if(fdSmart)return fdSmart;
+ CTX.fdPending=null;
+ /* add to cart - one item or many in a single message, exact names direct,
+    partial/mistyped names as photo cards to confirm */
+ if((/(\badd\b|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa do|order kar do)/.test(q)
+    ||(/(chahiye|chaiye)/.test(q)&&(parseCartItems(raw).found.length||fdParseSmart(raw).groups.length)))
+    &&!/cart (mein|me) (kya|kitna|kitne)/.test(q)){
   if(/(wohi|woh wala|same|that one)/.test(q)&&CTX.lastItem&&!parseCartItems(raw).found.length){
    const it=CTX.lastItem;
    if(it.comingSoon)return R(it.name+" abhi Coming Soon hai, cart mein add nahi ho sakta.",[],CHIPS.home);
    addToCartById(it.id,0);
    return R("Done! "+it.name+" cart mein add ho gaya.\nCart total: "+rs(cartTotal())+".",[it],CHIPS.cart)}
-  const multi=addManyReply(raw); if(multi)return multi}
+  const multi=fdHandleSmartAdd(raw,q); if(multi)return multi}
  if(/(shukria|thanks|thank you|meherbani)/.test(q))
   return R("Khush aamdeed! Kuch aur chahiye to pooch lein, ya cart se order kar dein.",[],CHIPS.cart);
  if(/\b(bye|khuda hafiz|allah hafiz|goodbye)\b/.test(q))
@@ -699,8 +1151,9 @@ function answerRich(raw){
  for(const[re,ids,text]of MOODS)if(re.test(q))
   return R(text,remember(ids.map(byId).filter(Boolean)),CHIPS.food);
  if(/(recommend|suggest|best|acha|mashwara|kya kha|popular|famous|try kar)/.test(q))
-  return R("Meri top recommendations — crispy, cheesy aur family, teeno cover ho jayenge:",
-   remember(["zinger-burger","crown-crust","bihari-kabab-pratha","family-meal"].map(byId).filter(Boolean)),CHIPS.food);
+  return R("Meri top recommendations — crispy, cheesy aur family, teeno cover ho jayenge. Sab chahiye to ‘sab add karo’, ya ‘2 wala’ likh dein:",
+   remember(["zinger-burger","crown-crust","bihari-kabab-pratha","family-meal"].map(byId).filter(Boolean)),
+   ["Sab add karo","Pehle 2 add karo","Cart dikhao","Menu dikhao"]);
  /* compare two items */
  let hits=findItems(q,all);
  if(/(vs|compare|farq|difference|behtar konsa|konsa behtar|ya phir)/.test(q)){
@@ -716,6 +1169,8 @@ function answerRich(raw){
   if(it&&!it.comingSoon){addToCartById(it.id,0);remember([it]);
    return R("Done! "+it.name+" ("+it.variants[0][0]+" · "+rs(it.variants[0][1])+") cart mein add ho gaya.\nCart total: "+rs(cartTotal())+". Aur kuch add karun ya checkout karein?",[it],CHIPS.cart)}
   if(it)return R(it.name+" abhi Coming Soon hai, cart mein add nahi ho sakta.",[],CHIPS.home)}
+ /* bare partial or mistyped name ("zing", "piza", "malai"): photo cards */
+ const fdBare=fdHandleBare(raw); if(fdBare)return fdBare;
  /* category lists */
  const wantsList=/(menu|sab|all|list|dikhao|batao|options|kya kya)/.test(q);
  for(const[k,c]of CATS)if(q.includes(k)&&(wantsList||!hits.length||hits.length>3)){
@@ -728,7 +1183,8 @@ function answerRich(raw){
  if(/(menu|sab|all|list|dikhao|khana|food|bhook)/.test(q))
   return R("Hamare paas Burgers, 14 Pizza, Wraps & Pratha, Chicken & Wings, Fries, Pasta, Sandwiches, Meals & Combos, Sides aur Drinks hain — total "+all.length+" items.\nCategory ya item ka naam likhein, main photo aur price ke saath dikha dunga.",
    [byId("zinger-burger"),byId("crown-crust"),byId("family-meal")].filter(Boolean),CHIPS.home);
- return R("Ye mujhe confirm nahi — main Fried Deek ke menu, prices, budget, cart aur delivery mein expert hoon.\nTry karein: '500 ke andar kya hai?', 'spicy kuch dikhao', ya 'Zinger vs Tower'.\nRestaurant se direct baat ke liye WhatsApp: 0308-1112238",[],CHIPS.home)}
+ return R("Ye mujhe confirm nahi — lekin koi baat nahi, aadha naam bhi chalega aur spelling ghalat ho to photo dikha kar pooch lunga.\nTry karein: ‘zing’, ‘3 items recommend karo’ phir ‘teenon add karo’, ya ‘500 ke andar kya hai?’.\nRestaurant se direct baat ke liye WhatsApp: 0308-1112238",[],
+  ["3 items recommend karo","Menu dikhao","500 ke andar kya hai?","Aaj ki offers?"])}
 function answer(raw){const r=answerRich(raw);
  return r.text+(r.items.length?"\n"+r.items.map(fmt).join("\n"):"")}
 function initChat(){
@@ -767,13 +1223,13 @@ function initChat(){
  let greeted=false;
  function openChat(){if(window.__deekyPositionPanel)window.__deekyPositionPanel();p.classList.add("open");if(window.__deekyChatState)window.__deekyChatState(true);document.getElementById("botFab")?.classList.add("seen");
   if(!greeted){greeted=true;
-   botReply(R("Assalam-o-Alaikum! Main Deeky hoon, Fried Deek ka assistant.\nMenu, prices, budget ya recommendation — English ya Roman Urdu mein poochain. Main cart mein add bhi kar sakta hoon.",
+   botReply(R("Assalam-o-Alaikum! Main Deeky hoon, Fried Deek ka assistant.\nMenu, prices, budget ya recommendation — English ya Roman Urdu mein poochain. Aadha naam bhi chalega; photo dikha kar confirm karke cart mein add kar dunga.",
     [],CHIPS.home))}
   setTimeout(()=>document.getElementById("chatInput")?.focus(),220)}
  document.getElementById("botFab").onclick=()=>{if(window.__deekySuppressClick&&Date.now()<window.__deekySuppressClick)return;if(p.classList.contains("open")){p.classList.remove("open");if(window.__deekyChatState)window.__deekyChatState(false)}else openChat()};
  document.getElementById("chatClose").onclick=()=>{p.classList.remove("open");if(window.__deekyChatState)window.__deekyChatState(false)};
  const clear=document.getElementById("chatClear");
- if(clear)clear.onclick=()=>{log.innerHTML="";CTX.lastItem=null;CTX.lastCat=null;
+ if(clear)clear.onclick=()=>{log.innerHTML="";CTX.lastItem=null;CTX.lastCat=null;CTX.fdShown=[];CTX.fdPending=null;
   botReply(R("Chat clear ho gayi. Nayi shuruaat karte hain — aaj kya khana hai?",[],CHIPS.home))};
  function send(t){t=(t||"").trim(); if(!t)return; bubble(t,true);
   const typing=document.createElement("div"); typing.className="msgRow";
