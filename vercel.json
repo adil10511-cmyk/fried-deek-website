@@ -1,11 +1,93 @@
-{"cleanUrls":false,
- "redirects":[
-  {"source":"/home","destination":"/","permanent":false},
-  {"source":"/menu","destination":"/menu.html","permanent":false},
-  {"source":"/cafe","destination":"/cafe.html","permanent":false},
-  {"source":"/deals","destination":"/deals.html","permanent":false},
-  {"source":"/about","destination":"/about.html","permanent":false},
-  {"source":"/reviews","destination":"/reviews.html","permanent":false},
-  {"source":"/contact","destination":"/contact.html","permanent":false},
-  {"source":"/checkout","destination":"/checkout.html","permanent":false}],
- "headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"}]}]}
+{
+ "cleanUrls": false,
+ "redirects": [
+  {
+   "source": "/home",
+   "destination": "/",
+   "permanent": false
+  },
+  {
+   "source": "/menu",
+   "destination": "/menu.html",
+   "permanent": false
+  },
+  {
+   "source": "/cafe",
+   "destination": "/cafe.html",
+   "permanent": false
+  },
+  {
+   "source": "/deals",
+   "destination": "/deals.html",
+   "permanent": false
+  },
+  {
+   "source": "/about",
+   "destination": "/about.html",
+   "permanent": false
+  },
+  {
+   "source": "/reviews",
+   "destination": "/reviews.html",
+   "permanent": false
+  },
+  {
+   "source": "/contact",
+   "destination": "/contact.html",
+   "permanent": false
+  },
+  {
+   "source": "/checkout",
+   "destination": "/checkout.html",
+   "permanent": false
+  }
+ ],
+ "headers": [
+  {
+   "source": "/(.*)",
+   "headers": [
+    {
+     "key": "X-Content-Type-Options",
+     "value": "nosniff"
+    }
+   ]
+  },
+  {
+   "source": "/images/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=604800, stale-while-revalidate=86400"
+    }
+   ]
+  },
+  {
+   "source": "/favicon.svg",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=604800"
+    }
+   ]
+  },
+  {
+   "source": "/cafe-favicon.svg",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=604800"
+    }
+   ]
+  }
+ ],
+ "rewrites": [
+  {
+   "source": "/images/og.jpg",
+   "destination": "/api/og?img=restaurant"
+  },
+  {
+   "source": "/images/og-cafe.jpg",
+   "destination": "/api/og?img=cafe"
+  }
+ ]
+}
