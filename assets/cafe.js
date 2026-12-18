@@ -181,7 +181,8 @@ const CCHIPS={
  food:["Cart dikhao","Shakes dikhao","Matcha kya hai?","Order kaise karun?"],
  cart:["Checkout","Cart clear karo","Coffee menu dikhao","Desserts dikhao"]};
 const cfmt=i=>i.name+" — "+i.variants.map(v=>v[0]+" "+rs(v[1])).join(", ");
-const CAFE_CTX={pendingClear:false,cafeShown:[],cafeAwaiting:null,cafeShownKind:null};
+const CAFE_CTX={pendingClear:false,cafeShown:[],cafeAwaiting:null,cafeShownKind:null,
+ cafePending:null,cafeLast:null};  /* cafeLast = "isko" wali line, cafePending = change ka sawal */
 function cafeCartSummary(){
  if(!cart.length)return CR("Cart abhi khaali hai. Ek Iced Spanish Latte se shuru karein?",
   [byId("cafe-spanish-latte-iced"),byId("cafe-cafe-latte")],CCHIPS.home);
@@ -189,7 +190,7 @@ function cafeCartSummary(){
   return c.qty+" x "+i.name+" ("+i.variants[c.v][0]+") — "+rs(i.variants[c.v][1]*c.qty)+
    (i.site==="cafe"?"  · Fredez":"  · Fried Deek")});
  return CR("Aapki cart (cafe + restaurant ek saath chal sakti hai):\n"+lines.join("\n")+
-  "\n\nTotal: "+rs(cartTotal())+"\nCheckout par aap khud chunein ge ke order cafe ke WhatsApp par jaye ya restaurant ke.",
+  "\n\nTotal: "+rs(cartTotal())+"\nKuch badalna ho to bas keh dein: 'isko large kar do', 'cappacino 2 kar do', 'ek kam kar do'.\nCheckout par aap khud chunein ge ke order cafe ke WhatsApp par jaye ya restaurant ke.",
   [],CCHIPS.cart,[["Checkout","checkout.html?dest=cafe"]])}
 function ambigReply(keys,prefix,details=[],cafeKind="choice"){
  const entries=[],seen=new Set();
@@ -215,6 +216,7 @@ function cafeAddReply(raw){
  if(!found.length&&!unknown.length)return null;
  const already=cart.reduce((a,c)=>a+c.qty,0);
  found.forEach(f=>addToCartById(f.it.id,f.v,f.qty));
+ if(found.length)CAFE_CTX.cafeLast={id:found[found.length-1].it.id,v:found[found.length-1].v};
  let text="";
  if(found.length){
   text="Done! Ye cart mein add ho gaya:\n"+found.map(f=>
@@ -292,6 +294,7 @@ function cafeAddEntries(entries,q,heading){
   if(/\b(large|bara|bari|big|medium|small|chhota|chota)\b/.test(q||"")){
    const p=pickVariant(it,q); if(p.specified)v=p.v}
   if(addToCartById(it.id,v,e.qty||1))added.push({id:it.id,v,qty:e.qty||1})}
+ if(added.length)CAFE_CTX.cafeLast={id:added[added.length-1].id,v:added[added.length-1].v};
  const sum=added.reduce((a,e)=>a+byId(e.id).variants[e.v][1]*e.qty,0);
  return CR((heading||"Done! Ye cart mein add ho gaya:")+"\n"+added.map(e=>{const i=byId(e.id);
    return "• "+e.qty+" x "+i.name+" ("+i.variants[e.v][0]+") — "+rs(i.variants[e.v][1]*e.qty)}).join("\n")+
@@ -351,6 +354,7 @@ const cafeBareConfirm=q=>{
 function cafeShownReply(raw,q){
  const kind=CAFE_CTX.cafeShownKind,shown=CAFE_CTX.cafeShown;
  const removing=/(hata|remove|nikaal|nikal|delete)/.test(q);
+ if(kind==="change")return null;   /* change ke cards "sab add karo" se add nahi hote */
  if(removing&&kind!=="remove")return null;
  const ref=cafeParseRef(q),confirm=!ref&&cafeBareConfirm(q);
  const saidNo=!ref&&CAFE_CTX.cafeAwaiting&&/^(nahi|nahin|na|no|rehne|choro|chor|cancel|nhi)\b/.test(q);
@@ -578,6 +582,7 @@ function cafePartialReply(raw,q){
  let prefix="";
  if(whole.found.length&&add){
   whole.found.forEach(f=>addToCartById(f.it.id,f.v,f.qty));
+  CAFE_CTX.cafeLast={id:whole.found[whole.found.length-1].it.id,v:whole.found[whole.found.length-1].v};
   prefix="Done! Ye add ho gaya:\n"+whole.found.map(f=>"• "+f.qty+" x "+f.it.name+
    " ("+f.it.variants[f.v][0]+") — "+rs(f.it.variants[f.v][1]*f.qty)).join("\n")+
    "\nCart total: "+rs(cartTotal())+"\n\n"}
@@ -608,6 +613,425 @@ function cafePartialReply(raw,q){
   its,cafeChoiceChips(its.length),null,
   {cafeEntries:entries,cafeAwaiting:"choice",cafeKind:"suggestion"})}
 
+
+/* ===== v11 cart change (Adil): "regular nahi large kar de — cart mein jo hai
+   usi ko badal de, jaisa mein kahon waisa kar de". Rules that never bend:
+   - the line ALREADY in cart is changed (size / hot-iced / quantity); a
+     change request never silently adds a new item — not in cart = card +
+     "haan" first, and "medium nahi large" is a change, not a negation;
+   - only the 5 iced flavoured lattes have Medium/Large; everything else is
+     one size and the bot says so instead of inventing a Large;
+   - hot -> iced needs a size (Medium/Large), so it ASKS unless the customer
+     said one; iced -> hot is unambiguous (hot is Regular only);
+   - ambiguous / typo / generic = numbered cards or a "shayad ye wala?"
+     confirmation, restaurant lines in the shared cart are never touched. */
+const cafeChangePairs={};
+FLAVOURS.forEach(f=>{cafeChangePairs["cafe-"+f+"-latte-hot"]="cafe-"+f+"-latte-iced";
+ cafeChangePairs["cafe-"+f+"-latte-iced"]="cafe-"+f+"-latte-hot"});
+Object.assign(cafeChangePairs,{"cafe-matcha":"cafe-ice-matcha","cafe-ice-matcha":"cafe-matcha",
+ "cafe-americano":"cafe-iced-americano","cafe-iced-americano":"cafe-americano",
+ "cafe-cafe-latte":"cafe-iced-latte","cafe-iced-latte":"cafe-cafe-latte"});
+const cafeTempOf=id=>/-iced$/.test(id)||["cafe-ice-matcha","cafe-iced-americano","cafe-iced-latte"].includes(id)?"iced"
+ :/-hot$/.test(id)||["cafe-matcha","cafe-americano","cafe-cafe-latte"].includes(id)?"hot":null;
+const cafeSizeWords={medium:"medium",darmiyana:"medium",darmiyani:"medium",large:"large",
+ bara:"large",bari:"large",barey:"large",bada:"large",badi:"large",bare:"large",big:"large",regular:"regular",normal:"regular",
+ small:"small",chhota:"small",chota:"small",chhoti:"small",choti:"small"};
+const cafeTempWords={iced:"iced",ice:"iced",cold:"iced",thanda:"iced",thandi:"iced",
+ thande:"iced",hot:"hot",garam:"hot"};
+const cafeChangeStop=new Set(("kam zyada badha barha ghata more less bana banao badal badlo "+
+ "badal do change convert switch make turn instead jagah isko usko isi usi yehi yahi kul total "+
+ "ab abhi phir jaldi foran please bhai zara na ji acha achha theek wala wali wale walay waley "+
+ "jo hai hain tha thay thi cart mein me pehle already sirf bas bhi to aur quantity qty adad "+
+ "cup cups glass piece pieces size wala kar karo karna do de dein dena ho jaye jayein ga gi "+
+ "it this one that them all sab sare sari saare saari tamam dono teenon itna itni utna").split(" "));
+const cafeChangeNum=w=>w==null?null:/^\d{1,3}$/.test(w)?+w
+ :(QTY[w]!=null?QTY[w]:({ik:1,zero:0,sifar:0}[w]!=null?{ik:1,zero:0,sifar:0}[w]:null));
+const cafeVariantIdx=(it,size)=>it.variants.findIndex(v=>v[0].toLowerCase()===size);
+const cafeLineText=c=>{const i=byId(c.id);
+ return c.qty+" x "+i.name+" ("+i.variants[c.v][0]+") — "+rs(i.variants[c.v][1]*c.qty)};
+const cafeSizesText=it=>it.variants.map(v=>v[0]+" "+rs(v[1])).join(", ");
+function cafeChangeActionText(a){
+ const bits=[];
+ if(a.temp)bits.push(a.temp==="iced"?"iced":"garam (hot)");
+ if(a.size)bits.push(a.size[0].toUpperCase()+a.size.slice(1));
+ if(a.setQty!=null)bits.push("quantity "+a.setQty);
+ if(a.delta)bits.push(a.delta>0?Math.abs(a.delta)+" aur":Math.abs(a.delta)+" kam");
+ return bits.join(" + ")||"change"}
+
+/* quantity: "2 kar do" SETS 2, "ek aur" is +1, "ek kam" is -1. A number that
+   is a list position ("2 wala"), a budget ("600 ke andar") or a recommendation
+   count ("3 items") is never a quantity. */
+function cafeChangeQty(toks){
+ const near=i=>{for(const j of [i-1,i-2,i+1]){const n=cafeChangeNum(toks[j]);
+   if(n!=null&&n>0)return n}return null};
+ for(let i=0;i<toks.length;i++){const w=toks[i];
+  if(["kam","less","ghata"].includes(w))return{delta:-(near(i)||1),idx:i};
+  if(["zyada","badha","barha","more"].includes(w))return{delta:near(i)||1,idx:i};
+  if(w==="aur"){
+   const p=cafeChangeNum(toks[i-1])!=null?cafeChangeNum(toks[i-1])
+    :(["cup","cups","adad","glass"].includes(toks[i-1])?cafeChangeNum(toks[i-2]):null);
+   if(p)return{delta:p,idx:i};
+   const n=cafeChangeNum(toks[i+1]);
+   if(n&&!["kar","karo","bana"].includes(toks[i+2])
+      &&(i===0||["add","daal","dal","de"].includes(toks[i+2])))return{delta:n,idx:i}}}
+ for(let i=0;i<toks.length;i++){const w=toks[i];
+  if(["quantity","qty"].includes(w)){const n=near(i);
+   if(n!=null)return{setQty:n,idx:i};
+   const z=toks.findIndex(x=>cafeChangeNum(x)===0); if(z>=0)return{setQty:0,idx:z}}
+  const x=w.match(/^x(\d{1,2})$/); if(x)return{setQty:+x[1],idx:i};
+  const n=cafeChangeNum(w); if(n==null)continue;
+  if(["kar","karo","bana","banao","cup","cups","adad","glass","piece","pieces"].includes(toks[i+1])
+     &&!["wala","wali","items","item"].includes(toks[i+1]))return{setQty:n,idx:i};
+  if(["kul","total"].includes(toks[i-1]))return{setQty:n,idx:i};
+  if(i===toks.length-1&&["it","to","ko","isko","usko","quantity"].includes(toks[i-1]))
+   return{setQty:n,idx:i}}
+ return null}
+/* "medium nahi large" (rejected first), "large kar do medium nahi", "medium
+   ko large", "ko medium se large": the target is what the customer ends on.
+   A size BEFORE "ko" with nothing after it names the line ("medium wale ko
+   2 kar do"), it is not a size change. */
+function cafeChangePick(toks,words,koIdx,qtyIdx){
+ const occ=toks.map((w,i)=>words[w]?{val:words[w],i}:null).filter(Boolean);
+ if(!occ.length)return{target:null,source:null};
+ const neg=toks.findIndex(w=>["nahi","nahin","not"].includes(w));
+ if(neg>=0&&occ.length>1){
+  const before=occ.filter(o=>o.i<neg),after=occ.filter(o=>o.i>neg);
+  const rejected=before.length?before[before.length-1]:after[0];
+  const rest=occ.filter(o=>o!==rejected&&o.val!==rejected.val);
+  if(rest.length)return{target:rest[rest.length-1].val,source:rejected.val};
+  return{target:occ[occ.length-1].val,source:null}}
+ if(koIdx>=0){
+  const before=occ.filter(o=>o.i<koIdx),after=occ.filter(o=>o.i>koIdx);
+  if(after.length)return{target:after[after.length-1].val,
+   source:before.length?before[before.length-1].val:(after.length>1?after[0].val:null)};
+  if(before.length)return{target:null,source:before[before.length-1].val}}
+ if(qtyIdx!=null&&occ.length===1&&occ[0].i<qtyIdx)return{target:null,source:occ[0].val};
+ return{target:occ[occ.length-1].val,source:occ.length>1?occ[0].val:null}}
+
+function cafeChangeAsk(title,options,footer){
+ CAFE_CTX.cafePending={options};
+ const its=[...new Map(options.map(o=>[o.cafeCard||o.id,byId(o.cafeCard||o.id)])).values()].filter(Boolean);
+ const many=options.length>1;
+ return CR(title+"\n"+options.map((o,n)=>(many?(n+1)+". ":"• ")+o.cafeLabel).join("\n")+
+  "\n\n"+(footer||(many?"Photo dekh kar '2 wala' likhein — main khud se nahi chununga, aur abhi cart nahi badli."
+    :"'Haan' likhein to kar dunga, 'nahi' likhein to cart waisi hi rahegi.")),
+  its,many?["1 wala","2 wala","Nahi, rehne do"]:["Haan, kar do","Nahi, rehne do","Cart dikhao"],
+  null,{cafeEntries:its.map(i=>({id:i.id,v:0,qty:1})),cafeAwaiting:null,cafeKind:"change"})}
+const cafeChangeNoChange=text=>CR(text+"\nCart waisi hi hai"+
+ (cart.length?" (Total: "+rs(cartTotal())+")":" (khaali hai)")+".",
+ [],cart.length?CCHIPS.cart:CCHIPS.home);
+
+/* validate one line + action into a plan, an "already", a question, or a
+   clear refusal. Nothing is mutated here, so a multi-item request can be
+   checked whole before any line moves. */
+function cafeChangePlan(line,a){
+ const from=byId(line.id); let to=from,toV=line.v;
+ if(a.temp&&cafeTempOf(from.id)!==a.temp){
+  const pair=cafeChangePairs[from.id];
+  if(!pair)return{error:from.name+" ka "+(a.temp==="iced"?"iced":"garam")+
+   " version cafe menu mein nahi hai — ye sirf "+cafeSizesText(from)+" mein aata hai."};
+  to=byId(pair);
+  const same=cafeVariantIdx(to,from.variants[line.v][0].toLowerCase());
+  if(a.size)toV=null;
+  else if(same>=0)toV=same;
+  else if(to.variants.length===1)toV=0;
+  else return{ask:{title:from.name+" ko "+to.name+" kar dun — lekin us ke do size hain, konsa wala? Main khud se nahi chununga:",
+    options:to.variants.map((v,n)=>({id:line.id,v:line.v,cafeCard:to.id,action:{...a,size:v[0].toLowerCase()},
+      cafeSize:v[0].toLowerCase(),
+      cafeLabel:to.name+" ("+v[0]+") — "+rs(v[1])+" x "+line.qty+" = "+rs(v[1]*line.qty)})),
+    footer:"'Medium', 'Large' ya '2 wala' likhein — abhi cart nahi badli."}}}
+ if(a.size){
+  const v=cafeVariantIdx(to,a.size);
+  if(v<0){
+   const want=a.size[0].toUpperCase()+a.size.slice(1);
+   if(to.variants.length===1)return{error:to.name+" ka "+want+" nahi hota — sirf "+
+    cafeSizesText(to)+" hai"+(to.id==="cafe-large-lotus-eclair"?" (naam mein Large hai, size ek hi hai)":"")+
+    ".\nQuantity badalni ho to '"+cnorm(to.name)+" 2 kar do' ya 'ek aur' keh dein."};
+   return{ask:{title:to.name+" ka "+want+" nahi hota — is ke size ye hain, konsa kar dun?",
+     options:to.variants.map((va,n)=>({id:line.id,v:line.v,action:{...a,size:va[0].toLowerCase()},
+       cafeSize:va[0].toLowerCase(),
+       cafeLabel:to.name+" ("+va[0]+") — "+rs(va[1])+" x "+line.qty+" = "+rs(va[1]*line.qty)+
+        (to.id===from.id&&n===line.v?"  ← abhi ye hai":"")})),
+     footer:"'Medium', 'Large' ya '2 wala' likhein — abhi cart nahi badli."}}}
+  toV=v}
+ if(toV==null)toV=0;
+ let toQty=a.setQty!=null?a.setQty:line.qty+(a.delta||0);
+ if(toQty<0)return{error:from.name+" cart mein sirf "+line.qty+" hain, itne kam nahi ho sakte."};
+ if(toQty>50)return{error:"Ek item ki quantity zyada se zyada 50 ho sakti hai, "+toQty+" nahi kar sakta."};
+ const other=toQty>0?cart.find(c=>c!==line&&c.id===to.id&&c.v===toV):null;
+ if(other&&other.qty+toQty>50)return{error:"Dono lines mila kar 50 se zyada ho jayenge, is liye nahi badla."};
+ if(to.id===from.id&&toV===line.v&&toQty===line.qty)
+  return{already:from.name+" cart mein pehle se "+from.variants[line.v][0]+
+   (a.setQty!=null||a.delta?" x "+line.qty:"")+" hi hai ("+rs(from.variants[line.v][1]*line.qty)+
+   ") — badalne ko kuch nahi."};
+ return{plan:{line,fromId:from.id,fromV:line.v,fromQty:line.qty,toId:to.id,toV,toQty,
+  merged:!!other,mergedQty:other?other.qty+toQty:toQty,action:a}}}
+function cafeChangeApply(plans){
+ const notes=[];
+ for(const p of plans){
+  const from=byId(p.fromId),to=byId(p.toId);
+  cart=cart.filter(c=>c!==p.line);
+  if(p.toQty===0){notes.push("• "+from.name+" ("+from.variants[p.fromV][0]+"): "+
+    p.fromQty+" → 0, line cart se hata di");continue}
+  const other=cart.find(c=>c.id===p.toId&&c.v===p.toV);
+  if(other)other.qty=p.mergedQty; else cart.push({id:p.toId,v:p.toV,qty:p.toQty});
+  CAFE_CTX.cafeLast={id:p.toId,v:p.toV};
+  const moved=p.fromId!==p.toId||p.fromV!==p.toV;
+  notes.push("• "+(moved
+    ?from.name+" ("+from.variants[p.fromV][0]+" "+rs(from.variants[p.fromV][1])+") → "+
+     to.name+" ("+to.variants[p.toV][0]+" "+rs(to.variants[p.toV][1])+")"
+    :to.name+" ("+to.variants[p.toV][0]+" "+rs(to.variants[p.toV][1])+")")+
+   (p.fromQty!==p.toQty?": quantity "+p.fromQty+" → "+p.toQty:" x "+p.toQty)+
+   " — "+rs(to.variants[p.toV][1]*(other?p.mergedQty:p.toQty))+
+   (other?"\n  ("+to.variants[p.toV][0]+" pehle se cart mein tha, dono ek line mein mila diye: kul "+p.mergedQty+")":""))}
+ save();renderCart();
+ const its=plans.filter(p=>p.toQty>0).map(p=>byId(p.toId));
+ return CR("Ho gaya! Cart wala item hi badal diya, naya item add nahi kiya:\n"+notes.join("\n")+
+  "\n\n"+(cart.length?"Cart total: "+rs(cartTotal())+"\nAur kuch badlun, ya checkout karein?"
+    :"Cart ab khaali hai. Kuch aur dikhaun?"),
+  its,cart.length?CCHIPS.cart:CCHIPS.home,
+  cart.length?[["Checkout · cafe","checkout.html?dest=cafe"]]:null,
+  its.length?{cafeEntries:plans.filter(p=>p.toQty>0).map(p=>({id:p.toId,v:p.toV,qty:p.toQty})),
+   cafeAwaiting:null,cafeKind:"added"}:null)}
+function cafeChangeExecute(option){
+ if(option.add){
+  const it=byId(option.id);
+  if(!addToCartById(it.id,option.addV,option.addQty))return cafeChangeNoChange("Ye item add nahi ho saka.");
+  CAFE_CTX.cafeLast={id:it.id,v:option.addV};
+  return CR("Done! Aap ke kehne par add kar diya:\n• "+option.addQty+" x "+it.name+
+   " ("+it.variants[option.addV][0]+") — "+rs(it.variants[option.addV][1]*option.addQty)+
+   "\n\nCart total: "+rs(cartTotal())+"\nAur kuch add karun, ya checkout karein?",
+   [it],CCHIPS.cart,[["Checkout · cafe","checkout.html?dest=cafe"]],
+   {cafeEntries:[{id:it.id,v:option.addV,qty:option.addQty}],cafeAwaiting:null,cafeKind:"added"})}
+ const line=cart.find(c=>c.id===option.id&&c.v===option.v);
+ if(!line)return cafeChangeNoChange("Woh line cart mein ab hai hi nahi, is liye kuch nahi badla.");
+ const r=cafeChangePlan(line,option.action);
+ if(r.plan)return cafeChangeApply([r.plan]);
+ if(r.ask)return cafeChangeAsk(r.ask.title,r.ask.options,r.ask.footer);
+ return cafeChangeNoChange(r.already||r.error)}
+
+/* a pending change question: "2 wala", "dusra", "large", "haan", "nahi", or
+   the item's own name. Anything else is a new request and drops the question
+   instead of swallowing it. */
+function cafePendingReply(raw,q){
+ const p=CAFE_CTX.cafePending; if(!p||!p.options.length)return null;
+ const toks=cafeCleanVerbs(q).split(" ").filter(Boolean);
+ let nth=null;
+ toks.forEach((w,i)=>{
+  if(["aakhri","aakhiri","akhri","last"].includes(w))nth=p.options.length;
+  else if(cafeOrdinals[w])nth=cafeOrdinals[w];
+  const s=w.match(/^(\d{1,2})(st|nd|rd|th)$/); if(s)nth=+s[1];
+  if(["number","no"].includes(w)&&cafeChangeNum(toks[i+1]))nth=cafeChangeNum(toks[i+1]);
+  if(cafeChangeNum(w)&&["wala","wali","number"].includes(toks[i+1]))nth=cafeChangeNum(w)});
+ if(nth==null&&toks.length<=2&&cafeChangeNum(toks[0]))nth=cafeChangeNum(toks[0]);
+ if(nth!=null){
+  if(nth<1||nth>p.options.length)
+   return cafeChangeAsk("Maine "+p.options.length+" options diye thay, "+nth+" nahi — in mein se bata dein:",p.options);
+  const o=p.options[nth-1]; CAFE_CTX.cafePending=null; return cafeChangeExecute(o)}
+ const size=toks.map(w=>cafeSizeWords[w]).find(Boolean);
+ if(size){const hits=p.options.filter(o=>o.cafeSize===size||(o.action&&o.action.size===size&&p.options.length>1&&o.cafeSize));
+  if(hits.length===1){CAFE_CTX.cafePending=null;return cafeChangeExecute(hits[0])}}
+ const named=parseCafeItems(raw).found.map(f=>f.it.id);
+ const byName=p.options.filter(o=>named.includes(o.id));
+ if(byName.length===1&&p.options.length>1&&toks.length<=6){
+  CAFE_CTX.cafePending=null;return cafeChangeExecute(byName[0])}
+ if(/^(nahi|nahin|na|no|rehne|cancel|choro|chor|mat|nhi)\b/.test(q)&&toks.length<=4){
+  CAFE_CTX.cafePending=null;
+  return cafeChangeNoChange("Theek hai, kuch nahi badla.")}
+ if(cafeBareConfirm(q)||/^(kar|karo|bana|badal|change)\b/.test(cafeCleanVerbs(q))){
+  if(p.options.length===1){const o=p.options[0];CAFE_CTX.cafePending=null;return cafeChangeExecute(o)}
+  return cafeChangeAsk("Zaroor — lekin in mein se konsa wala? Main khud se nahi chununga:",p.options)}
+ CAFE_CTX.cafePending=null; return null}
+
+/* not in cart: never a silent add. Offer exactly what was asked for (size and
+   quantity included), or the real sizes when the asked one does not exist. */
+function cafeChangeOffer(items,a,typo){
+ if(a.setQty===0||(a.delta&&a.delta<0))
+  return cafeChangeNoChange(items.map(i=>i.name).join(", ")+" cart mein hai hi nahi, is liye kam karne ko kuch nahi.");
+ const qty=Math.min(50,a.setQty!=null?a.setQty:(a.delta>0?a.delta:1));
+ const options=[];
+ for(let it of items){
+  if(a.temp&&cafeTempOf(it.id)!==a.temp){
+   if(!cafeChangePairs[it.id])continue; it=byId(cafeChangePairs[it.id])}
+  const vs=a.size?(cafeVariantIdx(it,a.size)>=0?[cafeVariantIdx(it,a.size)]:it.variants.map((v,n)=>n))
+   :it.variants.map((v,n)=>n);
+  for(const v of vs)options.push({id:it.id,v,add:true,addV:v,addQty:qty,action:a,
+   cafeSize:it.variants[v][0].toLowerCase(),
+   cafeLabel:qty+" x "+it.name+" ("+it.variants[v][0]+") — "+rs(it.variants[v][1]*qty)})}
+ if(!options.length)return cafeChangeNoChange("Ye cafe menu mein is tarah nahi milta, is liye kuch nahi badla.");
+ const one=items.length===1;
+ return cafeChangeAsk((typo?"Shayad aap ka matlab ye hai? ":"")+
+  (one?items[0].name+" cart mein hai hi nahi":"Ye cart mein hai hi nahi")+
+  ", is liye change kuch nahi kiya."+
+  (a.size&&one&&cafeVariantIdx(items[0],a.size)<0?" "+(a.size[0].toUpperCase()+a.size.slice(1))+
+    " bhi nahi hota — sirf "+cafeSizesText(items[0])+" hai.":"")+
+  "\nChaahein to add kar dun?",options,
+  options.length>1?"'2 wala' likhein to wahi add hoga, 'nahi' likhein to kuch nahi hoga."
+   :"'Haan' likhein to add kar dunga, 'nahi' likhein to kuch nahi hoga.")}
+
+function cafeChangeReply(raw,q){
+ if(/\b(mat|dont|never)\b/.test(q))return null;
+ if(/\b(price|qeemat|bill|discount|rate|paise|paisay|sasta|cheap|budget)\b/.test(q)
+    &&!/\b(ko|isko|usko|nahi)\b/.test(q))return null;   /* "kam price" quantity nahi hai */
+ if(/\b(kya|konsa|konsi|kaun)\b/.test(q)&&!/\b(ko|isko|usko|nahi|badal)\b/.test(q))return null;
+ if(/\b(recommend|suggest|mashwara|dikhao|dikha do|batao|menu|kitna|kitne|kaise|kahan)\b/.test(q)
+    &&!/\b(ko|isko|usko|nahi|badal|jagah)\b/.test(q))return null;
+ const parsed=parseCafeItems(raw);
+ /* the action text is what is left once item names are taken out, so the
+    "iced" in Iced Spanish and the "large" in Large Lotus Éclair can never
+    be mistaken for an instruction */
+ let act=" "+q+" ";
+ /* placeholder, not deletion: "2 espresso aur lotus donut" must not
+    collapse into "2 aur" and look like +2 */
+ const strip=s=>{if(s)act=act.replace(" "+s+" "," item ")};
+ parsed.found.forEach(f=>strip(f.alias));
+ parsed.ambiguous.forEach(k=>{strip(k);strip((AMBIG_LABEL[k]||"").toLowerCase())});
+ act=cafeCleanVerbs(act.replace(/\s+/g," ").trim());
+ const toks=act.split(" ").filter(Boolean);
+ const koIdx=toks.findIndex(w=>["ko","isko","usko","isi","usi","it"].includes(w));
+ const qty=cafeChangeQty(toks);
+ const sizeP=cafeChangePick(toks,cafeSizeWords,koIdx,qty?qty.idx:null);
+ const tempP=cafeChangePick(toks,cafeTempWords,koIdx,qty?qty.idx:null);
+ const a={size:sizeP.target,temp:tempP.target,srcSize:sizeP.source,
+  setQty:qty&&qty.setQty!=null?qty.setQty:null,delta:qty?qty.delta||null:null};
+ if(!a.size&&!a.temp&&a.setQty==null&&!a.delta)
+  return /\b(change|badal|badlo|quantity)\b/.test(q)
+   ?CR("Zaroor, kya badlun? Cart wala item hi badal dunga, naya add nahi karunga:\n"+
+     "• Size: 'isko large kar do', 'iced spanish medium nahi large kar do'\n"+
+     "• Quantity: 'cappacino 2 kar do', 'ek aur lotus donut', 'ek kam kar do'\n"+
+     "• Garam/thanda: 'spanish ko iced kar do'",[],cart.length?CCHIPS.cart:CCHIPS.home):null;
+ const strong=/\b(nahi|nahin|ko|isko|usko|isi|usi|badal|badlo|change|jagah|instead|convert|switch)\b/.test(q)
+  ||/\bcart (wala|wali|mein jo)\b/.test(q)||/\bmake it\b/.test(q);
+ const addVerb=/\b(add|daal|daalo|dalo|shamil|mangwa|chahiye|chaiye|chahye)\b/.test(q);
+ /* "iced spanish large add karo" is an ADD, exactly as before */
+ if(addVerb&&!strong&&!a.delta)return null;
+ const verb=/\b(kar|karo|bana|banao|badal|badlo|change|convert|switch|make|turn|ho|chahiye|de|add|daal)\b/.test(q);
+ const deictic=/\b(isko|usko|isi|usi|yehi|yahi)\b/.test(q)||/\b(is|us) ko\b/.test(q)
+  ||/\b(yeh|ye) (wala|wali)\b/.test(q)||/\bcart (wala|wali)\b/.test(q)||/\bmake it\b/.test(q);
+ if(!verb&&!deictic&&!strong&&a.setQty==null&&!a.delta)return null;
+ if(/\b(nahi|nahin) (chahiye|chaiye|chahye)\b/.test(q)&&!/\b(kar|karo|bana|badal|change)\b/.test(q))return null;
+
+ /* ---- who is being changed? exact / generic / typo / "isko" / sab ---- */
+ const idx=cafeTokenIndex();
+ const words=[...new Set(parsed.unknown.join(" ").split(" "))].filter(w=>
+  w.length>=3&&!cafeFuzzyStop.has(w)&&!CAFE_STOP.has(w)&&!cafeChangeStop.has(w)
+  &&!cafeSizeWords[w]&&!cafeTempWords[w]&&cafeChangeNum(w)==null&&!/^x\d+$/.test(w)
+  &&!cafeOrdinals[w]&&!cafeCollective[w]);
+ const matched=words.map(w=>({w,m:cafeMatchToken(w,idx)})).filter(x=>x.m);
+ const groups=[];
+ const seenId=new Set();
+ for(const f of parsed.found){
+  if(seenId.has(f.it.id))continue; seenId.add(f.it.id);
+  groups.push({items:[f.it],explicit:/\b(iced|ice|cold|thanda|thandi|hot|garam)\b/.test(f.alias||"")})}
+ if(matched.length&&!groups.length){
+  let sets=matched.map(x=>[...new Map(x.m.cafeTokens.flatMap(t=>cafeTokenItems(t,idx))
+   .map(i=>[i.id,i])).values()]);
+  if(sets.length>1){const common=sets[0].filter(i=>sets.every(s=>s.some(j=>j.id===i.id)));
+   if(common.length)sets=[common]}
+  for(let items of sets){
+   for(const key of parsed.ambiguous){const kept=cafeTypeFilter(items,key);
+    if(kept.length)items=kept}
+   if(a.size){const kept=items.filter(i=>cafeVariantIdx(i,a.size)>=0);
+    if(kept.length)items=kept}
+   groups.push({items:items.slice(0,6),typo:true})}}
+ else for(const key of parsed.ambiguous)groups.push({items:ambigItems(key),generic:key});
+
+ const cafeLines=()=>cart.filter(c=>isCafeId(c.id));
+ if(!groups.length){
+  if(words.length&&!matched.length)
+   return cafeChangeNoChange("“"+words.join(" ")+"” cafe menu mein nahi mila, is liye cart nahi badli."+
+    "\nAadha naam bhi chalega: 'spanis ko large kar do', 'cappu 2 kar do'.");
+  const cafeColl=q.split(" ").map(w=>cafeCollective[w]).find(Boolean);
+  if(cafeColl&&cafeLines().length!==cafeColl)
+   return cafeChangeNoChange("Cart mein cafe ki "+cafeLines().length+" lines hain, "+cafeColl+
+    " nahi — is liye kuch nahi badla. Naam likh kar bata dein, ya 'sab large kar do' keh dein.");
+  if(cafeColl||/\b(sab|sare|sari|saare|saari|tamam|all)\b/.test(q)){
+   const lines=cafeLines();
+   if(!lines.length)return cafeChangeNoChange("Cart mein cafe ka koi item hai hi nahi, is liye badalne ko kuch nahi.");
+   groups.push({lines})}
+  else{
+   let lines=cafeLines();
+   if(a.srcSize){const kept=lines.filter(c=>byId(c.id).variants[c.v][0].toLowerCase()===a.srcSize);
+    if(kept.length||!a.size)lines=kept}
+   const last=CAFE_CTX.cafeLast&&lines.find(c=>c.id===CAFE_CTX.cafeLast.id&&c.v===CAFE_CTX.cafeLast.v);
+   if(!lines.length)return cafeChangeNoChange(cart.length
+     ?"Cart mein cafe ka koi item nahi hai (jo hai woh restaurant ka hai, use main nahi chhedunga), is liye kuch nahi badla."
+     :"Cart khaali hai, is liye badalne ko kuch nahi. Pehle kuch add kar lein, phir 'isko large kar do' keh dijiye ga.");
+   if(last&&(!a.srcSize||deictic||a.size))groups.push({lines:[last]});
+   else if(lines.length===1)groups.push({lines});
+   else return cafeChangeAsk("Konsa wala "+cafeChangeActionText(a)+" kar dun? Cart mein ye cafe items hain:",
+     lines.map(c=>({id:c.id,v:c.v,action:a,cafeLabel:cafeLineText(c)})))}}
+
+ /* ---- resolve every group before touching the cart ---- */
+ const plans=[],notes=[];
+ for(const g of groups){
+  const act2={...a};
+  let lines=g.lines||null;
+  if(!lines){
+   let items=g.items;
+   if(act2.temp)items=[...new Map(items.map(it=>{
+     if(!cafeChangePairs[it.id]||g.explicit)return it;
+     return cafeTempOf(it.id)===act2.temp?byId(cafeChangePairs[it.id]):it})
+    .map(i=>[i.id,i])).values()];
+   lines=cart.filter(c=>items.some(i=>i.id===c.id));
+   if(!lines.length&&act2.temp){          /* already the asked temperature? */
+    const there=cart.filter(c=>items.some(i=>cafeChangePairs[i.id]===c.id));
+    if(there.length){
+     if(!act2.size&&act2.setQty==null&&!act2.delta)
+      return cafeChangeNoChange(byId(there[0].id).name+" cart mein pehle se "+
+       (act2.temp==="iced"?"iced":"garam")+" hi hai ("+cafeLineText(there[0])+").");
+     lines=there; act2.temp=null}}
+   if(!lines.length){
+    /* "spanish ko large" while only the HOT one is in cart: large exists
+       only iced, so offer that swap instead of guessing or adding */
+    const pairLines=items.length===1?cart.filter(c=>cafeChangePairs[items[0].id]===c.id):[];
+    if(pairLines.length===1&&act2.size&&cafeVariantIdx(items[0],act2.size)>=0)
+     return cafeChangeAsk("Cart mein "+cafeLineText(pairLines[0])+" hai, aur "+
+       (act2.size[0].toUpperCase()+act2.size.slice(1))+" sirf "+items[0].name+
+       " mein hota hai. Usi line ko "+items[0].name+" ("+
+       items[0].variants[cafeVariantIdx(items[0],act2.size)][0]+" "+
+       rs(items[0].variants[cafeVariantIdx(items[0],act2.size)][1])+") kar dun?",
+       [{id:pairLines[0].id,v:pairLines[0].v,
+         action:{...act2,temp:cafeTempOf(items[0].id)},
+         cafeLabel:cafeLineText(pairLines[0])+"  →  "+items[0].name}]);
+    if(groups.length>1)return cafeChangeNoChange(items.map(i=>i.name).join(", ")+
+      " cart mein nahi hai, is liye kuch bhi nahi badla. Ek ek kar ke bata dein.");
+    if(a.delta>0&&addVerb&&!g.typo&&items.length===1)return null;  /* "ek aur donut add karo", khaali cart */
+    return cafeChangeOffer(items,act2,g.typo)}
+   if(a.srcSize&&!g.lines){
+    const kept=lines.filter(c=>byId(c.id).variants[c.v][0].toLowerCase()===a.srcSize);
+    if(kept.length)lines=kept;
+    else if(act2.size&&lines.every(c=>byId(c.id).variants[c.v][0].toLowerCase()===act2.size))
+     return cafeChangeNoChange(byId(lines[0].id).name+" cart mein pehle se "+
+      byId(lines[0].id).variants[lines[0].v][0]+" hi hai ("+cafeLineText(lines[0])+").");
+    else if(!act2.size)return cafeChangeNoChange((a.srcSize[0].toUpperCase()+a.srcSize.slice(1))+
+      " wala cart mein nahi hai — cart mein ye hai: "+lines.map(cafeLineText).join(", ")+".")}
+   /* both sizes in cart and "large kar do": the Medium line is the only one
+      that can move, and it merges into the Large line */
+   if(act2.size&&lines.length>1&&new Set(lines.map(c=>c.id)).size===1){
+    const movable=lines.filter(c=>byId(c.id).variants[c.v][0].toLowerCase()!==act2.size);
+    if(movable.length)lines=movable}
+   if(lines.length>1)
+    return cafeChangeAsk("Cart mein is ki ek se zyada lines hain — konsi wali "+
+      cafeChangeActionText(act2)+" kar dun?",
+      lines.map(c=>({id:c.id,v:c.v,action:act2,cafeLabel:cafeLineText(c)})));
+   if(g.typo){
+    const c=lines[0];
+    return cafeChangeAsk("Shayad aap ka matlab ye hai? Isi line ko "+
+      cafeChangeActionText(act2)+" kar dun?",
+      [{id:c.id,v:c.v,action:act2,cafeLabel:cafeLineText(c)}])}}
+  for(const line of lines){
+   const r=cafeChangePlan(line,act2);
+   if(r.ask){
+    if(groups.length>1||lines.length>1)
+     return cafeChangeNoChange("Is mein ek size chunna parega, is liye abhi kuch nahi badla. Ek item ek waqt mein bata dein.");
+    return cafeChangeAsk(r.ask.title,r.ask.options,r.ask.footer)}
+   if(r.error)return cafeChangeNoChange(r.error);
+   if(r.already){notes.push(r.already);continue}
+   plans.push(r.plan)}}
+ if(!plans.length)return cafeChangeNoChange(notes.join("\n")||"Badalne ko kuch nahi mila.");
+ return cafeChangeApply(plans)}
+
 function cafeAnswer(raw){
  const q=cnorm(raw),all=cafeItems();
  const inCat=(...ids)=>all.filter(i=>ids.includes(i.catId));
@@ -620,13 +1044,15 @@ function cafeAnswer(raw){
   if(decision==="yes"){clearCart();return CR("Cart clear ho gayi. Nayi cup se shuru karte hain?",[],CCHIPS.home)}
   if(decision==="no")return CR("Theek hai, cart waisi hi rehne di. Total: "+rs(cartTotal())+".",[],CCHIPS.cart)
   /* neither yes nor no: cart stays, the new request is answered below */}
+ {const cafePend=cafePendingReply(raw,q); if(cafePend)return cafePend;
+  const cafeChg=cafeChangeReply(raw,q); if(cafeChg)return cafeChg}
  if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q))
   return CR("Samajh gaya — maine kuch add ya clear nahi kiya, cart waisi hi hai"+
    (cart.length?" (Total: "+rs(cartTotal())+")":" (khaali hai)")+
    ". Jo chahiye woh naam likh kar bata dein.",[],cart.length?CCHIPS.cart:CCHIPS.home);
  if(/(cart clear|clear cart|cart khali|khali kar|sab hata|cart empty|cart saaf)/.test(q)){
   if(!cart.length)return CR("Cart pehle se khaali hai.",[byId("cafe-cafe-latte")],CCHIPS.home);
-  CAFE_CTX.pendingClear=true;
+  CAFE_CTX.pendingClear=true; CAFE_CTX.cafePending=null;
   return CR("Cart mein "+cart.reduce((a,c)=>a+c.qty,0)+" items hain ("+rs(cartTotal())+"). Sab clear kar dun?",
    [],["Haan, cart clear karo","Nahi, rehne do"])}
  /* recommendation (+ek hi message mein add) aur dikhayi hui list se add:

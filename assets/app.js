@@ -1041,12 +1041,521 @@ function fdHandleBare(raw){
  const {groups}=fdParseSmart(raw);
  return groups.length?fdPresentGroups(groups,""):null}
 
+
+/* ---- Deeky: cart badalna (Adil, 2026-12-18) -------------------------------
+   "regular nahi large kar de" must change the item ALREADY in the cart,
+   exactly as asked - never add a second one, never read "regular nahi" as
+   a removal or a negation. Real menu shapes this is built around:
+   * variants: pizzas Small/Regular/Large (Crown/Kabab/Lasagna/Bihari only
+     Regular+Large), Regular Fries Regular/Large, pasta Regular/Large,
+     Double Trouble Single/Double Patty, Hot Wings 2/4-Pcs., Grilled Wings
+     6-Pcs./with Mayo, Nuggets 5/10-Pcs. Everything else is one size, and
+     Deeky says so instead of inventing a Large Zinger.
+   * bottles are SEPARATE item ids (bottle-300ml / 500ml / 1-litre /
+     1-5-litre), so "bottle 1 litre kar do" swaps the line's item, keeping
+     the quantity. There is no Medium anywhere on this menu.
+   Rules, same spirit as the strict parser:
+   * A change never adds a new item by itself. Not in the cart = photo card
+     and a question; only "haan" adds it. Ambiguous (two pizzas, two sizes
+     of one item, bare "large kar do" with several lines) = numbered cart
+     lines, NOTHING changed, "2 wala / pehla" then applies it.
+   * Partial/mistyped names ("fris ko large", "cown ko large") go through
+     the same photo-card confirmation as smart adds, never a silent guess.
+   * If the target size is already a cart line the quantities MERGE into
+     one line. Cafe lines in the shared cart are never touched by Deeky.
+   * Explicit adds still add ("large fries add karo", "2 wala large add
+     karo", "teenon add karo"); price questions, recommendations, removals
+     and clear-cart are left to their own handlers below. */
+const FD_NUMWORD="ek|aik|one|do|two|teen|three|chaar|char|four|paanch|panch|five|cheh|chhe|six|saat|seven|aath|eight|nau|nine|dus|das|ten";
+const FD_BOTTLES=["bottle-300ml","bottle-500ml","bottle-1-litre","bottle-1-5-litre"];
+const FD_CHANGE_WORDS=new Set(("kam zyada barha barhao barhana ghata ghatao badal badlo badalna change convert switch "+
+ "upgrade downgrade jagah badle instead make more less another increase reduce quantity tadaad tadad isko usko isi usi "+
+ "isay isey usay wapis wapas dobara karde kardo banao bana set wala wali wale size medium mayo double single large "+
+ "regular small bara bari big chhota chota chhoti choti darmiyana pehle ab abhi sirf bas theek sahi ji by to it the "+
+ "mein hai hain tha thay thi jo woh wo yeh ye isi usi in un inn sab dono donon hata hatao nikal nikaal remove delete de do na").split(/\s+/));
+const fdChNum=w=>w==null?null:/^\d+$/.test(w)?+w:(QTY[w]||null);
+const fdRestLines=()=>cart.filter(c=>!isCafeId(c.id)&&byId(c.id));
+const fdCartLineText=c=>{const i=byId(c.id);
+ return c.qty+" x "+i.name+" ("+i.variants[c.v][0]+") \u2014 "+rs(i.variants[c.v][1]*c.qty)};
+function fdSizeLabel(size){
+ if(!size)return"";
+ if(size.kind==="bottle")return (byId(size.key)||{}).name||size.key;
+ if(size.key==="mayo")return "with Mayo";
+ if(size.key==="single")return "Single Patty";
+ if(size.key==="double")return "Double Patty";
+ if(/ pcs$/.test(size.key))return size.key.replace(" pcs","-Pcs.");
+ return size.key[0].toUpperCase()+size.key.slice(1)}
+/* every size mentioned, in order. The LAST one that was not rejected is the
+   target ("regular nahi large", "large nahi regular", "regular ko large",
+   "large kar do, regular nahi" all read correctly); an earlier / rejected
+   one is only a hint about which cart line was meant. */
+function fdSizeMentions(q){
+ const pats=[
+  [/\b(?:1 5 litre|derh litre|1500 ?ml)\b/g,()=>"bottle-1-5-litre","bottle"],
+  [/\b(?:1 litre|ek litre|1000 ?ml)\b/g,()=>"bottle-1-litre","bottle"],
+  [/\b(?:half litre|aadha litre|adha litre|500 ?ml)\b/g,()=>"bottle-500ml","bottle"],
+  [/\b300 ?ml\b/g,()=>"bottle-300ml","bottle"],
+  [/\b(\d{1,2}) (?:pcs|pc|pieces)\b/g,m=>m[1]+" pcs","variant"],
+  [/\b(?:small|smal|smoll|chhota|chota|chhoti|choti)\b/g,()=>"small","variant"],
+  [/\b(?:regular|reguler|regulr)\b/g,()=>"regular","variant"],
+  [/\b(?:medium|darmiyana)\b/g,()=>"medium","variant"],
+  [/\b(?:large|larg|laarge|lrge|bara|bari|big)\b/g,()=>"large","variant"],
+  [/\bmayo\b(?! fries)/g,()=>"mayo","variant"],          /* Mayo Fries is a name */
+  [/\bsingle patty\b|\bsingle(?= (?:kar|karo|bana)\b)/g,()=>"single","variant"],
+  [/\bdouble patty\b|\bdouble(?= (?:kar|karo|bana)\b)/g,()=>"double","variant"]];
+ const out=[];
+ for(const[re,key,kind]of pats){let m;
+  while((m=re.exec(q)))out.push({key:key(m),kind,at:m.index,end:m.index+m[0].length})}
+ out.sort((a,b)=>a.at-b.at||b.end-a.end);
+ const kept=out.filter((x,i)=>!out.some((y,j)=>j<i&&x.at<y.end&&y.at<x.end));
+ kept.forEach((x,i)=>{
+  const after=(q.slice(x.end).trim().split(" ")[0]||"");
+  const before=(q.slice(0,x.at).trim().split(" ").pop()||"");
+  x.rejAfter=/^(nahi|nahin|mat|na)$/.test(after);
+  /* "regular NAHI large": that nahi belongs to the size before it, and the
+     size after it is exactly what was asked for */
+  const prev=kept[i-1];
+  const between=prev?q.slice(prev.end,x.at).trim():"";
+  x.rejBefore=/^(nahi|nahin|not)$/.test(before)&&!/^(nahi|nahin|mat|na)$/.test(between);
+  x.rejected=x.rejAfter||x.rejBefore});
+ return kept}
+function fdVariantFor(it,key){
+ if(!it||!key)return -1;
+ return it.variants.findIndex(v=>{const l=norm(v[0]);
+  return key==="mayo"?/\bmayo\b/.test(l)
+   :key==="single"?l.startsWith("single")
+   :key==="double"?l.startsWith("double"):l===key})}
+/* what is being asked for: a size, a quantity, or both. Item aliases are
+   blanked out first so "combo 1 kar do" is a name, not "quantity 1", and a
+   number in "4 pcs" / "1 litre" is a size, never a quantity. */
+function fdChangeRequest(q,aliases){
+ /* "1-Pc Crispy Chicken" - that pcs is the NAME, not a requested size */
+ const mentions=fdSizeMentions(q).filter(x=>!(/ pcs$/.test(x.key)
+  &&(aliases||[]).some(a=>a.includes(q.slice(x.at,x.end)))));
+ let live=mentions.filter(x=>!x.rejected);
+ /* "nahi, large kar do" - the nahi corrects what came before, not the size */
+ if(!live.length&&mentions.length&&mentions.every(x=>x.rejBefore&&!x.rejAfter))live=mentions;
+ const size=live.length?live[live.length-1]:null;
+ const source=size?[...mentions].reverse().find(x=>x!==size&&x.key!==size.key)||null:null;
+ let q2=" "+q+" ";
+ (aliases||[]).forEach(a=>{if(a)q2=q2.split(" "+a+" ").join(" item ")});
+ q2=q2.replace(/\s+/g," ").trim();
+ const N="(\\d{1,2}|"+FD_NUMWORD+")",NB="(\\d{1,3}|"+FD_NUMWORD+")";
+ const find=re=>q2.match(new RegExp(re));
+ let delta=null,set=null,m;
+ if((m=find("\\b"+N+" aur\\b"))||(m=find("\\baur "+N+"(?: kar| karo| chahiye)?$"))
+    ||(m=find("\\b"+N+" more\\b")))delta=fdChNum(m[1]);
+ else if(/\b(another|one more)\b/.test(q2))delta=1;
+ else if((m=find("\\b"+N+" (?:kam|less)\\b")))delta=-fdChNum(m[1]);
+ else if(/\b(kam kar|kam karo|kam karde|ghata|reduce|one less)\b/.test(q2))delta=-1;
+ else if((m=find("\\b"+N+" (?:barha|zyada)\\b")))delta=fdChNum(m[1]);
+ else if(/\b(barha do|barhao|increase|zyada kar|zyada karo)\b/.test(q2))delta=1;
+ if(delta===null){
+  if((m=find("\\b(?:quantity|qty|tadaad|tadad)(?: ko)? "+NB+"\\b"))
+     ||(m=find("\\bmake (?:it |this )?"+NB+"\\b")))set=fdChNum(m[1]);
+  else if((m=find("\\b"+NB+" adad\\b")))set=fdChNum(m[1]);
+  else{const all=[...q2.matchAll(new RegExp("\\b"+NB+" (?:kar|karo|bana|karde|kardo)\\b","g"))];
+   if(all.length)set=fdChNum(all[all.length-1][1])}}
+ const verb=/\b(kar do|karo|kar dein|kar dena|kar dain|karde|kardo|kar|bana do|banao|bana|badal|badlo|change|convert|switch|upgrade|downgrade|set|make)\b/.test(q);
+ const relative=!size&&/\bupgrade\b/.test(q)?1:!size&&/\bdowngrade\b/.test(q)?-1:null;
+ const sizeAsk=!size&&!relative&&delta===null&&set===null
+  &&(/\b(size|badal|badlo|change|convert|switch)\b/.test(q));
+ return {size:size?{key:size.key,kind:size.kind}:null,
+  source:source?{key:source.key,kind:source.kind,rejected:!!source.rejected}:null,
+  mentions,delta,set,verb,relative,sizeAsk}}
+const fdReqWords=req=>req.size?fdSizeLabel(req.size)
+ :req.relative?(req.relative>0?"bara size":"chhota size")
+ :req.delta!==null?(req.delta>0?Math.abs(req.delta)+" aur":Math.abs(req.delta)+" kam")
+ :req.set!==null?req.set+" adad":"size";
+function fdSpecLines(spec){
+ if(spec.type==="line")return cart.filter(c=>c.id===spec.id&&c.v===spec.v);
+ if(spec.type==="item")return cart.filter(c=>c.id===spec.id);
+ if(spec.type==="bottle")return fdRestLines().filter(c=>byId(c.id).catId==="drinks");
+ if(spec.alias==="wings")return fdRestLines().filter(c=>/wings/.test(c.id));
+ return fdRestLines().filter(c=>byId(c.id).catId===spec.catId)}
+const fdLineMatchesSize=(c,size)=>!size?true
+ :size.kind==="bottle"?c.id===size.key
+ :fdVariantFor(byId(c.id),size.key)===c.v;
+/* one target + one request -> exactly one of: apply it, it is already so,
+   ask which line, that size does not exist, or it is not in the cart.
+   Nothing in here touches the cart. */
+function fdPlanChange(spec,req){
+ let lines=fdSpecLines(spec);
+ if(!lines.length)return {status:"notInCart",spec};
+ const bottle=spec.type==="bottle"||lines.every(c=>byId(c.id).catId==="drinks");
+ /* quantity only - a stated size then says WHICH line ("large fries kam
+    kar do" / "ek aur large fries"), it does not convert anything */
+ if(req.delta!==null||(req.set!==null&&!req.size&&!req.relative)){
+  const picked=req.size?lines.filter(c=>fdLineMatchesSize(c,req.size)):lines;
+  if(req.size&&!picked.length)return {status:"missingSizeLine",spec,lines};
+  if(picked.length>1)return {status:"ambiguous",spec,lines:picked};
+  return {status:"ok",mode:"qty",spec,line:picked[0]}}
+ if(req.sizeAsk){
+  const ids=[...new Set(lines.map(c=>c.id))];
+  if(ids.length>1&&!bottle)return {status:"ambiguous",spec,lines};
+  return {status:"askSize",spec,lines,bottle}}
+ if(bottle){
+  if(req.size&&req.size.kind!=="bottle")return {status:"askSize",spec,lines,bottle:true};
+  if(req.relative){
+   if(lines.length>1)return {status:"ambiguous",spec,lines};
+   const at=FD_BOTTLES.indexOf(lines[0].id),next=FD_BOTTLES[at+req.relative];
+   return next?{status:"ok",mode:"size",spec,line:lines[0],targetId:next,targetV:0}
+    :{status:"already",spec,line:lines[0],edge:true}}
+  const targetId=req.size.key;
+  const targetLine=lines.find(c=>c.id===targetId);
+  if(req.set!==null&&targetLine)return {status:"ok",mode:"qty",spec,line:targetLine};
+  let sources=lines.filter(c=>c.id!==targetId);
+  if(!sources.length)return {status:"already",spec,line:targetLine};
+  if(req.source){const s=sources.filter(c=>c.id===req.source.key); if(s.length)sources=s}
+  if(sources.length>1)return {status:"ambiguous",spec,lines:sources};
+  return {status:"ok",mode:"size",spec,line:sources[0],targetId,targetV:0}}
+ /* several kinds ("pizza" with a Crown and a Tikka in the cart): a stated
+    old size may narrow it to one, otherwise Deeky asks - never picks */
+ if(new Set(lines.map(c=>c.id)).size>1){
+  const cand=req.source?lines.filter(c=>fdLineMatchesSize(c,req.source)):[];
+  if(cand.length&&new Set(cand.map(c=>c.id)).size===1)lines=cand;
+  else return {status:"ambiguous",spec,lines:cand.length?cand:lines}}
+ const it=byId(lines[0].id);
+ if(req.relative){
+  if(lines.length>1)return {status:"ambiguous",spec,lines};
+  const v=lines[0].v+req.relative;
+  if(!it.variants[v]||!it.variants[v][1])
+   return it.variants.length>1?{status:"already",spec,line:lines[0],edge:true}
+    :{status:"noVariant",spec,lines,it};
+  return {status:"ok",mode:"size",spec,line:lines[0],targetId:it.id,targetV:v}}
+ if(req.size.kind==="bottle")return {status:"noVariant",spec,lines,it};
+ const targetV=fdVariantFor(it,req.size.key);
+ if(targetV<0)return {status:"noVariant",spec,lines,it};
+ const targetLine=lines.find(c=>c.v===targetV);
+ /* "crown large 2 kar do" with a Large already there = that line, 2 adad */
+ if(req.set!==null&&targetLine)return {status:"ok",mode:"qty",spec,line:targetLine};
+ let sources=lines.filter(c=>c.v!==targetV);
+ if(!sources.length)return {status:"already",spec,line:targetLine};
+ if(req.source){const s=sources.filter(c=>fdLineMatchesSize(c,req.source));
+  if(s.length)sources=s}
+ if(sources.length>1)return {status:"ambiguous",spec,lines:sources};
+ return {status:"ok",mode:"size",spec,line:sources[0],targetId:it.id,targetV}}
+function fdApplyChange(plan,req){
+ const c=plan.line,it=byId(c.id);
+ if(plan.mode==="qty"){
+  const old=c.qty,want=req.set!==null?req.set:old+(req.delta||0);
+  const n=Math.min(50,want),label=it.name+" ("+it.variants[c.v][0]+")";
+  if(n<1){cart=cart.filter(x=>x!==c);
+   return {it,text:label+" "+old+" se 0 reh gaya, is liye cart se hata diya."}}
+  c.qty=n;
+  return {it,text:old===n
+   ? label+" pehle se "+n+" adad hi tha, kuch change nahi kiya."
+   : label+" "+old+" se "+n+" adad kar diya \u2014 "+rs(it.variants[c.v][1]*n)+"."
+     +(want>50?" (Ek line mein zyada se zyada 50 hote hain.)":"")}}
+ const oldV=it.variants[c.v],qty=c.qty,target=byId(plan.targetId),tv=target.variants[plan.targetV];
+ const existing=cart.find(x=>x!==c&&x.id===plan.targetId&&x.v===plan.targetV);
+ let final,note;
+ if(existing){const was=existing.qty;
+  existing.qty=Math.min(50,existing.qty+qty); cart=cart.filter(x=>x!==c); final=existing;
+  note=tv[0]+" pehle se cart mein tha ("+was+" adad), dono mila kar ek hi line mein "+final.qty+" adad ho gaye."}
+ else{c.id=plan.targetId; c.v=plan.targetV;
+  if(req.set!==null)c.qty=Math.max(0,Math.min(50,req.set));
+  final=c;
+  note=req.set!==null?"Quantity "+final.qty+" kar di.":"Quantity wahi "+qty+" rahi."}
+ if(final.qty<1){cart=cart.filter(x=>x!==final);
+  return {it:target,text:it.name+" cart se hata diya (0 adad)."}}
+ return {it:target,text:it.name+" ("+oldV[0]+" \u00b7 "+rs(oldV[1])+") \u2192 "
+  +(target.id!==it.id?target.name+" (":"")+tv[0]+" \u00b7 "+rs(tv[1])
+  +(target.id!==it.id?")":"")+" kar diya. "+note
+  +" Line total: "+rs(tv[1]*final.qty)+"."}}
+function fdChangedReply(results){
+ cartSelected.clear(); save(); renderCart(); bounceCart();
+ if(results.length)CTX.lastItem=results[results.length-1].it;
+ return R("Done! Jaisa aapne kaha, waisa kar diya:\n"
+  +results.map(x=>"\u2022 "+x.text).join("\n")
+  +"\n\n"+(cart.length?"Cart total: "+rs(cartTotal())+" \u00b7 "+deliveryLine():"Cart ab khaali hai.")
+  +"\nAur kuch badlun, ya checkout karein?",
+  results.map(x=>x.it),cart.length?CHIPS.cart:CHIPS.home)}
+function fdChangeUntouched(){
+ return cart.length?"Cart bilkul waisi hi hai (Total: "+rs(cartTotal())+").":"Cart khaali hai."}
+function fdAskLines(lines,req,head){
+ const r=R((head||"Cart mein is se milti julti "+lines.length+" lines hain, is liye maine abhi kuch nahi badla \u2014 ghalat cheez na badal jaye.")
+  +"\n"+lines.map((c,i)=>(i+1)+". "+fdCartLineText(c)).join("\n")
+  +"\n\nKonsi wali "+fdReqWords(req)+" karun? Number likh dein \u2014 masalan \u20182 wala\u2019 ya \u2018pehla\u2019.",
+  lines.map(c=>byId(c.id)),
+  [...lines.map((c,i)=>(i+1)+" wala"),"Nahi, rehne do"].slice(0,4));
+ CTX.fdChangePending={mode:"chooseLine",lines:lines.map(c=>({id:c.id,v:c.v})),req};
+ return r}
+function fdAskSizeReply(plan,req){
+ if(plan.bottle){
+  const now=plan.lines.map(c=>byId(c.id).name).join(", ");
+  return R("Bottle ka \u2018large/regular\u2019 nahi hota \u2014 cart mein abhi "+now+" hai, aur sizes ye hain:\n"
+   +FD_BOTTLES.map(id=>{const i=byId(id);return "\u2022 "+i.name+" \u2014 "+rs(i.variants[0][1])}).join("\n")
+   +"\n\nKonsi kar dun? Masalan \u2018bottle 1 litre kar do\u2019. "+fdChangeUntouched(),
+   plan.lines.map(c=>byId(c.id)),
+   ["Bottle 500ml kar do","Bottle 1 litre kar do","Bottle 1.5 litre kar do","Cart dikhao"])}
+ const it=byId(plan.lines[0].id);
+ if(it.variants.length<2)return fdNoVariantReply({it,lines:plan.lines},req);
+ return R(it.name+" ka size badalna hai? Cart mein abhi "
+  +plan.lines.map(c=>it.variants[c.v][0]+" x"+c.qty).join(", ")+" hai. Sizes ye hain:\n"
+  +it.variants.map(v=>"\u2022 "+v[0]+" \u2014 "+rs(v[1])).join("\n")
+  +"\n\nKonsa kar dun? "+fdChangeUntouched(),[it],
+  [...it.variants.map(v=>it.name+" "+v[0]+" kar do"),"Cart dikhao"].slice(0,4))}
+function fdNoVariantReply(plan,req){
+ const it=plan.it,asked=req.size?fdSizeLabel(req.size):fdReqWords(req);
+ const extra=it.id==="loaded-fries"?" Large fries chahiye to Regular Fries ka Large "+rs(250)+" hai."
+  :it.catId==="burgers"&&req.size&&req.size.key==="large"
+   ? " Bara burger chahiye to Tower Burger "+rs(550)+" ya The Fiery Double "+rs(790)+" dekhein."
+  :req.size&&req.size.key==="medium"?" Is menu mein Medium hai hi nahi.":"";
+ return R(it.name+" ka "+asked+" nahi hota \u2014 main jhoota size nahi banaunga. "
+  +(it.variants.length>1?"Is ke sizes ye hain: ":"Ye sirf ek hi size mein hai: ")
+  +it.variants.map(v=>v[0]+" "+rs(v[1])).join(", ")+"."+extra
+  +"\n"+fdChangeUntouched()+" Jo size hai woh likh dein, foran kar dunga.",
+  [it],it.variants.length>1
+   ? [...it.variants.map(v=>it.name+" "+v[0]+" kar do"),"Cart dikhao"].slice(0,4)
+   : ["Cart dikhao","Menu dikhao","Recommend karo"])}
+/* not in the cart: a change never quietly becomes an add */
+function fdOfferChangeAdd(spec,req,head){
+ let it=null,v=0;
+ if(spec.type==="bottle"||(req.size&&req.size.kind==="bottle"&&spec.type!=="item"))
+  it=byId(req.size&&req.size.kind==="bottle"?req.size.key:"bottle-300ml");
+ else it=byId(spec.id||spec.defaultId);
+ if(!it)return null;
+ if(it.comingSoon)return R(it.name+" abhi Coming Soon hai, is liye na cart mein hai na add ho sakta hai. "
+   +fdChangeUntouched(),[],CHIPS.home);
+ if(req.size&&req.size.kind!=="bottle"){
+  v=fdVariantFor(it,req.size.key);
+  if(v<0)return fdNoVariantReply({it,lines:[]},req)}
+ if(req.relative&&req.relative>0)v=it.variants.length-1;
+ const qty=req.set!==null?req.set:req.delta!==null&&req.delta>0?req.delta:1;
+ if(qty<1||(req.delta!==null&&req.delta<0))
+  return R(it.name+" cart mein hai hi nahi, to kam kya karun? "+fdChangeUntouched()
+   +"\nAdd karna ho to naam likh kar \u2018add karo\u2019 keh dein.",[it],CHIPS.cart);
+ const r=R((head||it.name+" cart mein nahi hai, is liye badalne ko kuch nahi \u2014 aur main apni marzi se add bhi nahi karunga.")
+  +"\nPhoto dekh lein: "+it.name+" ("+it.variants[v][0]+" \u00b7 "+rs(it.variants[v][1])+")"
+  +(qty>1?", "+qty+" adad":"")+" add kar dun?\n\n\u2018Haan\u2019 likh dein to add kar dunga, \u2018nahi\u2019 to cart waisi hi rahegi.",
+  [it],["Haan, add karo","Nahi, rehne do","Cart dikhao"]);
+ CTX.fdChangePending={mode:"offerAdd",id:it.id,v,qty:Math.min(50,qty),req};
+ return r}
+function fdChangePlanReply(plan,req){
+ if(plan.status==="ok")return fdChangedReply([fdApplyChange(plan,req)]);
+ if(plan.status==="already"){const c=plan.line,it=byId(c.id);
+  CTX.lastItem=it;
+  return R(it.name+" cart mein pehle se "+it.variants[c.v][0]+" hai ("+c.qty+" adad \u00b7 "
+   +rs(it.variants[c.v][1]*c.qty)+")"+(plan.edge?" \u2014 is se "+(req.relative>0?"bara":"chhota")+" size hai hi nahi":"")
+   +", is liye kuch change nahi kiya.\nCart total: "+rs(cartTotal())+". Aur kuch badlun?",
+   [it],CHIPS.cart)}
+ if(plan.status==="ambiguous")return fdAskLines(plan.lines,req);
+ if(plan.status==="askSize")return fdAskSizeReply(plan,req);
+ if(plan.status==="noVariant")return fdNoVariantReply(plan,req);
+ if(plan.status==="missingSizeLine"){
+  const c=plan.lines[0],it=byId(c.id);
+  if(req.delta!==null&&req.delta<0)
+   return R("Cart mein "+fdCartLineText(c)+" hai, "+fdSizeLabel(req.size)
+    +" wala hai hi nahi \u2014 to woh kam nahi kar sakta. "+fdChangeUntouched(),[it],CHIPS.cart);
+  const spec=plan.spec.type==="cat"||plan.spec.type==="bottle"?{type:"item",id:it.id}:plan.spec;
+  return fdOfferChangeAdd(req.size.kind==="bottle"?{type:"bottle"}:spec,req,
+   "Cart mein "+fdCartLineText(c)+" hai, "+fdSizeLabel(req.size)
+   +" wala alag se nahi hai \u2014 maine kuch nahi badla. Chahiye to "
+   +(req.size.kind==="bottle"?"":it.name+" ko "+fdSizeLabel(req.size)+" bhi kar sakta hoon (\u2018"
+     +it.name+" "+fdSizeLabel(req.size)+" kar do\u2019 likh dein), ya "))}
+ return fdOfferChangeAdd(plan.spec,req)}
+/* "haan / 2 wala / pehla / crown crust" answering a change question.
+   Anything that is really a new request drops the question and is answered
+   as itself, so a stale card can never fire later. */
+function fdHandleChangePending(raw,q){
+ const p=CTX.fdChangePending; if(!p)return null;
+ /* "2 wala large ADD karo" is about the shown cards, not this question;
+    "nahi, fries large kar do" is a new instruction, not a plain no */
+ if((/\badd\b/.test(q)&&(p.mode==="chooseLine"||p.mode==="confirmSpec")&&!/^haan/.test(q))
+    ||(/\bnahi\b/.test(q)&&fdSizeMentions(q).length&&/\b(kar do|karo)\b/.test(q)
+       &&parseCartItems(raw).found.length)){CTX.fdChangePending=null; return null}
+ const ords=fdOrdinals(q);
+ const decline=/\b(nahi|nahin|rehne|cancel|mat)\b/.test(q)||/^(no|na)\b/.test(q);
+ const yes=/\b(haan|han|ji|yes|bilkul|yehi|yahi)\b/.test(q)
+  ||/^(ok|okay|theek|sahi|kar do|karo|badal do|add karo|yeh wala|ye wala|add kar do)\b/.test(q);
+ /* a fresh change/add/menu request is not an answer to the old question */
+ if(!ords.length&&!decline&&(!yes||/\b(menu|dikhao|recommend|price|clear|hata|remove|checkout)\b/.test(q)
+    ||(fdSizeMentions(q).length&&/\b(kar do|karo|badal)\b/.test(q)&&parseCartItems(raw).found.length))){
+  const named=q.split(" ").length<=5?parseCartItems(raw).found:[];
+  const lines=p.lines||[];
+  const hit=named.length&&lines.find(c=>c.id===named[0].it.id);
+  if(!hit){CTX.fdChangePending=null; return null}
+  CTX.fdChangePending=null;
+  const line=cart.find(c=>c.id===hit.id&&c.v===hit.v);
+  return line?fdChangePlanReply(fdPlanChange({type:"line",id:hit.id,v:hit.v},p.req),p.req)
+   :R("Cart tab se badal gayi hai, woh line ab nahi hai. "+fdChangeUntouched(),[],CHIPS.cart)}
+ if(decline&&!ords.length){CTX.fdChangePending=null;
+  return R("Theek hai, kuch nahi badla \u2014 "+fdChangeUntouched()+" Aur kya karun?",
+   [],cart.length?CHIPS.cart:CHIPS.home)}
+ if(p.mode==="chooseLine"||p.mode==="chooseAdd"){
+  const list=p.lines||p.entries;
+  if(!ords.length){
+   if(p.mode==="chooseLine")return fdAskLines(
+    list.map(x=>cart.find(c=>c.id===x.id&&c.v===x.v)).filter(Boolean),p.req,
+    "Konsi wali? Number bata dein, main ghalat cheez nahi badalna chahta:");
+   CTX.fdChangePending=p;
+   return R("Konsi wali? Number likh dein \u2014 masalan \u20182 wala\u2019. Maine abhi kuch nahi badla.",
+    list.map(x=>byId(x.id)),list.map((x,i)=>(i+1)+" wala").slice(0,4))}
+  const i=ords[0]===-1?list.length-1:ords[0]-1;
+  if(!list[i]){
+   const r=R("Maine "+list.length+" options dikhaye thay, "+ords[0]
+    +" number wala hai hi nahi \u2014 kuch nahi badla. Number dobara likh dein.",
+    list.map(x=>byId(x.id)),list.map((x,n)=>(n+1)+" wala").slice(0,4));
+   CTX.fdChangePending=p; return r}
+  CTX.fdChangePending=null;
+  if(p.mode==="chooseAdd"){const e=list[i];
+   addToCartById(e.id,e.v,e.qty); CTX.lastItem=byId(e.id);
+   return fdChangedReply([{it:byId(e.id),text:byId(e.id).name+" ("
+    +byId(e.id).variants[e.v][0]+" \u00b7 "+rs(byId(e.id).variants[e.v][1])+") x"+e.qty
+    +" cart mein add kar diya, jaisa aapne chuna."}])}
+  const hit=list[i],line=cart.find(c=>c.id===hit.id&&c.v===hit.v);
+  if(!line)return R("Cart tab se badal gayi hai, woh line ab nahi hai. "+fdChangeUntouched(),[],CHIPS.cart);
+  return fdChangePlanReply(fdPlanChange({type:"line",id:hit.id,v:hit.v},p.req),p.req)}
+ if(!yes&&!ords.length){CTX.fdChangePending=null; return null}
+ CTX.fdChangePending=null;
+ if(p.mode==="offerAdd"){
+  addToCartById(p.id,p.v,p.qty); const it=byId(p.id); CTX.lastItem=it;
+  return fdChangedReply([{it,text:it.name+" ("+it.variants[p.v][0]+" \u00b7 "
+   +rs(it.variants[p.v][1])+") x"+p.qty+" cart mein add kar diya."}])}
+ if(p.mode==="confirmSpec")return fdChangePlanReply(fdPlanChange(p.spec,p.req),p.req);
+ return null}
+function fdChangeSpecOf(f){
+ if(f.it.catId==="drinks")return {type:"bottle"};
+ if(f.generic)return {type:"cat",catId:f.it.catId,alias:f.alias,defaultId:f.it.id};
+ return {type:"item",id:f.it.id}}
+/* partial / mistyped name in a change: photo card first, cart untouched */
+function fdChangeGroupReply(g,req){
+ const ids=g.ids.filter(id=>byId(id)&&!byId(id).comingSoon);
+ const inCart=fdRestLines().filter(c=>ids.includes(c.id));
+ const typed="\u2018"+g.original+"\u2019";
+ if(inCart.length&&new Set(inCart.map(c=>c.id)).size>1)
+  return fdAskLines(inCart,req,typed+" se cart mein ye lines mili hain, is liye maine abhi kuch nahi badla:");
+ if(inCart.length){
+  const it=byId(inCart[0].id);
+  const r=R("Shayad aap ka matlab "+it.name+" hai? Photo dekh lein \u2014 cart mein abhi "
+   +inCart.map(fdCartLineText).join(", ")+" hai.\n\n\u2018Haan\u2019 likh dein to "
+   +fdReqWords(req)+" kar dunga, \u2018nahi\u2019 to kuch nahi badlunga.",
+   [it],["Haan, kar do","Nahi, rehne do","Cart dikhao"]);
+  CTX.fdChangePending={mode:"confirmSpec",spec:it.catId==="drinks"?{type:"bottle"}:{type:"item",id:it.id},req};
+  return r}
+ if(ids.length===1)return fdOfferChangeAdd(
+  byId(ids[0]).catId==="drinks"?{type:"bottle"}:{type:"item",id:ids[0]},req,
+  "Shayad aap ka matlab "+byId(ids[0]).name+" hai? Woh cart mein nahi hai, is liye badalne ko kuch nahi \u2014 aur main apni marzi se add bhi nahi karunga.");
+ const entries=ids.slice(0,4).map(id=>{const it=byId(id);
+  const v=req.size&&req.size.kind!=="bottle"?Math.max(0,fdVariantFor(it,req.size.key)):0;
+  return {id,v,qty:req.set!==null?Math.min(50,req.set):req.delta>0?req.delta:1}});
+ const r=R(typed+" cart mein nahi hai, aur is se ye items mile hain \u2014 maine kuch add nahi kiya:\n"
+  +entries.map((e,i)=>{const it=byId(e.id);
+    return (i+1)+". "+it.name+" \u2014 "+it.variants[e.v][0]+" \u00b7 "+rs(it.variants[e.v][1])}).join("\n")
+  +"\n\nKonsa wala add karun? Number likh dein, masalan \u20182 wala\u2019 \u2014 ya \u2018nahi\u2019.",
+  entries.map(e=>byId(e.id)),entries.map((e,i)=>(i+1)+" wala"));
+ CTX.fdChangePending={mode:"chooseAdd",entries,req};
+ return r}
+function fdHandleChange(raw,q){
+ const smart=fdParseSmart(raw);
+ const exact=smart.exact;
+ const groups=smart.groups.filter(g=>!FD_CHANGE_WORDS.has(g.token));
+ const unknown=smart.unknown.filter(w=>!FD_CHANGE_WORDS.has(w));
+ const req=fdChangeRequest(q,exact.map(f=>f.alias));
+ const pronoun=/\b(isko|is ko|usko|us ko|isi|usi|isay|isey|yeh wala|ye wala|wo wala|woh wala|yehi|it)\b/.test(q);
+ /* "2 zinger kar do" - the quantity sits before the name */
+ if(!req.size&&req.delta===null&&req.set===null&&!req.relative&&!req.sizeAsk&&req.verb
+    &&exact.length+groups.length===1){
+  const f=exact[0]||groups[0];
+  if(f&&f.qtySpecified)req.set=f.qty}
+ if(!req.size&&req.delta===null&&req.set===null&&!req.relative&&!req.sizeAsk)return null;
+ /* other people's jobs, left exactly as they were */
+ if(/(cart clear|clear cart|cart khali|khali kar|sab hata|cart saaf|empty cart)/.test(q))return null;
+ if(/\b(vs|compare|farq|difference)\b/.test(q))return null;
+ if(/(kam|zyada) (spicy|mirchi|masala|namak|mayo|cheese)|\b(spicy|mirchi|masala) kam\b/.test(q))return null;
+ if(/(recommend|suggest|mashwara|dikhao|menu|list|options)/.test(q)
+    &&!/\b(cart|isko|is ko|usko|badal|jagah)\b/.test(q))return null;
+ if(/(price|kitna|kitni|kitne|rate kya|daam|hoga|hogi)/.test(q)
+    &&!/\b(kar do|karo|badal do|bana do|change kar|karde|kardo)\b/.test(q))return null;
+ if(/(andar|under|below|budget)/.test(q)&&!/\bcart\b/.test(q))return null;
+ if(/\b(hata do|hatao|remove|nikaal|nikal|delete|cancel kar)\b/.test(q)
+    &&!(req.mentions.length>1&&req.verb))return null;
+ /* an explicit add is an add - unless the sentence is plainly a swap
+    ("regular nahi large add karo", "cart wali fries badal kar large karo") */
+ const swap=(req.source&&req.source.rejected)
+  ||/\b(jagah|badle|instead|badal|badlo|convert|switch|cart mein jo|cart wali|cart wala)\b/.test(q);
+ if(/(\badd\b|daal|daalo|\bdal do\b|shamil|cart karo|cart kar do|mangwa)/.test(q)&&!swap)return null;
+ /* "fries large mat karo" / "dont make it large" change nothing; a rejected
+    OLD size with a new one after it ("regular mat karo, large karo") does */
+ if(/\b(dont|don t|do not|never|mat)\b/.test(q)&&!(req.source&&req.source.rejected))return null;
+ if(isNegated(q)&&!(req.size&&(req.verb||swap)&&(swap||req.source)))return null;
+ if(req.size&&req.delta===null&&req.set===null&&!req.verb&&!swap&&!pronoun
+    &&!/\bcart\b/.test(q))return null;               /* bare "fries large" is not an order */
+ CTX.pendingClear=false;
+ if(groups.length&&(exact.length||groups.length>1))
+  return R("Ek ek karke badalte hain taake ghalat cheez na badle \u2014 pehle ek item ka naam likh dein, "
+   +"masalan \u2018fries large kar do\u2019. "+fdChangeUntouched(),[],CHIPS.cart);
+ if(groups.length===1&&!exact.length)return fdChangeGroupReply(groups[0],req);
+ /* targets: named items (all bottle mentions are ONE bottle line), a shown
+    card by number, "isko", the last item discussed, or the cart itself */
+ let specs=[];
+ for(const f of exact){const s=fdChangeSpecOf(f);
+  if(!specs.some(x=>JSON.stringify(x)===JSON.stringify(s)))specs.push(s)}
+ if(!specs.length){
+  const ords=fdOrdinals(q),shown=CTX.fdShown||[];
+  const at=ords.length?(ords[0]===-1?shown.length-1:ords[0]-1):-1;
+  if(shown[at])specs=[byId(shown[at].id).catId==="drinks"?{type:"bottle"}:{type:"item",id:shown[at].id}];
+  else if(unknown.length){
+   const cafe=cafeItems().find(i=>norm(i.name).split(" ")
+     .some(w=>w.length>4&&!FD_CHANGE_WORDS.has(w)&&!FD_IGNORE.has(w)
+       &&q.split(" ").includes(w)));
+   if(cafe)return R(cafe.name+" Fredez Cafe ka item hai \u2014 main Deeky hoon, cafe ke items main nahi badalta. "
+     +"Cafe page par Fredez se keh dein, woh kar degi. "+fdChangeUntouched(),[],CHIPS.cart);
+   return R("\u2018"+unknown.join("\u2019, \u2018")+"\u2019 mujhe menu mein nahi mila, is liye maine kuch nahi badla. "
+     +fdChangeUntouched()+" Naam thoda saaf likh dein \u2014 aadha naam bhi chalega, photo dikha kar pooch lunga.",
+     [],CHIPS.cart)}
+  else if(pronoun&&CTX.lastItem)
+   specs=[CTX.lastItem.catId==="drinks"?{type:"bottle"}:{type:"item",id:CTX.lastItem.id}];
+  else{
+   const lines=fdRestLines();
+   if(!lines.length)return R(cart.length
+     ?"Cart mein sirf Fredez Cafe ke items hain \u2014 woh main (Deeky) nahi badalta, cafe page par Fredez se keh dein. "+fdChangeUntouched()
+     :"Cart khaali hai, badalne ko kuch hai hi nahi. Pehle kuch add karte hain?",
+     cart.length?[]:[byId("zinger-burger"),byId("crown-crust")].filter(Boolean),CHIPS.home);
+   const allWord=/\b(dono|donon|teenon|teeno|chaaron|sab|saare|saaray|sare|all)\b/.test(q);
+   if(!allWord&&CTX.lastItem&&lines.some(c=>c.id===CTX.lastItem.id))
+    specs=[CTX.lastItem.catId==="drinks"?{type:"bottle"}:{type:"item",id:CTX.lastItem.id}];
+   else if(new Set(lines.map(c=>c.id)).size===1)
+    specs=[byId(lines[0].id).catId==="drinks"?{type:"bottle"}:{type:"item",id:lines[0].id}];
+   else{
+    /* bare "large kar do": only the lines that CAN be large are candidates */
+    const cand=req.size?lines.filter(c=>req.size.kind==="bottle"
+      ?byId(c.id).catId==="drinks"
+      :byId(c.id).catId!=="drinks"&&fdVariantFor(byId(c.id),req.size.key)>=0):lines;
+    /* "dono / sab large kar do" is explicit: every line that CAN, at once
+       (a Zinger simply has no Large, so it stays as it is) */
+    if(allWord&&cand.length)
+     specs=cand.map(c=>({type:"line",id:c.id,v:c.v}));
+    else if(cand.length===1)specs=[{type:"line",id:cand[0].id,v:cand[0].v}];
+    else if(!cand.length)return R("Cart ki koi cheez "+fdReqWords(req)
+      +" nahi ho sakti:\n"+lines.map(c=>"\u2022 "+fdCartLineText(c)).join("\n")
+      +"\n"+fdChangeUntouched()+" Item ka naam likh dein, main us ke sizes bata dunga.",[],CHIPS.cart);
+    else return fdAskLines(cand,req,
+      "Kis ko "+fdReqWords(req)+" karun? Maine abhi kuch nahi badla:")}}}
+ if(specs.length===1)return fdChangePlanReply(fdPlanChange(specs[0],req),req);
+ /* "fries aur crown crust large kar do": all of it, or none of it */
+ const plans=specs.map(s=>fdPlanChange(s,req));
+ if(plans.some(p=>p.status!=="ok"&&p.status!=="already"))
+  return R("In mein se ek cheez par sawal hai (cart mein nahi hai, size nahi hai, ya do options hain), "
+   +"is liye maine ABHI KUCH nahi badla \u2014 ek ek karke keh dein, masalan \u2018fries large kar do\u2019, "
+   +"main har ek confirm karke kar dunga. "+fdChangeUntouched(),[],CHIPS.cart);
+ return fdChangedReply(plans.map(p=>p.status==="already"
+  ?{it:byId(p.line.id),text:byId(p.line.id).name+" pehle se "
+    +byId(p.line.id).variants[p.line.v][0]+" tha."}
+  :fdApplyChange(p,req)))}
+
 function answerRich(raw){
  const q=norm(raw),all=items(),orderable=all.filter(i=>!i.comingSoon&&i.variants[0][1]);
  const remember=list=>{if(list[0]){CTX.lastItem=list[0];CTX.lastCat=list[0].catId}return list};
  if(/\b(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28
     &&!/(\badd\b|daal|cart|hata|remove|menu|price|chahiye|order|dikhao|address)/.test(q))
   return R("Wa Alaikum Assalam! Main Deeky hoon, Fried Deek ka assistant. Aaj kya khana hai — burger, pizza, ya family ke liye kuch bara?\nAadha naam bhi chalega, spelling ghalat ho to bhi photo dikha kar pooch lunga.",[],CHIPS.home);
+ /* cart badalna first: "regular nahi large kar do" is a change, not a
+    negation, a removal or an extra item (see fdHandleChange). It returns
+    null for adds, removals, prices, recommendations and clear-cart. */
+ const fdChange=fdHandleChangePending(raw,q)||fdHandleChange(raw,q);
+ if(fdChange)return fdChange;
  if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q)){CTX.fdPending=null;
   return R("Samajh gaya — maine kuch add ya clear nahi kiya, cart waisi hi hai"+
    (cart.length?" (Total: "+rs(cartTotal())+")":" (khaali hai)")+
@@ -1063,7 +1572,7 @@ function answerRich(raw){
   /* neither yes nor no ("look", a new question): cart stays, request is answered below */}
  if(/(cart clear|clear cart|cart khali|khali kar|sab hata|sab delete|cart empty|empty cart|cart saaf|sara cart hata)/.test(q)){
   if(!cart.length)return R("Cart pehle se khaali hai. Kuch tasty add karte hain?",[byId("zinger-burger")].filter(Boolean),CHIPS.home);
-  CTX.pendingClear=true;
+  CTX.pendingClear=true; CTX.fdChangePending=null;
   return R("Cart mein "+cart.reduce((a,c)=>a+c.qty,0)+" items hain ("+rs(cartTotal())+"). Sab clear kar dun?",
    [],["Haan, cart clear karo","Nahi, rehne do"])}
  /* remove ONLY the named items: "fries hata do", "bottle aur fries nikaal do" */
@@ -1229,7 +1738,7 @@ function initChat(){
  document.getElementById("botFab").onclick=()=>{if(window.__deekySuppressClick&&Date.now()<window.__deekySuppressClick)return;if(p.classList.contains("open")){p.classList.remove("open");if(window.__deekyChatState)window.__deekyChatState(false)}else openChat()};
  document.getElementById("chatClose").onclick=()=>{p.classList.remove("open");if(window.__deekyChatState)window.__deekyChatState(false)};
  const clear=document.getElementById("chatClear");
- if(clear)clear.onclick=()=>{log.innerHTML="";CTX.lastItem=null;CTX.lastCat=null;CTX.fdShown=[];CTX.fdPending=null;
+ if(clear)clear.onclick=()=>{log.innerHTML="";CTX.lastItem=null;CTX.lastCat=null;CTX.fdShown=[];CTX.fdPending=null;CTX.fdChangePending=null;
   botReply(R("Chat clear ho gayi. Nayi shuruaat karte hain — aaj kya khana hai?",[],CHIPS.home))};
  function send(t){t=(t||"").trim(); if(!t)return; bubble(t,true);
   const typing=document.createElement("div"); typing.className="msgRow";
