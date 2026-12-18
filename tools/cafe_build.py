@@ -106,6 +106,7 @@ CHAT = f'''
 def _card(i, cat):
     tag = f'<span class="tag">{E(i["tag"])}</span>' if i.get('tag') else ''
     temp = {'hot-coffee': 'Hot', 'specialty-lattes': 'Hot', 'iced-latte': 'Iced'}.get(cat['id'], '')
+    if temp and temp.lower() in i['name'].lower(): temp = ''  # naam mein Hot/Iced hai to badge dobara nahi
     temp = f'<span class="temp {"iced" if temp == "Iced" else "hot"}">{temp}</span>' if temp else ''
     img = (f'<div class="cardImg"><img src="{i["image"]}" alt="{E(i["name"])} at Fredez Cafe" '
            f'loading="lazy" width="800" height="600">{tag}{temp}</div>')
@@ -184,7 +185,7 @@ and pastry still warm from the counter. Come for a cup, stay for the moment.</p>
 <div class="btns"><a class="btn" href="#cafe-menu">Explore the menu</a>
 <a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!%20Order%20karna%20hai." target="_blank" rel="noopener">Order on WhatsApp</a></div>
 <div class="heroMeta"><span><b>37</b> cafe items</span><span><b>Rs. 160</b> onwards</span><span><b>Hot · Iced</b> lattes</span></div></div>
-<div class="heroImg tilt"><img src="images/cafe/hero-coffee.svg" alt="Fredez Cafe signature coffee" fetchpriority="high" width="800" height="600">
+<div class="heroImg tilt"><img src="images/cafe/hero-coffee.svg" alt="Fredez Cafe coffee" fetchpriority="high" width="800" height="600">
 <span class="heroSteam" aria-hidden="true"><i></i><i></i><i></i></span>
 <span class="heroBadge">Good Coffee<br><small>Better Moments</small></span></div>
 </div></section>

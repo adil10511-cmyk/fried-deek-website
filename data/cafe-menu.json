@@ -30,8 +30,7 @@
        320
       ]
      ],
-     "image": "images/cafe/espresso.svg",
-     "tag": "Classic"
+     "image": "images/cafe/espresso.svg"
     },
     {
      "id": "cafe-americano",
@@ -44,7 +43,7 @@
        360
       ]
      ],
-     "image": "images/cafe/espresso.svg"
+     "image": "images/cafe/iced-americano.svg"
     },
     {
      "id": "cafe-cappacino",
@@ -70,8 +69,7 @@
        490
       ]
      ],
-     "image": "images/cafe/latte-art.svg",
-     "tag": "Popular"
+     "image": "images/cafe/specialty-latte.svg"
     }
    ]
   },
@@ -103,7 +101,7 @@
        620
       ]
      ],
-     "image": "images/cafe/specialty-latte.svg"
+     "image": "images/cafe/latte-art.svg"
     },
     {
      "id": "cafe-pistachio-latte-hot",
@@ -129,8 +127,7 @@
        860
       ]
      ],
-     "image": "images/cafe/specialty-latte.svg",
-     "tag": "Signature"
+     "image": "images/cafe/latte-art.svg"
     },
     {
      "id": "cafe-toffee-latte-hot",
@@ -175,8 +172,7 @@
        620
       ]
      ],
-     "image": "images/cafe/iced-latte.svg",
-     "tag": "Popular"
+     "image": "images/cafe/iced-latte.svg"
     },
     {
      "id": "cafe-hazelnut-latte-iced",
@@ -193,7 +189,7 @@
        780
       ]
      ],
-     "image": "images/cafe/iced-latte.svg"
+     "image": "images/cafe/iced-latte-caramel.svg"
     },
     {
      "id": "cafe-vanilla-latte-iced",
@@ -216,7 +212,7 @@
      "id": "cafe-spanish-latte-iced",
      "name": "Iced Spanish Latte",
      "printedName": "Spanish Latte",
-     "desc": "Rich, sweet and creamy over ice — the café favourite.",
+     "desc": "Rich, sweet and creamy over ice.",
      "variants": [
       [
        "Medium",
@@ -227,8 +223,7 @@
        900
       ]
      ],
-     "image": "images/cafe/iced-latte.svg",
-     "tag": "Signature"
+     "image": "images/cafe/iced-latte-caramel.svg"
     },
     {
      "id": "cafe-toffee-latte-iced",
@@ -262,7 +257,7 @@
        860
       ]
      ],
-     "image": "images/cafe/iced-latte.svg"
+     "image": "images/cafe/iced-latte-caramel.svg"
     }
    ]
   },
@@ -294,8 +289,7 @@
        620
       ]
      ],
-     "image": "images/cafe/shake.svg",
-     "tag": "Popular"
+     "image": "images/cafe/shake.svg"
     },
     {
      "id": "cafe-red-velvet-shake",
@@ -463,8 +457,7 @@
        1040
       ]
      ],
-     "image": "images/cafe/matcha.svg",
-     "tag": "Signature"
+     "image": "images/cafe/matcha.svg"
     }
    ]
   },
@@ -496,8 +489,7 @@
        320
       ]
      ],
-     "image": "images/cafe/donut.svg",
-     "tag": "Popular"
+     "image": "images/cafe/donut.svg"
     },
     {
      "id": "cafe-chocolate-eclair",

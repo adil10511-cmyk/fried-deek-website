@@ -1641,7 +1641,7 @@ function answerRich(raw){
  if(num&&/(andar|under|below|tak|budget|mein kya|me kya|max)/.test(q)){
   const b=+num,l=orderable.filter(i=>i.variants[0][1]<=b&&!["sides","drinks"].includes(i.catId))
    .sort((a,c)=>c.variants[0][1]-a.variants[0][1]).slice(0,4);
-  return l.length?R(rs(b)+" ke andar best options ye hain:",remember(l),CHIPS.food)
+  return l.length?R(rs(b)+" ke andar ye options hain:",remember(l),CHIPS.food)
    :R(rs(b)+" ke andar main item nahi mila. Sab se sasta Patty Burger Rs. 310 hai.",[byId("patty-burger")].filter(Boolean),CHIPS.food)}
  if(/(sasta|cheap|cheapest|kam price|budget|low price)/.test(q)){
   const l=orderable.filter(i=>!["sides","drinks"].includes(i.catId))
@@ -1653,14 +1653,14 @@ function answerRich(raw){
  /* mood recommendations */
  const MOODS=[
   [/(spicy|mirchi|teekha|hot chahiye|fiery mood)/,["the-fiery-double","hot-wings","peri-peri-pizza","tikka-sandwich"],"Spicy mood? Ye aapke liye hain:"],
-  [/(cheesy|cheese|creamy|malai mood)/,["crown-crust","alfredo-pasta","malai-extreme","loaded-fries"],"Cheesy aur creamy — ye best rahenge:"],
+  [/(cheesy|cheese|creamy|malai mood)/,["crown-crust","alfredo-pasta","malai-extreme","loaded-fries"],"Cheesy aur creamy — ye rahenge:"],
   [/(family|ghar wal|sab ke liye|group|dost|party)/,["family-meal","crown-crust","wow-meal","combo-1"],"Family / group ke liye ye sahi rahega:"],
   [/(light|halka|kam bhook|snack|chhota)/,["patty-burger","regular-fries","nuggets","pratha-wrap"],"Halki bhook ke liye ye options hain:"],
   [/(desi|kabab mood|paratha mood)/,["bihari-kabab-pratha","chapli-extreme","bihari-kabab-pizza","tandori-chicken"],"Desi flavour chahiye to ye dekhein:"]];
  for(const[re,ids,text]of MOODS)if(re.test(q))
   return R(text,remember(ids.map(byId).filter(Boolean)),CHIPS.food);
  if(/(recommend|suggest|best|acha|mashwara|kya kha|popular|famous|try kar)/.test(q))
-  return R("Meri top recommendations — crispy, cheesy aur family, teeno cover ho jayenge. Sab chahiye to ‘sab add karo’, ya ‘2 wala’ likh dein:",
+  return R("House picks — meri recommendations — crispy, cheesy aur family, teeno cover ho jayenge. Sab chahiye to ‘sab add karo’, ya ‘2 wala’ likh dein:",
    remember(["zinger-burger","crown-crust","bihari-kabab-pratha","family-meal"].map(byId).filter(Boolean)),
    ["Sab add karo","Pehle 2 add karo","Cart dikhao","Menu dikhao"]);
  /* compare two items */
@@ -1685,7 +1685,7 @@ function answerRich(raw){
  for(const[k,c]of CATS)if(q.includes(k)&&(wantsList||!hits.length||hits.length>3)){
   const l=all.filter(i=>i.catId===c); if(!l.length)continue;
   CTX.lastCat=c;CTX.shown=0;
-  return R(l[0].cat+" mein "+l.length+" items hain. Ye top options hain — 'aur dikhao' likhein to baaki bhi dikha dunga:",
+  return R(l[0].cat+" mein "+l.length+" items hain. Ye pehle options hain — 'aur dikhao' likhein to baaki bhi dikha dunga:",
    remember(l.slice(0,4)),CHIPS.food)}
  if(hits.length)return R(hits.length===1?fmt(hits[0])+"\n"+(hits[0].desc||""):"Ye mile hain:",
    remember(hits.slice(0,4)),CHIPS.food);
@@ -1756,6 +1756,8 @@ if(typeof module!=="undefined")module.exports={answer,answerRich,cartTotal,addTo
    Transform/opacity only; tilt+float off on touch and reduced-motion. */
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FINE=matchMedia("(hover:hover) and (pointer:fine)").matches;
+let FD_SEEN=false; try{FD_SEEN=sessionStorage.getItem("fd_loader_seen")==="1"; sessionStorage.setItem("fd_loader_seen","1")}catch(e){}
+if(FD_SEEN)document.getElementById("loader")?.remove(); /* loader sirf pehli dafa, har page par nahi */
 addEventListener("load",()=>setTimeout(()=>document.getElementById("loader")?.classList.add("done"),REDUCED?0:350));
 setTimeout(()=>document.getElementById("loader")?.classList.add("done"),1800); /* never trap the page */
 if("IntersectionObserver" in window&&!REDUCED){
@@ -1765,7 +1767,7 @@ if("IntersectionObserver" in window&&!REDUCED){
 if(FINE&&!REDUCED)document.querySelectorAll(".tilt").forEach(el=>{
  el.addEventListener("pointermove",e=>{const r=el.getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
-  el.style.transform=`rotateX(${(-y*8).toFixed(2)}deg) rotateY(${(x*10).toFixed(2)}deg) translateY(-6px)`;});
+  el.style.transform=`rotateX(${(-y*3).toFixed(2)}deg) rotateY(${(x*4).toFixed(2)}deg) translateY(-2px)`;});
  el.addEventListener("pointerleave",()=>el.style.transform="");});
 document.addEventListener("click",e=>{const b=e.target.closest(".btn,.add,.tab"); if(!b||REDUCED)return;
  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement("span");
@@ -1837,7 +1839,7 @@ function initPromo(){
   slides=[...frame.querySelectorAll(".promoSlide")],
   dots=[...frame.querySelectorAll(".promoDot")];
  if(slides.length<2){slides[0]&&slides[0].classList.add("active");return}
- let i=0,timer=null,paused=false;
+ let i=0,timer=null,paused=false,touched=false;
  function go(n){
   i=(n+slides.length)%slides.length;
   track.style.transform="translateX("+(-i*100)+"%)";
@@ -1845,12 +1847,12 @@ function initPromo(){
    sl.setAttribute("aria-hidden",k===i?"false":"true");
    sl.querySelectorAll("a,button").forEach(el=>el.tabIndex=k===i?0:-1)});
   dots.forEach((d,k)=>d.classList.toggle("active",k===i))}
- function play(){stop(); if(REDUCED)return;
-  timer=setInterval(()=>{if(!paused&&!document.hidden)go(i+1)},5000)}
+ function play(){stop(); if(REDUCED||touched)return; /* customer ne banner chhua to auto-slide band */
+  timer=setInterval(()=>{if(!paused&&!document.hidden)go(i+1)},8000)}
  function stop(){if(timer)clearInterval(timer);timer=null}
- frame.querySelector(".next")?.addEventListener("click",()=>{go(i+1);play()});
- frame.querySelector(".prev")?.addEventListener("click",()=>{go(i-1);play()});
- dots.forEach(d=>d.addEventListener("click",()=>{go(+d.dataset.goto);play()}));
+ frame.querySelector(".next")?.addEventListener("click",()=>{go(i+1);touched=true;stop()});
+ frame.querySelector(".prev")?.addEventListener("click",()=>{go(i-1);touched=true;stop()});
+ dots.forEach(d=>d.addEventListener("click",()=>{go(+d.dataset.goto);touched=true;stop()}));
  frame.addEventListener("pointerenter",()=>paused=true);
  frame.addEventListener("pointerleave",()=>paused=false);
  frame.addEventListener("focusin",()=>paused=true);
@@ -1860,7 +1862,7 @@ function initPromo(){
  frame.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;swiping=true;paused=true});
  frame.addEventListener("pointerup",e=>{paused=false; if(!swiping)return; swiping=false;
   const dx=e.clientX-sx,dy=e.clientY-sy;
-  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4){go(dx<0?i+1:i-1);play()}});
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4){go(dx<0?i+1:i-1);touched=true;stop()}});
  frame.addEventListener("pointercancel",()=>{swiping=false;paused=false});
  document.addEventListener("visibilitychange",()=>document.hidden?stop():play());
  go(0); play();

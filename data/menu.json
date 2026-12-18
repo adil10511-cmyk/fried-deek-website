@@ -21,8 +21,7 @@
        390
       ]
      ],
-     "image": "images/photos/burger-chicken.svg",
-     "tag": "Popular"
+     "image": "images/photos/burger-chicken.svg"
     },
     {
      "id": "chapli-extreme",
@@ -58,7 +57,7 @@
        550
       ]
      ],
-     "image": "images/photos/burger-chicken.svg"
+     "image": "images/photos/burger-tower.svg"
     },
     {
      "id": "the-fiery-double",
@@ -95,7 +94,7 @@
        490
       ]
      ],
-     "image": "images/photos/burger-chicken.svg"
+     "image": "images/photos/burger-patty.svg"
     },
     {
      "id": "patty-burger",
@@ -135,7 +134,7 @@
        1180
       ]
      ],
-     "image": "images/photos/burger-beef.svg"
+     "image": "images/photos/burger-tower.svg"
     }
    ]
   },
@@ -157,8 +156,7 @@
        2150
       ]
      ],
-     "image": "images/photos/pizza-crown.svg",
-     "tag": "Exclusive"
+     "image": "images/photos/pizza-crown.svg"
     },
     {
      "id": "kabab-crust",
@@ -174,8 +172,7 @@
        1950
       ]
      ],
-     "image": "images/photos/pizza-crown.svg",
-     "tag": "Exclusive"
+     "image": "images/photos/pizza-tikka.svg"
     },
     {
      "id": "lasagna-pizza",
@@ -191,8 +188,7 @@
        1950
       ]
      ],
-     "image": "images/photos/pizza-crown.svg",
-     "tag": "Exclusive"
+     "image": "images/photos/pizza-crown.svg"
     },
     {
      "id": "bihari-kabab-pizza",
@@ -208,8 +204,7 @@
        1850
       ]
      ],
-     "image": "images/photos/pizza-crown.svg",
-     "tag": "Exclusive"
+     "image": "images/photos/pizza-tikka.svg"
     },
     {
      "id": "afghani-malai-tikka",
@@ -229,8 +224,7 @@
        1750
       ]
      ],
-     "image": "images/photos/pizza-special.svg",
-     "tag": "Special"
+     "image": "images/photos/pizza-special.svg"
     },
     {
      "id": "peri-peri-pizza",
@@ -250,8 +244,7 @@
        1750
       ]
      ],
-     "image": "images/photos/pizza-special.svg",
-     "tag": "Special"
+     "image": "images/photos/pizza-tikka.svg"
     },
     {
      "id": "malai-extreme",
@@ -271,8 +264,7 @@
        1750
       ]
      ],
-     "image": "images/photos/pizza-special.svg",
-     "tag": "Special"
+     "image": "images/photos/pizza-special.svg"
     },
     {
      "id": "butter-chicken",
@@ -292,8 +284,7 @@
        1750
       ]
      ],
-     "image": "images/photos/pizza-special.svg",
-     "tag": "Special"
+     "image": "images/photos/pizza-tikka.svg"
     },
     {
      "id": "pizza-paratha",
@@ -345,7 +336,7 @@
        1600
       ]
      ],
-     "image": "images/photos/pizza-classic.svg"
+     "image": "images/photos/pizza-tikka.svg"
     },
     {
      "id": "chicken-tikka",
@@ -385,7 +376,7 @@
        1600
       ]
      ],
-     "image": "images/photos/pizza-classic.svg"
+     "image": "images/photos/pizza-tikka.svg"
     },
     {
      "id": "tandori-chicken",
@@ -435,7 +426,7 @@
        650
       ]
      ],
-     "image": "images/photos/wrap.svg"
+     "image": "images/photos/paratha-roll.svg"
     },
     {
      "id": "bihari-kabab-pratha",
@@ -447,7 +438,7 @@
        390
       ]
      ],
-     "image": "images/photos/paratha-roll.svg"
+     "image": "images/photos/wrap.svg"
     },
     {
      "id": "zinger-pratha",
@@ -471,7 +462,7 @@
        310
       ]
      ],
-     "image": "images/photos/paratha-roll.svg"
+     "image": "images/photos/wrap.svg"
     }
    ]
   },
@@ -517,7 +508,7 @@
        580
       ]
      ],
-     "image": "images/photos/wings.svg"
+     "image": "images/photos/fried-chicken.svg"
     },
     {
      "id": "grilled-wings",
@@ -675,15 +666,14 @@
     {
      "id": "family-meal",
      "name": "Family Meal",
-     "desc": "4-Zinger Burger / 4-Pcs. Chicken, 1-Lrg. Fries / 1-Drink 1.5 Ltr.",
+     "desc": "4-Zinger Burger / 4-Pcs. Chicken, 1-Lrg. Fries / 1-Drink 1.5 Ltr. Menu par yahi likha hai — order se pehle WhatsApp par confirm kar lein.",
      "variants": [
       [
        "Meal",
        2900
       ]
      ],
-     "image": "images/photos/family-meal.svg",
-     "tag": "Family Favourite"
+     "image": "images/photos/family-meal.svg"
     },
     {
      "id": "wow-meal",
@@ -695,7 +685,7 @@
        800
       ]
      ],
-     "image": "images/photos/family-meal.svg"
+     "image": "images/photos/burger-tower.svg"
     },
     {
      "id": "combo-1",
@@ -719,7 +709,7 @@
        600
       ]
      ],
-     "image": "images/photos/burger-chicken.svg"
+     "image": "images/photos/burger-patty.svg"
     }
    ]
   },

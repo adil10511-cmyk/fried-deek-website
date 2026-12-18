@@ -209,7 +209,7 @@ page('index.html','Fried Deek Lahore | Burgers, Pizza & Free Home Delivery — O
 {promo_carousel()}
 <section class="catsSection"><div class="wrap"><div class="sectionHead"><div class="eyebrow">Explore the menu</div><h2>What are you craving?</h2></div>
 <div class="catTiles">{tiles}</div></div></section>
-<section><div class="wrap"><div class="sectionHead"><div class="eyebrow">Customer favourites</div><h2>Best sellers</h2><p class="lead">Real items and prices from the Fried Deek menu. Add to cart and send your order straight to WhatsApp.</p></div><div class="grid">{featured}</div>
+<section><div class="wrap"><div class="sectionHead"><div class="eyebrow">Menu se chune hue</div><h2>House picks</h2><p class="lead">Real items and prices from the Fried Deek menu. Add to cart and send your order straight to WhatsApp.</p></div><div class="grid">{featured}</div>
 <div class="btns centre"><a class="btn yellow" href="menu.html">See the full menu</a></div></div></section>
 <section class="alt"><div class="wrap"><div class="sectionHead"><div class="eyebrow">Save more, eat more</div><h2>Meals &amp; combos</h2></div><div class="grid mealsGrid">{meals_strip}</div></div></section>
 {cafe_home_section()}
