@@ -376,3 +376,10 @@ footer .cafeLogo{display:inline-flex}
  .siteSwitch a{padding:6px 4px;font-size:.78rem}
  .hero{padding:24px 0 30px}
 }
+
+/* WhatsApp: clean circle bottom-LEFT, restaurant jaisa (Ask Fredez right, WhatsApp left) */
+#waFab{position:fixed;left:18px;right:auto;top:auto;z-index:85;
+ bottom:calc(18px + env(safe-area-inset-bottom,0px));animation:none}
+@media(max-width:640px){
+ #waFab{width:52px;height:52px;left:12px;right:auto;top:auto;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
