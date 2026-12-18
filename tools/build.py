@@ -7,7 +7,7 @@ Real food photos: drop images/items/<item-id>.webp in (see IMAGE-PROMPTS.md);
 until then each card falls back to its designed category illustration.
 Menu text is rendered into static HTML so Google can read it.
 """
-import json, html, pathlib, datetime, sys
+import json, html, pathlib, datetime, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from cafe_build import build_cafe, cafe_home_section, cafe_pill, socials, WA_ICON
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -16,6 +16,7 @@ cafe = json.loads((R / 'data/cafe-menu.json').read_text()); cafe_cats = cafe['ca
 BASE = 'https://fried-deek-website.vercel.app'
 ADDRESS = 'Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore'
 WA = 'https://wa.me/923081112238'; E = html.escape
+MAPS = 'https://www.google.com/maps/search/?api=1&query=Fried%20Deek%2C%2045-Commercial%20Building%2C%20Mall%20Road%2C%20Near%20Anarkali%2C%20Lahore'
 for c in cats:
     for i in c['items']: i['_cat'] = c['id']
 # --- Promo banners/offers: ONE file, data/offers.json (inactive/expired hidden) ---
@@ -62,7 +63,7 @@ def card(i):
     img = (f'<div class="cardImg"><img src="{i["image"]}" alt="{E(i["name"])} at Fried Deek" '
            f'loading="lazy" width="800" height="600">{tag}</div>')
     if i.get('comingSoon'):
-        action = '<div class="priceRow"><div class="price"><small>Coming Soon</small>Rs. 000</div><button class="add" disabled>Coming Soon</button></div>'
+        action = '<div class="priceRow"><div class="price"><small>Coming Soon</small>Jald aa raha hai</div><button class="add" disabled>Coming Soon</button></div>'
     elif len(i['variants']) > 1:
         opts = ''.join(f'<option value="{n}">{E(l)} — Rs. {p:,}</option>' for n, (l, p) in enumerate(i['variants']))
         action = (f'<label class="sizeLbl">Size / option<select class="sizeSel" aria-label="{E(i["name"])} size">{opts}</select></label>'
@@ -129,7 +130,7 @@ BOT=f'''<div id="botWrap">
 <span class="chatActions"><button id="chatClear" title="Clear chat" aria-label="Clear chat">↺</button><button id="chatClose" aria-label="Minimize chat">—</button></span></div>
 <div id="chatLog" aria-live="polite"></div><div class="chips" id="chatChips"></div>
 <form class="chatForm" id="chatForm"><input id="chatInput" placeholder="Ask Deeky… 500 ke andar kya hai?" autocomplete="off" aria-label="Message Deeky"><button aria-label="Send message">➤</button></form>
-<div class="chatFoot">Menu-trained assistant · Burger Deeky cafe par latka hai</div></div>
+<div class="chatFoot">Menu-trained assistant · Fried Deek WhatsApp 0308-1112238</div></div>
 '''
 
 # Calm premium background (cafe-level): rising embers + steam wisps, no food clutter
@@ -165,8 +166,10 @@ def page(fn, title, desc, body, current=''):
     links = [('index.html','Home'),('menu.html','Menu'),('deals.html','Meals & Combos'),('cafe.html','Cafe'),('about.html','About'),('reviews.html','Reviews'),('contact.html','Contact')]
     nav = ''.join(f'<a href="{h}"{" class=navCafe" if h=="cafe.html" else ""}{" aria-current=page" if h==current else ""}>{t}</a>' for h, t in links)
     canon = BASE + '/' + ('' if fn == 'index.html' else fn)
+    noindex = '<meta name="robots" content="noindex,follow">' if fn in ('checkout.html', '404.html') else ''
     doc = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
+<title>{title}</title><meta name="description" content="{desc}">{noindex}<link rel="canonical" href="{canon}">
+<noscript><style>#loader{{display:none!important}}.reveal{{opacity:1!important;transform:none!important}}</style></noscript>
 <meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{BASE}/images/photos/hero.svg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#16100c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -182,9 +185,12 @@ def page(fn, title, desc, body, current=''):
 <main>{body}</main>
 <footer><div class="wrap cols"><div><a class="logo" href="index.html">Fri<b>e</b>d <span>Deek</span></a><p>Premium Quality Foods. Flavor on your terms — burgers, pizza, pratha wraps, wings, pasta and free home delivery.</p><p>{ADDRESS}</p>{socials('restaurant')}</div>
 <div><h3>Explore</h3><a href="menu.html">Full Menu</a><a href="deals.html">Meals &amp; Combos</a><a href="cafe.html">Fredez Cafe</a><a href="about.html">About</a><a href="reviews.html">Reviews</a><a href="checkout.html">Order Online</a></div>
-<div><h3>Order</h3><a href="{WA}" target="_blank" rel="noopener">WhatsApp: 0308-1112238</a><a href="tel:+924237244411">Call: 042-37244411</a><a href="contact.html">Contact us</a></div></div>
-<div class="wrap"><p>© Fried Deek. Prices taken from the restaurant menu; please confirm availability on WhatsApp. Website by Adil — portfolio project.</p></div></footer>
+<div><h3>Order</h3><a href="{WA}" target="_blank" rel="noopener">WhatsApp: 0308-1112238</a><a href="tel:+923081112238">Call mobile: 0308-1112238</a><a href="tel:+924237244411">Landline: 042-37244411</a><a href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a><a href="contact.html">Contact us</a></div></div>
+<div class="wrap"><p>© Fried Deek. Prices taken from the restaurant menu; please confirm availability on WhatsApp. Website by Adil — portfolio project.</p><p><small>Food images are illustrative.</small></p></div></footer>
 {BOT}<script src="assets/menu-data.js"></script><script src="assets/app.js"></script></body></html>'''
+    if fn == '404.html':
+        # served at any nested path (/foo/bar), so every local link/asset must be root-absolute
+        doc = re.sub(r'(href|src)="(?!https?:|#|tel:|mailto:|/|data:)', r'\1="/', doc)
     (R / fn).write_text(doc)
 
 allitems = [i for c in cats for i in c['items']]
@@ -210,7 +216,7 @@ page('index.html','Fried Deek Lahore | Burgers, Pizza & Free Home Delivery — O
 <section><div class="wrap grid2"><div class="heroImg"><img src="images/photos/pizza-crown.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
 <div><div class="eyebrow">How ordering works</div><h2>Three taps. Hot food.</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery, free home delivery. Questions? Tap Deeky, our assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>""", 'index.html')
 
-menu_body = '''<section><div class="wrap"><div class="eyebrow">Fried Deek Menu</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">The full <em>menu</em></h1><p class="lead">Burgers, pizza, wraps, wings, fries, pasta, sandwiches, meals and drinks — with prices from our menu.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">'''
+menu_body = '''<section><div class="wrap"><div class="eyebrow">Fried Deek Menu</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">The full <em>menu</em></h1><p class="lead">Burgers, pizza, wraps, wings, fries, pasta, sandwiches, meals and drinks — with prices from our menu.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu"><div id="searchEmpty" class="notice" hidden>Is naam se koi item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>'''
 menu_body += '<div class="cats" role="tablist"><button class="tab active" data-filter="all">All</button>' + ''.join(
     f'<button class="tab" data-filter="{c["id"]}">{E(c["name"])}</button>' for c in cats) + '</div>'
 for c in cats:
@@ -245,9 +251,9 @@ page('reviews.html','Fried Deek Reviews | Share Your Experience',
 page('contact.html','Contact Fried Deek Lahore | WhatsApp 0308-1112238, Free Home Delivery',
  'Contact Fried Deek, Mall Road Near Anarkali Lahore: WhatsApp 0308-1112238 or call 042-37244411 for free home delivery.', f'''
 <section><div class="wrap"><div class="eyebrow">Contact</div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Talk to <em>Fried Deek</em></h1>
-<div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>WhatsApp orders &amp; chat</h3><p>Fastest way to order or confirm your delivery area.</p><h3>0308-1112238</h3><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener">Chat now</a></div></div>
+<div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>WhatsApp orders &amp; chat</h3><p>Fastest way to order or confirm your delivery area.</p><h3>0308-1112238</h3><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener">Chat now</a> <a class="btn ghost" href="tel:+923081112238">Call mobile</a></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Call the restaurant</h3><p>Landline for orders and enquiries.</p><h3>042-37244411</h3><a class="btn" href="tel:+924237244411">Call now</a></div></div>
-<div class="card tilt reveal"><div class="cardBody"><h3>Visit us</h3><p>{ADDRESS}</p><p>Free Home Delivery — please confirm your area on WhatsApp.</p></div></div>
+<div class="card tilt reveal"><div class="cardBody"><h3>Visit us</h3><p>{ADDRESS}</p><p>Free Home Delivery — please confirm your area on WhatsApp.</p><a class="btn ghost" href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Follow Fried Deek</h3><p>New items, offers and cafe moments.</p>{socials('restaurant')}
 <p style="margin-top:14px"><b>Fredez Cafe</b> — coffee, matcha &amp; desserts. Cafe WhatsApp 0301-4112444.</p>{socials('cafe')}
 <a class="btn ghost" href="cafe.html" style="margin-top:14px">Open Fredez Cafe</a></div></div></div></div></section>''', 'contact.html')
@@ -261,19 +267,19 @@ page('checkout.html','Order Online | Fried Deek Checkout',
 <label class="orderTypeOpt picked"><input type="radio" name="orderType" value="delivery" checked><span class="orderTypeIcon" aria-hidden="true">🛵</span><span><b>Home Delivery</b><small>Ghar par bhejein</small></span></label>
 <label class="orderTypeOpt"><input type="radio" name="orderType" value="pickup"><span class="orderTypeIcon" aria-hidden="true">🛍️</span><span><b>Pickup</b><small>Khud aa kar lein</small></span></label>
 </div></fieldset>
-<label for="name">Your name</label><input id="name" name="name" required autocomplete="name">
-<label for="phone">Phone number</label><input id="phone" name="phone" required type="tel" autocomplete="tel" placeholder="03xx-xxxxxxx">
-<div id="deliveryFields"><label for="address">Full delivery address</label><textarea id="address" name="address" required rows="3" autocomplete="street-address" placeholder="House, street, area, landmark…"></textarea>
+<label for="name">Your name</label><input id="name" name="name" required maxlength="60" autocomplete="name">
+<label for="phone">Phone number</label><input id="phone" name="phone" required type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="03xx-xxxxxxx">
+<div id="deliveryFields"><label for="address">Full delivery address</label><textarea id="address" name="address" required rows="3" maxlength="300" autocomplete="street-address" placeholder="House, street, area, landmark…"></textarea>
 <p class="orderTypeNote">Restaurant: <b>Free Home Delivery</b> — please confirm your area. Cafe items hon to delivery aur charges WhatsApp par confirm honge.</p></div>
-<div id="pickupFields" hidden><div class="pickupCard"><span aria-hidden="true">📍</span><div><b>Pickup address</b><p>45-Commercial Building, Mall Road, Near Anarkali, Lahore</p></div></div>
-<label for="pickupTime">Pickup time (optional)</label><input id="pickupTime" name="pickupTime" placeholder="e.g. 8:30 PM, ya 30 minute baad">
+<div id="pickupFields" hidden><div class="pickupCard"><span aria-hidden="true">📍</span><div><b>Pickup address</b><p>45-Commercial Building, Mall Road, Near Anarkali, Lahore</p><p><a href="https://www.google.com/maps/search/?api=1&query=Fried%20Deek%2C%2045-Commercial%20Building%2C%20Mall%20Road%2C%20Near%20Anarkali%2C%20Lahore" target="_blank" rel="noopener"><b>Google Maps directions →</b></a></p></div></div>
+<label for="pickupTime">Pickup time (optional)</label><input id="pickupTime" name="pickupTime" maxlength="60" placeholder="e.g. 8:30 PM, ya 30 minute baad">
 <p class="orderTypeNote">Order kab ready hoga, restaurant / cafe WhatsApp par confirm karega.</p></div>
-<label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="2" placeholder="Spicy kam, drink flavour, landmark…"></textarea>
+<label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="2" maxlength="300" placeholder="Spicy kam, drink flavour, landmark…"></textarea>
 <fieldset class="destBox"><legend>Order kahan bhejein? · Send order to</legend>
 <label class="destOpt"><input type="radio" name="dest" value="restaurant" checked><span><b>Fried Deek</b><small>Restaurant WhatsApp · 0308-1112238</small></span></label>
 <label class="destOpt cafe"><input type="radio" name="dest" value="cafe"><span><b>Fredez Cafe</b><small>Cafe WhatsApp · 0301-4112444</small></span></label>
 <p class="destNote" id="destNote"></p></fieldset>
-<p id="paymentNote"><b>Payment:</b> Cash on Delivery (cafe items: please confirm on WhatsApp)</p><button class="btn green" id="orderBtn" type="submit" style="justify-content:center">Order on WhatsApp →</button>
+<div id="formError" class="notice" role="alert" hidden></div><p id="paymentNote"><b>Payment:</b> Cash on Delivery (cafe items: please confirm on WhatsApp)</p><button class="btn green" id="orderBtn" type="submit" style="justify-content:center">Order on WhatsApp →</button>
 <p><small>Pressing this opens WhatsApp with your complete order written for you. Nothing is charged online.</small></p></div></form></div></section>
 <div id="success" aria-hidden="true"><div class="successCard"><div class="successTick">✓</div><h2>Order ready!</h2><p>WhatsApp khul raha hai — bas <b>Send</b> dabayein. 🍔</p></div></div>''')
 
@@ -281,7 +287,7 @@ page('404.html','Page Not Found | Fried Deek','This Fried Deek page could not be
  '<section><div class="wrap"><h1>404 — <em>still hungry?</em></h1><p class="lead">That page is not on the menu.</p><div class="btns"><a class="btn" href="menu.html">See the real menu</a><a class="btn ghost" href="index.html">Home</a></div></div></section>')
 
 cafe_count = build_cafe(R, cafe)
-pages = ['','menu.html','deals.html','cafe.html','about.html','reviews.html','contact.html','checkout.html']
+pages = ['','menu.html','deals.html','cafe.html','about.html','reviews.html','contact.html']  # checkout is noindex
 (R/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(f'<url><loc>{BASE}/{p}</loc></url>' for p in pages) + '\n</urlset>\n')
 (R/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 print(len(allitems), 'items', [(c['name'], len(c['items'])) for c in cats])

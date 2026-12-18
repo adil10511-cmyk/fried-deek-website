@@ -14,6 +14,7 @@ REST_WA = 'https://wa.me/923081112238'      # restaurant WhatsApp
 IG_REST = 'https://www.instagram.com/frieddeek'
 IG_CAFE = 'https://www.instagram.com/fredezcafe'
 FB = 'https://www.facebook.com/share/1JJBD2idUE/'
+MAPS = 'https://www.google.com/maps/search/?api=1&query=Fried%20Deek%2C%2045-Commercial%20Building%2C%20Mall%20Road%2C%20Near%20Anarkali%2C%20Lahore'
 
 _IG = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
        'stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/>'
@@ -153,6 +154,7 @@ def build_cafe(R, cafe):
                      ('brownie', 'Brownies'), ('cheesecake', 'NY Cheese Cake')])
     doc = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{BASE}/cafe.html">
+<noscript><style>#loader{{display:none!important}}.reveal{{opacity:1!important;transform:none!important}}</style></noscript>
 <meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{BASE}/cafe.html"><meta property="og:image" content="{BASE}/images/cafe/hero-coffee.svg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#241408">
 <link rel="icon" href="cafe-favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -191,7 +193,7 @@ and pastry still warm from the counter. Come for a cup, stay for the moment.</p>
 <div class="sectionHead"><div class="eyebrow">The Fredez Menu</div><h2>Poured, whisked <em>&amp; baked</em></h2>
 <p class="lead">Prices exactly as printed on the cafe menu. Flavoured lattes come hot, or iced in Medium and Large —
 labelled clearly so your cart always has the right cup. Cafe and restaurant items can share one cart.</p></div>
-<input class="search" id="menuSearch" type="search" placeholder="Search spanish, matcha, donut, mojito…" aria-label="Search the cafe menu">
+<input class="search" id="menuSearch" type="search" placeholder="Search spanish, matcha, donut, mojito…" aria-label="Search the cafe menu"><div id="searchEmpty" class="notice" hidden>Is naam se koi cafe item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>
 {menu}
 <div class="btns centre"><a class="btn" href="checkout.html?dest=cafe">Checkout · send to the cafe</a>
 <a class="btn ghost" href="menu.html">Add Fried Deek food too</a></div>
@@ -214,7 +216,7 @@ crunch; the cafe brings the calm. Same address, same care, a slower pace.</p>
 <div class="sectionHead"><div class="eyebrow">Location &amp; Contact</div><h2>Find your <em>quiet corner</em></h2></div>
 <div class="grid infoGrid">
 <div class="card reveal"><div class="cardBody"><h3>Visit us</h3><p>{ADDRESS}</p>
-<p>Please call or WhatsApp to confirm today's timings — we would rather tell you the real hours than print a guess.</p></div></div>
+<p>Please call or WhatsApp to confirm today's timings — we would rather tell you the real hours than print a guess.</p><a class="btn ghost" href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
 <div class="card reveal"><div class="cardBody"><h3>Cafe orders &amp; chat</h3><p class="bigNumber">0301-4112444</p>
 <p>Cafe WhatsApp and cell. Restaurant: 0308-1112238 · Landline 042-37244411.</p>
 <div class="btns"><a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!" target="_blank" rel="noopener">WhatsApp the cafe</a>
@@ -229,7 +231,7 @@ crunch; the cafe brings the calm. Same address, same care, a slower pace.</p>
 <div><h3>Fried Deek</h3><a href="index.html">← Back to Restaurant</a><a href="menu.html">Restaurant menu</a>
 <a href="{CAFE_WA}" target="_blank" rel="noopener">Cafe WhatsApp: 0301-4112444</a>
 <a href="{REST_WA}" target="_blank" rel="noopener">Restaurant: 0308-1112238</a><a href="tel:+924237244411">Call: 042-37244411</a></div></div>
-<div class="wrap"><p>© Fredez Cafe · A Project by Fried Deek. Prices taken from the cafe menu; please confirm availability and timings on WhatsApp. Website by Adil — portfolio project.</p></div></footer>
+<div class="wrap"><p>© Fredez Cafe · A Project by Fried Deek. Prices taken from the cafe menu; please confirm availability and timings on WhatsApp. Website by Adil — portfolio project.</p><p><small>Food and drink images are illustrative.</small></p></div></footer>
 {CHAT}<script src="assets/menu-data.js"></script><script src="assets/app.js"></script><script src="assets/cafe.js"></script></body></html>'''
     (R / 'cafe.html').write_text(doc)
     return sum(len(c['items']) for c in cats)

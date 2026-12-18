@@ -347,3 +347,22 @@ footer .cafeLogo{display:inline-flex}
  #waFab{width:52px;height:52px;right:auto;bottom:auto}
  #cafePanel{left:0;right:0}}
 @media(prefers-reduced-motion:reduce){#waFab{animation:none!important}}
+
+/* ===== QA fixes 2026-12-18 =====
+   Cafe header is 75px (74 nav + border); <=640 .siteSwitch adds ~49px = 124px,
+   so the sticky category bar and anchor offsets must clear all of it. */
+.cats{top:var(--header-h,75px)}
+[data-cat-section],#cafe-menu,#about,#gallery,#visit{scroll-margin-top:calc(var(--header-h,75px) + 76px)}
+@media(max-width:900px){header .nav>nav{top:100%}.cats{top:var(--header-h,75px)}}
+@media(max-width:640px){.cats{top:var(--header-h,125px)}
+ [data-cat-section],#cafe-menu,#about,#gallery,#visit{scroll-margin-top:calc(var(--header-h,125px) + 76px)}}
+#loader{animation:loaderFailsafe .45s ease 3s forwards}
+@keyframes loaderFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+.toast{max-width:calc(100vw - 32px);text-align:center}
+.search{font-size:16px}
+@media(max-width:640px){input,textarea,select{font-size:16px}}
+.notice{background:rgba(247,234,217,.06);border:1px solid var(--line);color:var(--cream);
+ border-left:2px solid var(--caramel);border-radius:14px;padding:18px}
+#searchEmpty{margin-top:18px}
+#searchEmpty button{background:none;border:0;color:inherit;font:inherit;font-weight:900;
+ text-decoration:underline;cursor:pointer;padding:0}

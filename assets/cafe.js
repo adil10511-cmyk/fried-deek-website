@@ -93,7 +93,7 @@ function parseCafeItems(raw){
   .filter((a,n,arr)=>a[0]&&arr.findIndex(b=>b[0]===a[0])===n);
  const segments=String(raw).toLowerCase()
   .split(/[,;+&]|\b(?:aur|and|phir|plus|ke saath|ke sath|saath mein)\b/);
- const found=[],ambiguous=[],unknown=[];
+ const found=[],ambiguous=[],ambiguousDetails=[],unknown=[];
  for(const segRaw of segments){
   const seg=cnorm(segRaw); if(!seg)continue;
   const padded=" "+seg+" ",hits=[];
@@ -128,10 +128,19 @@ function parseCafeItems(raw){
         (!["donut","brownie","eclair"].includes(key)||x.id.includes(key))))return false}
    if(seen.has(h.id))return false; seen.add(h.id);
    return true});
+  const locals=localTexts(seg,strict);
   strict.forEach((h,n)=>{
    const before=seg.slice(n?strict[n-1].end:0,h.start);
    const after=seg.slice(h.end,strict[n+1]?strict[n+1].start:seg.length);
-   const local=(before+" "+after).trim();
+   const local=locals[n];
+   let qty=1,qtySpecified=false;
+   const xm=after.match(/\bx\s?(\d{1,2})\b/);
+   if(xm){qty=+xm[1];qtySpecified=true}
+   else{const words=before.trim().split(/\s+/).filter(Boolean);
+    for(let k=words.length-1;k>=0;k--){
+     if(QTY[words[k]]){qty=QTY[words[k]];qtySpecified=true;break}
+     if(/^\d{1,2}$/.test(words[k])&&+words[k]>0&&+words[k]<=50){qty=+words[k];qtySpecified=true;break}
+     if(words.length-k>3)break}}
    let id=h.id;
    if(id.startsWith("AMBIG:")){
     const key=id.slice(6);
@@ -139,33 +148,22 @@ function parseCafeItems(raw){
      /* sizes exist only on iced lattes, so medium/large is unambiguous */
      if(/\b(iced|ice|cold|thanda|thandi|medium|large)\b/.test(local))id="cafe-"+key+"-latte-iced";
      else if(/\b(hot|garam)\b/.test(local))id="cafe-"+key+"-latte-hot";
-     else{ambiguous.push(key);return}}
+     else{ambiguous.push(key);ambiguousDetails.push({key,qty,qtySpecified,local});return}}
     else if(key==="peach"&&/\btea\b/.test(local))id="cafe-peach-iced-tea";
     else if(key==="peach"&&/\bmojito\b/.test(local))id="cafe-peach-mojito";
     else if(key==="latte"&&/\b(iced|ice|cold|thanda|thandi)\b/.test(local))id="cafe-iced-latte";
     else if(key==="latte"&&/\b(hot|garam)\b/.test(local))id="cafe-cafe-latte";
-    else{ambiguous.push(key);return}}
+    else{ambiguous.push(key);ambiguousDetails.push({key,qty,qtySpecified,local});return}}
    const it=byId(id); if(!it)return;
-   let qty=1;
-   const xm=after.match(/\bx\s?(\d{1,2})\b/);
-   if(xm)qty=+xm[1];
-   else{const words=before.trim().split(/\s+/).filter(Boolean);
-    for(let k=words.length-1;k>=0;k--){
-     if(QTY[words[k]]){qty=QTY[words[k]];break}
-     if(/^\d{1,2}$/.test(words[k])&&+words[k]>0&&+words[k]<=50){qty=+words[k];break}
-     if(words.length-k>3)break}}
-   let v=0;
-   it.variants.forEach((va,idx)=>{
-    const label=cnorm(va[0]);
-    if(label&&(" "+local+" ").includes(" "+label+" "))v=idx;
-    else if(/large/.test(label)&&/\b(large|bara|bari|big)\b/.test(local))v=idx});
+   const {v,specified:vSpecified}=pickVariant(it,local);
    const dup=found.find(f=>f.it.id===it.id&&f.v===v);
-   dup?dup.qty+=qty:found.push({it,v,qty,generic:h.generic})});
+   if(dup){dup.qty+=qty;dup.qtySpecified=dup.qtySpecified||qtySpecified}
+   else found.push({it,v,qty,generic:h.generic,alias:h.alias,vSpecified,qtySpecified})});
   let rest=seg; [...picked].sort((a,b)=>b.start-a.start)
    .forEach(h=>{rest=rest.slice(0,h.start)+" "+rest.slice(h.end)});
   const left=rest.split(/\s+/).filter(w=>w.length>2&&!CAFE_STOP.has(w)&&!/^\d+$/.test(w)&&!/^x\d+$/.test(w));
   if(left.length)unknown.push(left.join(" "))}
- return {found,ambiguous:[...new Set(ambiguous)],unknown}}
+ return {found,ambiguous:[...new Set(ambiguous)],ambiguousDetails,unknown}}
 
 const CR=(text,items2=[],chips=null,links=null)=>({text,items:items2.filter(Boolean).slice(0,8),chips,links});
 const CCHIPS={
@@ -211,7 +209,10 @@ function cafeRemoveReply(raw){
  const parsed=parseCafeItems(raw),found=[...parsed.found],askKeys=[];
  for(const key of parsed.ambiguous){
   const inCart=[...new Set(ambigItems(key).filter(i=>cart.some(c=>c.id===i.id)).map(i=>i.id))];
-  if(inCart.length===1)found.push({it:byId(inCart[0]),v:0,qty:1});
+  if(inCart.length===1){const it=byId(inCart[0]);
+   const d=(parsed.ambiguousDetails||[]).find(x=>x.key===key)||{};
+   const pv=pickVariant(it,d.local||"");
+   found.push({it,v:pv.v,vSpecified:pv.specified,qty:d.qty||1,qtySpecified:!!d.qtySpecified})}
   else if(inCart.length>1)askKeys.push(key)}
  if(askKeys.length&&!found.length)return ambigReply(askKeys,"Cart mein is ki ek se zyada types hain — konsi hataun?");
  if(!found.length)return parsed.ambiguous.length
@@ -221,9 +222,9 @@ function cafeRemoveReply(raw){
  for(const f of found){
   let lines=cart.filter(c=>c.id===f.it.id);
   if(!lines.length&&f.generic)lines=cart.filter(c=>(byId(c.id)||{}).catId===f.it.catId&&isCafeId(c.id));
-  if(!lines.length){notIn.push(f.it.name);continue}
-  lines.forEach(c=>{const i=byId(c.id);removed.push(c.qty+" x "+i.name+" ("+i.variants[c.v][0]+")")});
-  const keys=lines.map(cartKey); cart=cart.filter(c=>!keys.includes(cartKey(c)))}
+  if(f.vSpecified&&lines.some(c=>c.id===f.it.id))lines=lines.filter(c=>c.id!==f.it.id||c.v===f.v);
+  if(!lines.length){notIn.push(f.it.name+(f.vSpecified?" ("+f.it.variants[f.v][0]+")":""));continue}
+  removed.push(...removeLinesQty(lines,f.qty,f.qtySpecified))}
  if(removed.length){save();renderCart()}
  let text=removed.length?"Remove kar diya:\n"+removed.map(x=>"• "+x).join("\n"):"";
  if(notIn.length)text+=(text?"\n\n":"")+notIn.join(", ")+" cart mein tha hi nahi, is liye kuch nahi hataya.";
@@ -233,13 +234,19 @@ function cafeRemoveReply(raw){
 function cafeAnswer(raw){
  const q=cnorm(raw),all=cafeItems();
  const inCat=(...ids)=>all.filter(i=>ids.includes(i.catId));
- if(/\b(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28)
+ if(/\b(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28
+    &&!/(\badd\b|daal|cart|hata|remove|menu|price|chahiye|order|dikhao|address)/.test(q))
   return CR("Wa Alaikum Assalam! Fredez Cafe mein khush aamdeed — a little coffee, a lot of happiness.\nHot coffee, iced latte, matcha ya kuch meetha?",[],CCHIPS.home);
  if(CAFE_CTX.pendingClear){
+  const decision=pendingClearDecision(q);
   CAFE_CTX.pendingClear=false;
-  if(/(haan|han|yes|clear|kar do|sure|ok)/.test(q)&&!/(nahi|nahin|no|rehne)/.test(q)){
-   clearCart();return CR("Cart clear ho gayi. Nayi cup se shuru karte hain?",[],CCHIPS.home)}
-  return CR("Theek hai, cart waisi hi rehne di. Total: "+rs(cartTotal())+".",[],CCHIPS.cart)}
+  if(decision==="yes"){clearCart();return CR("Cart clear ho gayi. Nayi cup se shuru karte hain?",[],CCHIPS.home)}
+  if(decision==="no")return CR("Theek hai, cart waisi hi rehne di. Total: "+rs(cartTotal())+".",[],CCHIPS.cart)
+  /* neither yes nor no: cart stays, the new request is answered below */}
+ if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q))
+  return CR("Samajh gaya — maine kuch add ya clear nahi kiya, cart waisi hi hai"+
+   (cart.length?" (Total: "+rs(cartTotal())+")":" (khaali hai)")+
+   ". Jo chahiye woh naam likh kar bata dein.",[],cart.length?CCHIPS.cart:CCHIPS.home);
  if(/(cart clear|clear cart|cart khali|khali kar|sab hata|cart empty|cart saaf)/.test(q)){
   if(!cart.length)return CR("Cart pehle se khaali hai.",[byId("cafe-cafe-latte")],CCHIPS.home);
   CAFE_CTX.pendingClear=true;
@@ -267,7 +274,7 @@ function cafeAnswer(raw){
    [],CCHIPS.home,[["WhatsApp the cafe","https://wa.me/923014112444"]]);
  if(/(hata|remove|nikaal|nikal|delete|cancel kar)/.test(q)&&!/(sab|sara|sari)/.test(q)){
   const rm=cafeRemoveReply(raw); if(rm)return rm}
- if(/(add|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa do|order kar do)/.test(q)
+ if(/(\badd\b|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa do|order kar do)/.test(q)
     ||(/(chahiye|chaiye)/.test(q)&&(()=>{const z=parseCafeItems(raw);return z.found.length||z.ambiguous.length})())){
   const r=cafeAddReply(raw); if(r)return r}
  if(/(cart|basket|mera order|total kitna|kitna hua|bill)/.test(q))return cafeCartSummary();

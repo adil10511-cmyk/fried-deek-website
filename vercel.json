@@ -1,1 +1,11 @@
-{"cleanUrls":false,"headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"}]}]}
+{"cleanUrls":false,
+ "redirects":[
+  {"source":"/home","destination":"/","permanent":false},
+  {"source":"/menu","destination":"/menu.html","permanent":false},
+  {"source":"/cafe","destination":"/cafe.html","permanent":false},
+  {"source":"/deals","destination":"/deals.html","permanent":false},
+  {"source":"/about","destination":"/about.html","permanent":false},
+  {"source":"/reviews","destination":"/reviews.html","permanent":false},
+  {"source":"/contact","destination":"/contact.html","permanent":false},
+  {"source":"/checkout","destination":"/checkout.html","permanent":false}],
+ "headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"}]}]}

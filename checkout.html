@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Order Online | Fried Deek Checkout</title><meta name="description" content="Complete your Fried Deek order and send it directly on WhatsApp. Cash on Delivery and free home delivery."><link rel="canonical" href="https://fried-deek-website.vercel.app/checkout.html">
+<title>Order Online | Fried Deek Checkout</title><meta name="description" content="Complete your Fried Deek order and send it directly on WhatsApp. Cash on Delivery and free home delivery."><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://fried-deek-website.vercel.app/checkout.html">
+<noscript><style>#loader{display:none!important}.reveal{opacity:1!important;transform:none!important}</style></noscript>
 <meta property="og:type" content="website"><meta property="og:title" content="Order Online | Fried Deek Checkout"><meta property="og:description" content="Complete your Fried Deek order and send it directly on WhatsApp. Cash on Delivery and free home delivery."><meta property="og:url" content="https://fried-deek-website.vercel.app/checkout.html"><meta property="og:image" content="https://fried-deek-website.vercel.app/images/photos/hero.svg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#16100c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,25 +28,25 @@
 <label class="orderTypeOpt picked"><input type="radio" name="orderType" value="delivery" checked><span class="orderTypeIcon" aria-hidden="true">🛵</span><span><b>Home Delivery</b><small>Ghar par bhejein</small></span></label>
 <label class="orderTypeOpt"><input type="radio" name="orderType" value="pickup"><span class="orderTypeIcon" aria-hidden="true">🛍️</span><span><b>Pickup</b><small>Khud aa kar lein</small></span></label>
 </div></fieldset>
-<label for="name">Your name</label><input id="name" name="name" required autocomplete="name">
-<label for="phone">Phone number</label><input id="phone" name="phone" required type="tel" autocomplete="tel" placeholder="03xx-xxxxxxx">
-<div id="deliveryFields"><label for="address">Full delivery address</label><textarea id="address" name="address" required rows="3" autocomplete="street-address" placeholder="House, street, area, landmark…"></textarea>
+<label for="name">Your name</label><input id="name" name="name" required maxlength="60" autocomplete="name">
+<label for="phone">Phone number</label><input id="phone" name="phone" required type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="03xx-xxxxxxx">
+<div id="deliveryFields"><label for="address">Full delivery address</label><textarea id="address" name="address" required rows="3" maxlength="300" autocomplete="street-address" placeholder="House, street, area, landmark…"></textarea>
 <p class="orderTypeNote">Restaurant: <b>Free Home Delivery</b> — please confirm your area. Cafe items hon to delivery aur charges WhatsApp par confirm honge.</p></div>
-<div id="pickupFields" hidden><div class="pickupCard"><span aria-hidden="true">📍</span><div><b>Pickup address</b><p>45-Commercial Building, Mall Road, Near Anarkali, Lahore</p></div></div>
-<label for="pickupTime">Pickup time (optional)</label><input id="pickupTime" name="pickupTime" placeholder="e.g. 8:30 PM, ya 30 minute baad">
+<div id="pickupFields" hidden><div class="pickupCard"><span aria-hidden="true">📍</span><div><b>Pickup address</b><p>45-Commercial Building, Mall Road, Near Anarkali, Lahore</p><p><a href="https://www.google.com/maps/search/?api=1&query=Fried%20Deek%2C%2045-Commercial%20Building%2C%20Mall%20Road%2C%20Near%20Anarkali%2C%20Lahore" target="_blank" rel="noopener"><b>Google Maps directions →</b></a></p></div></div>
+<label for="pickupTime">Pickup time (optional)</label><input id="pickupTime" name="pickupTime" maxlength="60" placeholder="e.g. 8:30 PM, ya 30 minute baad">
 <p class="orderTypeNote">Order kab ready hoga, restaurant / cafe WhatsApp par confirm karega.</p></div>
-<label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="2" placeholder="Spicy kam, drink flavour, landmark…"></textarea>
+<label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="2" maxlength="300" placeholder="Spicy kam, drink flavour, landmark…"></textarea>
 <fieldset class="destBox"><legend>Order kahan bhejein? · Send order to</legend>
 <label class="destOpt"><input type="radio" name="dest" value="restaurant" checked><span><b>Fried Deek</b><small>Restaurant WhatsApp · 0308-1112238</small></span></label>
 <label class="destOpt cafe"><input type="radio" name="dest" value="cafe"><span><b>Fredez Cafe</b><small>Cafe WhatsApp · 0301-4112444</small></span></label>
 <p class="destNote" id="destNote"></p></fieldset>
-<p id="paymentNote"><b>Payment:</b> Cash on Delivery (cafe items: please confirm on WhatsApp)</p><button class="btn green" id="orderBtn" type="submit" style="justify-content:center">Order on WhatsApp →</button>
+<div id="formError" class="notice" role="alert" hidden></div><p id="paymentNote"><b>Payment:</b> Cash on Delivery (cafe items: please confirm on WhatsApp)</p><button class="btn green" id="orderBtn" type="submit" style="justify-content:center">Order on WhatsApp →</button>
 <p><small>Pressing this opens WhatsApp with your complete order written for you. Nothing is charged online.</small></p></div></form></div></section>
 <div id="success" aria-hidden="true"><div class="successCard"><div class="successTick">✓</div><h2>Order ready!</h2><p>WhatsApp khul raha hai — bas <b>Send</b> dabayein. 🍔</p></div></div></main>
 <footer><div class="wrap cols"><div><a class="logo" href="index.html">Fri<b>e</b>d <span>Deek</span></a><p>Premium Quality Foods. Flavor on your terms — burgers, pizza, pratha wraps, wings, pasta and free home delivery.</p><p>Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore</p><div class="socials"><a class="social" href="https://www.instagram.com/frieddeek" target="_blank" rel="noopener" aria-label="Instagram · @frieddeek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg><span>Instagram · @frieddeek</span></a><a class="social" href="https://www.facebook.com/share/1JJBD2idUE/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4.5h-3c-2.2 0-4 1.8-4 4V11H7v3.5h3V21h3.5v-6.5h3l.5-3.5h-3.5V8.7c0-.4.3-.7.5-.7z"/></svg><span>Facebook</span></a></div></div>
 <div><h3>Explore</h3><a href="menu.html">Full Menu</a><a href="deals.html">Meals &amp; Combos</a><a href="cafe.html">Fredez Cafe</a><a href="about.html">About</a><a href="reviews.html">Reviews</a><a href="checkout.html">Order Online</a></div>
-<div><h3>Order</h3><a href="https://wa.me/923081112238" target="_blank" rel="noopener">WhatsApp: 0308-1112238</a><a href="tel:+924237244411">Call: 042-37244411</a><a href="contact.html">Contact us</a></div></div>
-<div class="wrap"><p>© Fried Deek. Prices taken from the restaurant menu; please confirm availability on WhatsApp. Website by Adil — portfolio project.</p></div></footer>
+<div><h3>Order</h3><a href="https://wa.me/923081112238" target="_blank" rel="noopener">WhatsApp: 0308-1112238</a><a href="tel:+923081112238">Call mobile: 0308-1112238</a><a href="tel:+924237244411">Landline: 042-37244411</a><a href="https://www.google.com/maps/search/?api=1&query=Fried%20Deek%2C%2045-Commercial%20Building%2C%20Mall%20Road%2C%20Near%20Anarkali%2C%20Lahore" target="_blank" rel="noopener">Google Maps directions</a><a href="contact.html">Contact us</a></div></div>
+<div class="wrap"><p>© Fried Deek. Prices taken from the restaurant menu; please confirm availability on WhatsApp. Website by Adil — portfolio project.</p><p><small>Food images are illustrative.</small></p></div></footer>
 <div id="botWrap">
 <a id="cafePill" href="cafe.html" data-cafe-go aria-label="Open Fredez Cafe"><span class="cafePillSteam" aria-hidden="true"><i></i><i></i><i></i></span><span class="cafePillCup"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 20h24v7c0 7-5 11-12 11S10 34 10 27z"/><path d="M34 22h3a6 6 0 0 1 0 12h-4"/><path d="M8 43h28"/></svg></span><span class="cafePillText"><b>Fredez Cafe</b><small>coffee · matcha · desserts</small></span></a>
 <button id="botFab" aria-label="Chat with Deeky, the Fried Deek burger assistant">
@@ -100,5 +101,5 @@
 <span class="chatActions"><button id="chatClear" title="Clear chat" aria-label="Clear chat">↺</button><button id="chatClose" aria-label="Minimize chat">—</button></span></div>
 <div id="chatLog" aria-live="polite"></div><div class="chips" id="chatChips"></div>
 <form class="chatForm" id="chatForm"><input id="chatInput" placeholder="Ask Deeky… 500 ke andar kya hai?" autocomplete="off" aria-label="Message Deeky"><button aria-label="Send message">➤</button></form>
-<div class="chatFoot">Menu-trained assistant · Burger Deeky cafe par latka hai</div></div>
+<div class="chatFoot">Menu-trained assistant · Fried Deek WhatsApp 0308-1112238</div></div>
 <script src="assets/menu-data.js"></script><script src="assets/app.js"></script></body></html>

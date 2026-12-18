@@ -956,3 +956,32 @@ footer{padding-bottom:190px}
  .orderTypeOpt{flex-direction:column;align-items:flex-start;gap:8px;padding:13px 11px;min-height:112px}
  .orderTypeIcon{width:38px;height:38px;font-size:1.12rem}
  .orderTypeOpt b{font-size:.98rem}}
+
+/* ===== QA fixes 2026-12-18 =====
+   Header is 71px (70 nav + border); <=640 the .siteSwitch row adds ~48px,
+   so the sticky category bar must sit at 119px there, not under the header.
+   Dropdown nav anchors to the header's bottom edge at every width. */
+body{overflow-x:hidden}
+.cats{top:var(--header-h,71px)}
+[data-cat-section]{scroll-margin-top:calc(var(--header-h,71px) + 76px)}
+@media(max-width:850px){header .nav>nav{top:100%}.cats{top:var(--header-h,71px)}}
+@media(max-width:640px){.cats{top:var(--header-h,120px)}[data-cat-section]{scroll-margin-top:calc(var(--header-h,120px) + 76px)}}
+/* loader can never trap the page, even if JS fails (noscript also hides it) */
+#loader{animation:loaderFailsafe .45s ease 3s forwards}
+@keyframes loaderFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+.toast{max-width:calc(100vw - 32px);text-align:center}
+/* iOS zooms the page when a focused input is under 16px */
+.search{font-size:16px}
+@media(max-width:640px){input,textarea,select{font-size:16px}}
+/* banner dots: same look, 36px tap target */
+.promoDots{gap:2px;bottom:8px}
+.promoDot{width:36px;height:36px;padding:0;background:transparent;position:relative}
+.promoDot::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;
+ transform:translate(-50%,-50%);border-radius:999px;background:rgba(255,255,255,.32);transition:.3s}
+.promoDot.active{width:46px;background:transparent}
+.promoDot.active::after{width:34px;background:var(--gold,#ffc20e)}
+#searchEmpty{margin-top:18px}
+#searchEmpty button{background:none;border:0;color:inherit;font:inherit;font-weight:900;
+ text-decoration:underline;cursor:pointer;padding:0}
+#formError{margin:14px 0;border-left:3px solid #e2231a}
+button[disabled]{opacity:.6;cursor:wait}

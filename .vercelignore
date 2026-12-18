@@ -1,0 +1,9 @@
+# private business notes - never publish
+PRICE-PACKAGES.md
+OWNER-SCRIPT.md
+PENDING-ORDER-PANEL.md
+# local previews and unprocessed source images
+preview/
+images/*-src/
+tools/__pycache__/
+*.pyc

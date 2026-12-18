@@ -9,7 +9,23 @@ const allItems=()=>[...items(),...cafeItems()];
 const byId=id=>allItems().find(i=>i.id===id);
 const isCafeId=id=>String(id||"").startsWith("cafe-");
 const rs=n=>"Rs. "+Number(n).toLocaleString("en-PK");
-let cart=[]; try{cart=JSON.parse(localStorage.getItem("fd_cart")||"[]")}catch(e){cart=[]}
+/* corrupt / old / hand-edited fd_cart must never crash the site: keep only
+   real, orderable items, valid variants, integer qty 1-50, duplicates merged */
+function sanitiseCart(raw){
+ if(!Array.isArray(raw))return[];
+ const out=[];
+ for(const c of raw){
+  if(!c||typeof c!=="object")continue;
+  const it=byId(c.id); if(!it||it.comingSoon)continue;
+  const v=Number(c.v);
+  if(!Number.isInteger(v)||!it.variants[v]||!it.variants[v][1])continue;
+  let qty=Math.floor(Number(c.qty));
+  if(!Number.isFinite(qty)||qty<1)continue; qty=Math.min(50,qty);
+  const f=out.find(x=>x.id===it.id&&x.v===v);
+  f?f.qty=Math.min(50,f.qty+qty):out.push({id:it.id,v,qty})}
+ return out}
+let cart=[]; try{cart=sanitiseCart(JSON.parse(localStorage.getItem("fd_cart")||"[]"))}catch(e){cart=[]}
+try{localStorage.setItem("fd_cart",JSON.stringify(cart))}catch(e){}
 const save=()=>{localStorage.setItem("fd_cart",JSON.stringify(cart));renderCount()};
 function renderCount(){const n=cart.reduce((a,c)=>a+c.qty,0);document.querySelectorAll("[data-cart-count]").forEach(e=>e.textContent=n)}
 function toast(t){let e=document.querySelector(".toast");if(!e){e=document.createElement("div");e.className="toast";document.body.append(e)}e.className="toast";e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1800)}
@@ -38,9 +54,9 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("[data-add]"); if(b){const card=b.closest(".card"),sel=card&&card.querySelector(".sizeSel");
   const id=b.dataset.add,v=sel?+sel.value:+(b.dataset.variant||0);const it=byId(id);
   if(!it||it.comingSoon||!it.variants[v][1])return;
-  const found=cart.find(c=>c.id===id&&c.v===v); found?found.qty++:cart.push({id,v,qty:1}); save();
+  const found=cart.find(c=>c.id===id&&c.v===v); found?found.qty=Math.min(50,found.qty+1):cart.push({id,v,qty:1}); save();
   toast(it.name+" ("+it.variants[v][0]+") added to cart"); flyToCart(card); if(window.__deekyCelebrate)setTimeout(window.__deekyCelebrate,650); return;}
- const q=e.target.closest("[data-qty]"); if(q){const i=+q.dataset.index;cart[i].qty+=+q.dataset.qty; if(cart[i].qty<1)cart.splice(i,1); save(); renderCart();}
+ const q=e.target.closest("[data-qty]"); if(q){const i=+q.dataset.index; if(!cart[i])return; cart[i].qty=Math.min(50,cart[i].qty+ +q.dataset.qty); if(cart[i].qty<1)cart.splice(i,1); save(); renderCart();}
  const rm=e.target.closest("[data-remove]"); if(rm){removeCartLines([rm.dataset.remove]); return;}
  if(e.target.closest("[data-remove-selected]")){removeCartLines([...cartSelected]); return;}
  if(e.target.closest("[data-sel-none]")){cartSelected.clear(); renderCart(); return;}
@@ -116,14 +132,31 @@ function initCartMenus(){
   box.before(bar)}}
 /* ---- menu search + category tabs (smooth filter) ---- */
 let activeFilter="all";
-function applyFilter(){const q=(document.getElementById("menuSearch")?.value||"").toLowerCase().trim();
+/* accents, extra spaces, word order and common spellings all match:
+   "eclair" finds Éclair, "cappuccino" finds the printed Cappacino */
+function normalizeSearch(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+ .toLowerCase().replace(/\bcappuccino\b/g,"cappacino").replace(/\bcheesecake\b/g,"cheese cake")
+ .replace(/\bdoughnuts?\b/g,"donut").replace(/\bparatha\b/g,"pratha")
+ .replace(/\bkebab\b/g,"kabab").replace(/\bzingar\b/g,"zinger")
+ .replace(/\s+/g," ").trim()}
+function applyFilter(){const tokens=normalizeSearch(document.getElementById("menuSearch")?.value||"")
+   .split(" ").filter(Boolean);
+ let visible=0;
  document.querySelectorAll("[data-cat-section]").forEach(sec=>{
   const showCat=activeFilter==="all"||sec.dataset.catSection===activeFilter; let any=false;
-  sec.querySelectorAll("[data-search]").forEach(c=>{const ok=showCat&&c.dataset.search.includes(q);
-   c.style.display=ok?"":"none"; if(ok){any=true;c.classList.add("in")}});
-  sec.classList.toggle("sectionOut",!any); if(any){sec.classList.remove("popIn");void sec.offsetWidth;sec.classList.add("popIn")}})}
+  sec.querySelectorAll("[data-search]").forEach(c=>{
+   if(c._searchText===undefined)c._searchText=normalizeSearch(c.dataset.search);
+   const ok=showCat&&tokens.every(w=>c._searchText.includes(w));
+   c.style.display=ok?"":"none"; if(ok){any=true;visible++;c.classList.add("in")}});
+  sec.classList.toggle("sectionOut",!any); if(any){sec.classList.remove("popIn");void sec.offsetWidth;sec.classList.add("popIn")}});
+ const empty=document.getElementById("searchEmpty");
+ if(empty)empty.hidden=visible>0}
 const search=document.getElementById("menuSearch");
 if(search)search.addEventListener("input",applyFilter);
+document.getElementById("searchClear")?.addEventListener("click",()=>{
+ if(search)search.value=""; activeFilter="all";
+ document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x.dataset.filter==="all"));
+ applyFilter()});
 document.querySelectorAll("[data-filter]").forEach(t=>t.addEventListener("click",()=>{
  document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("active"));
  t.classList.add("active"); activeFilter=t.dataset.filter; applyFilter();}));
@@ -162,8 +195,12 @@ function syncDestination(){
   ? "Order kahan bhejna hai, aap khud chunein."
   : hasCafe&&hasFood
    ? "Mixed cart hai (cafe + restaurant) \u2014 pura order ek hi WhatsApp par jayega: "+d.name+" "+d.display+". Badalna ho to upar doosra option chunein."
-   : hasCafe ? "Cafe items hain, is liye Fredez Cafe ("+DESTINATIONS.cafe.display+") pehle se chuna hua hai."
-   : "Restaurant items hain, is liye Fried Deek ("+DESTINATIONS.restaurant.display+") pehle se chuna hua hai.";
+   : hasCafe ? (d.key==="cafe"
+      ? "Cafe items hain, is liye Fredez Cafe ("+d.display+") chuna hua hai."
+      : "Cafe items hain, lekin aapne "+d.name+" ("+d.display+") chuna hai — pura order wahin jayega.")
+   : (d.key==="restaurant"
+      ? "Restaurant items hain, is liye Fried Deek ("+d.display+") chuna hua hai."
+      : "Restaurant items hain, lekin aapne "+d.name+" ("+d.display+") chuna hai — pura order wahin jayega.");
  const btn=document.getElementById("orderBtn");
  if(btn)btn.textContent="Order on WhatsApp \u2192 "+d.name+" "+d.display}
 document.addEventListener("change",e=>{
@@ -220,8 +257,8 @@ function orderMessage(details,destKey,lines){
   : cafe.length
    ? "Please confirm delivery, any charges and timings."
    : "Delivery: Free Home Delivery (as advertised \u2014 please confirm my area)";
- const payment=cafe.length?"Payment: Cash (please confirm)"
-  : pickup?"Payment: Cash at Pickup":"Payment: Cash on Delivery";
+ const payment=(pickup?"Payment: Cash at Pickup":"Payment: Cash on Delivery")+
+  (cafe.length?" (please confirm)":"");
  return ["Assalam-o-Alaikum "+d.name+"! I want to place an order"+
    (cafe.length&&food.length?" (Fredez Cafe + Fried Deek)":"")+":",
   "ORDER TYPE: "+(pickup?"PICKUP":"HOME DELIVERY"),"",
@@ -234,17 +271,45 @@ function orderMessage(details,destKey,lines){
 function orderWhatsAppUrl(details,destKey,lines){
  const d=DESTINATIONS[destKey]||DESTINATIONS[defaultDestination(lines)];
  return "https://wa.me/"+d.wa+"?text="+encodeURIComponent(orderMessage(details,d.key,lines))}
+/* tolerant Pakistani phone: 03xx-xxxxxxx, +92 3xx xxxxxxx, or a landline
+   like 042-37244411. Letters and short numbers are rejected. */
+function validPakistaniPhone(raw){
+ const p=String(raw||"").replace(/[\s\-()]/g,"");
+ return /^(\+92|92|0)?(3\d{9}|[2-9]\d{8,9})$/.test(p)}
+function validateOrder(d,lines){
+ d=d||{}; lines=lines||cart;
+ const clean={name:String(d.name||"").trim().slice(0,60),
+  phone:String(d.phone||"").trim(),address:String(d.address||"").trim().slice(0,300),
+  pickupTime:String(d.pickupTime||"").trim().slice(0,60),
+  notes:String(d.notes||"").trim().slice(0,300),
+  orderType:d.orderType==="pickup"?"pickup":"delivery"};
+ const bad=(field,message)=>({ok:false,field,message,details:clean});
+ if(!lines.length)return bad(null,"Cart khaali hai — pehle menu se kuch add karein.");
+ if(clean.name.length<2)return bad("name","Apna naam likhein (kam se kam 2 letters).");
+ if(!validPakistaniPhone(clean.phone))
+  return bad("phone","Phone number theek likhein, masalan 0308-1112238 ya +92 308 1112238.");
+ if(clean.orderType==="delivery"&&clean.address.length<8)
+  return bad("address","Delivery ka pura address likhein — house, street, area.");
+ return {ok:true,details:clean}}
 const form=document.getElementById("orderForm");
-if(form)form.addEventListener("submit",e=>{e.preventDefault(); if(!cart.length){toast("Cart is empty");return}
- const f=new FormData(form);
- const type=chosenOrderType();
- const url=orderWhatsAppUrl({name:f.get("name"),phone:f.get("phone"),orderType:type,
+if(form)form.addEventListener("submit",e=>{e.preventDefault();
+ const btn=document.getElementById("orderBtn"),err=document.getElementById("formError");
+ if(btn&&btn.disabled)return;                 /* double-tap cannot send twice */
+ const f=new FormData(form),type=chosenOrderType();
+ const check=validateOrder({name:f.get("name"),phone:f.get("phone"),orderType:type,
   address:type==="delivery"?f.get("address"):"",
-  pickupTime:type==="pickup"?(f.get("pickupTime")||"").trim():"",
-  notes:f.get("notes")},chosenDestination());
+  pickupTime:type==="pickup"?f.get("pickupTime"):"",notes:f.get("notes")});
+ if(!check.ok){
+  if(err){err.textContent=check.message;err.hidden=false}
+  toast(check.message);
+  if(check.field)document.getElementById(check.field)?.focus();
+  return}
+ if(err)err.hidden=true;
+ if(btn)btn.disabled=true;
+ const url=orderWhatsAppUrl(check.details,chosenDestination());
  const ok=document.getElementById("success"); if(ok)ok.classList.add("show");
  setTimeout(()=>{window.open(url,"_blank");
-  setTimeout(()=>ok&&ok.classList.remove("show"),1600)},650);});
+  setTimeout(()=>{ok&&ok.classList.remove("show"); if(btn)btn.disabled=false},1600)},650);});
 
 /* ---- Deeky Pro: professional menu-trained assistant (no external AI API) ----
    Intents in English + Roman Urdu, fuzzy spelling, budget, compare, mood
@@ -254,13 +319,71 @@ const FIX={zingar:"zinger",zngr:"zinger",piza:"pizza",pizz:"pizza",burgar:"burge
  frys:"fries",wngs:"wings",kabab:"kabab",kebab:"kabab",malie:"malai",cown:"crown",crwon:"crown",
  sandwitch:"sandwich",psta:"pasta",alfraido:"alfredo",nugget:"nuggets",comboo:"combo",sastta:"sasta",
  mehnga:"mehenga",prce:"price",qeemat:"price",qemat:"price",daam:"price",delevry:"delivery"};
-const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/)
+const norm=s=>String(s).toLowerCase().replace(/(\d),(?=\d)/g,"$1").replace(/[^a-z0-9 ]/g," ").split(/\s+/)
  .map(w=>FIX[w]||w).join(" ").replace(/\s+/g," ").trim();
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;
  let p=[...Array(n+1).keys()];
  for(let i=1;i<=m;i++){const c=[i];
   for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}
  return p[n]}
+/* ---- shared bot safety (Deeky + Fredez) ---- */
+function isNegated(q){return /\b(nahi|nahin|na)\s+(chahiye|chaiye|chahye|karo|karna|daalo|dalo|add)\b/.test(q)
+ ||/\b(add|daal|dal|cart|order|shamil|clear)\s+(mat|nahi|nahin|na)\b/.test(q)
+ ||/\bmat\s+(karo|karna|daalo|dalo|dal|add|bhejo)\b/.test(q)
+ ||/\b(dont|don t|do not|never|no)\s+(add|order|put|clear)\b/.test(q)
+ ||/\bnahi chahiye\b/.test(q)}
+/* word boundaries matter: "look" is not "ok". Neither yes nor no -> null,
+   and the caller then answers the new request instead of swallowing it. */
+function pendingClearDecision(q){
+ if(/\b(nahi|nahin|no|rehne|cancel|mat)\b/.test(q))return "no";
+ if(/\b(haan|han|yes|clear|sure|ok|okay)\b/.test(q)||/\bkar do\b/.test(q))return "yes";
+ return null}
+const SIZE_WORDS=new Set("small regular large medium bara bari big chhota chota chhoti mayo double single".split(" "));
+function canUseSize(it,word){
+ if(!it)return true;                          /* ambiguous cafe mention */
+ const w={bara:"large",bari:"large",big:"large",chhota:"small",chota:"small",chhoti:"small"}[word]||word;
+ return it.variants.some(v=>norm(v[0]).split(" ").includes(w))}
+/* A size word BETWEEN two items belongs to one of them, never both:
+   "crown crust large fries" = large Crown, regular fries;
+   "small chicken tikka large fries" = tikka already sized, so large fries. */
+function localTexts(seg,hits){
+ const texts=hits.map(()=>"");
+ if(!hits.length)return texts;
+ texts[0]+=seg.slice(0,hits[0].start);
+ texts[hits.length-1]+=" "+seg.slice(hits[hits.length-1].end);
+ for(let i=0;i<hits.length-1;i++){
+  const zone=seg.slice(hits[i].end,hits[i+1].start);
+  const prev=byId(hits[i].id),next=byId(hits[i+1].id);
+  const prevSized=texts[i].trim().split(/\s+/).some(w=>SIZE_WORDS.has(w)&&canUseSize(prev,w));
+  let sizeSeen=0;
+  for(const w of zone.trim().split(/\s+/).filter(Boolean)){
+   if(!SIZE_WORDS.has(w)){texts[i]+=" "+w;texts[i+1]+=" "+w;continue}
+   sizeSeen++;
+   if(sizeSeen===1&&!prevSized&&canUseSize(prev,w))texts[i]+=" "+w;
+   else if(canUseSize(next,w))texts[i+1]+=" "+w;
+   else texts[i]+=" "+w}}
+ return texts.map(t=>t.replace(/\s+/g," ").trim())}
+function pickVariant(it,local){
+ let v=0,specified=false;
+ it.variants.forEach((va,idx)=>{
+  const label=norm(va[0]);
+  if(label&&(" "+local+" ").includes(" "+label+" ")){v=idx;specified=true}
+  else if(/large/.test(label)&&/\b(large|bara|bari|big)\b/.test(local)){v=idx;specified=true}
+  else if(/small/.test(label)&&/\b(small|chhota|chota|chhoti)\b/.test(local)){v=idx;specified=true}
+  else if(/with mayo/.test(label)&&/\bmayo\b/.test(local)){v=idx;specified=true}
+  else if(/double patty/.test(label)&&/\bdouble\b/.test(local)){v=idx;specified=true}});
+ return {v,specified}}
+/* remove exactly what was asked: a stated quantity deducts that many,
+   no quantity removes the whole line */
+function removeLinesQty(lines,qty,qtySpecified){
+ let left=qtySpecified?qty:Infinity; const removed=[];
+ for(const c of [...lines]){
+  if(left<=0)break;
+  const take=Math.min(c.qty,left),i=byId(c.id);
+  removed.push(take+" x "+i.name+" ("+i.variants[c.v][0]+")");
+  c.qty-=take; left-=take}
+ cart=cart.filter(c=>c.qty>0);
+ return removed}
 const STOP=new Set(["burger","pizza","meal","wrap","drink","fries","wings","bottle","pasta","sandwich","the","and","with","chicken"]);
 function findItems(q,all){
  const words=q.split(" ").filter(Boolean);
@@ -280,7 +403,7 @@ function findItems(q,all){
  if(!scored.length)return[];
  const top=scored[0].score;
  return scored.filter(x=>x.score>=Math.max(16,top*.55)).map(x=>x.i)}
-function fmt(i){return i.name+" — "+i.variants.map(v=>!v[1]?"Coming Soon (Rs. 000)":v[0]+" "+rs(v[1])).join(", ")}
+function fmt(i){return i.name+" — "+i.variants.map(v=>!v[1]?"Coming Soon":v[0]+" "+rs(v[1])).join(", ")}
 const CTX={lastItem:null,lastCat:null,shown:0};
 const R=(text,items2=[],chips=null)=>({text,items:items2.slice(0,4),chips});
 const CHIPS={
@@ -294,13 +417,15 @@ const CATS=[["pizza","pizza"],["burger","burgers"],["pasta","pasta"],["sandwich"
 function addToCartById(id,v=0,qty=1){const it=byId(id);
  if(!it||it.comingSoon||!it.variants[v]||!it.variants[v][1])return null;
  qty=Math.max(1,Math.min(50,Math.round(qty)||1));
- const f=cart.find(c=>c.id===id&&c.v===v); f?f.qty+=qty:cart.push({id,v,qty});
+ const f=cart.find(c=>c.id===id&&c.v===v); f?f.qty=Math.min(50,f.qty+qty):cart.push({id,v,qty});
  save(); renderCart(); bounceCart(); if(window.__deekyCelebrate)window.__deekyCelebrate(); return it}
+const deliveryLine=()=>cart.some(c=>isCafeId(c.id))
+ ? "Cafe items hain — delivery aur charges WhatsApp par confirm honge" : "Free Home Delivery";
 function cartSummary(){
  if(!cart.length)return R("Aapki cart abhi khaali hai. Main kuch suggest karun? Zinger Burger Rs. 390 se shuru karte hain.",
    [byId("zinger-burger"),byId("crown-crust")].filter(Boolean),CHIPS.home);
  const lines=cart.map(c=>{const i=byId(c.id);return c.qty+" x "+i.name+" ("+i.variants[c.v][0]+") — "+rs(i.variants[c.v][1]*c.qty)});
- return R("Aapki cart:\n"+lines.join("\n")+"\n\nTotal: "+rs(cartTotal())+" · Free Home Delivery\nCheckout par Home Delivery ya Pickup chun kar order WhatsApp par bhej dein.",[],CHIPS.cart)}
+ return R("Aapki cart:\n"+lines.join("\n")+"\n\nTotal: "+rs(cartTotal())+" · "+deliveryLine()+"\nCheckout par Home Delivery ya Pickup chun kar order WhatsApp par bhej dein.",[],CHIPS.cart)}
 
 /* ---- multi-item cart parser: "burger, fries aur ek half liter bottle cart karo"
    Splits on commas/aur/and/phir/+, also finds several known items inside one
@@ -385,32 +510,27 @@ function parseCartItems(raw){
    if(h.generic){const c=catOf(h.id);
     if(seenGenericCat.has(c))return false; seenGenericCat.add(c)}
    return true});
+  const locals=localTexts(seg,strict);
   strict.forEach((h,n)=>{
    const it=byId(h.id); if(!it)return;
    const before=seg.slice(n?strict[n-1].end:0,h.start);
    const after=seg.slice(h.end,strict[n+1]?strict[n+1].start:seg.length);
-   const local=(before+" "+after).trim();
+   const local=locals[n];
    /* quantity: "2 zinger", "do zinger", "zinger x2" (never "4 pcs" / "daal do") */
-   let qty=1;
+   let qty=1,qtySpecified=false;
    const xm=after.match(/\bx\s?(\d{1,2})\b/)||after.match(/^\s*(\d{1,2})\s+(?:adad|qty|quantity)\b/);
-   if(xm)qty=+xm[1];
+   if(xm){qty=+xm[1];qtySpecified=true}
    else{const words=before.trim().split(/\s+/).filter(Boolean);
     for(let k=words.length-1;k>=0;k--){
      if(/^(pcs|pc|piece|pieces)$/.test(words[k+1]||""))continue; /* 4 pcs = size, not qty */
-     if(QTY[words[k]]){qty=QTY[words[k]];break}
-     if(/^\d{1,2}$/.test(words[k])&&+words[k]>0&&+words[k]<=50){qty=+words[k];break}
+     if(QTY[words[k]]){qty=QTY[words[k]];qtySpecified=true;break}
+     if(/^\d{1,2}$/.test(words[k])&&+words[k]>0&&+words[k]<=50){qty=+words[k];qtySpecified=true;break}
      if(words.length-k>3)break}}
    /* variant: large fries / crown crust large / hot wings 4 pcs / with mayo */
-   let v=0;
-   it.variants.forEach((va,idx)=>{
-    const label=norm(va[0]);
-    if(label&&(" "+local+" ").includes(" "+label+" "))v=idx;
-    else if(/large/.test(label)&&/\b(large|bara|bari|big)\b/.test(local))v=idx;
-    else if(/small/.test(label)&&/\b(small|chhota|chota|chhoti)\b/.test(local))v=idx;
-    else if(/with mayo/.test(label)&&/\bmayo\b/.test(local))v=idx;
-    else if(/double patty/.test(label)&&/\bdouble\b/.test(local))v=idx});
+   const {v,specified:vSpecified}=pickVariant(it,local);
    const dup=found.find(f=>f.it.id===it.id&&f.v===v);
-   dup?dup.qty+=qty:found.push({it,v,qty,generic:h.generic})});
+   if(dup){dup.qty+=qty;dup.qtySpecified=dup.qtySpecified||qtySpecified}
+   else found.push({it,v,qty,generic:h.generic,alias:h.alias,vSpecified,qtySpecified})});
   /* whatever meaningful words are left were NOT understood - say so, never drop silently */
   let rest=seg; [...picked].sort((a,b)=>b.start-a.start)
    .forEach(h=>{rest=rest.slice(0,h.start)+" "+rest.slice(h.end)});
@@ -430,7 +550,7 @@ function addManyReply(raw){
  if(added.length){
   text="Done! Ye sab cart mein add ho gaya:\n"+added.map(f=>
    "• "+f.qty+" x "+f.it.name+" ("+f.it.variants[f.v][0]+") — "+rs(f.it.variants[f.v][1]*f.qty)).join("\n")+
-   "\n\nCart total: "+rs(cartTotal())+" · Free Home Delivery";
+   "\n\nCart total: "+rs(cartTotal())+" · "+deliveryLine();
   if(added.some(f=>f.generic))
    text+="\n(Jahan aapne sirf burger/fries/bottle kaha, wahan maine upar likha hua item daala hai — badalna ho to naam likh dein.)";
   if(already)text+="\nNote: cart mein pehle se "+already+" item"+(already>1?"s":"")+" thay, total mein woh bhi shamil hain. Saaf karna ho to 'cart clear karo' likh dein.";
@@ -443,20 +563,31 @@ function removeManyReply(raw){
  const {found,unknown}=parseCartItems(raw);
  if(!found.length&&!unknown.length)return null;
  if(!cart.length)return R("Cart pehle se khaali hai — remove karne ko kuch hai hi nahi.",[],CHIPS.home);
- const removed=[],notIn=[];
+ const removed=[],notIn=[],asks=[];
  for(const f of found){
-  let lines=cart.filter(c=>c.id===f.it.id);   /* sirf naam wali cheez, aur kuch nahi */
-  /* generic word ("bottle", "fries") means the one actually in the cart,
-     even if it is the 500ml / Loaded one - reply names it clearly */
-  if(!lines.length&&f.generic)
-   lines=cart.filter(c=>(byId(c.id)||{}).catId===f.it.catId);
-  if(!lines.length){notIn.push(f.it.name); continue}
-  lines.forEach(c=>{const i=byId(c.id);
-   removed.push(c.qty+" x "+i.name+" ("+i.variants[c.v][0]+")")});
-  const keys=lines.map(cartKey); cart=cart.filter(c=>!keys.includes(cartKey(c)))}
+  let lines;
+  if(f.generic){
+   /* "pizza / fries / bottle hata do" means whatever of that kind is in the
+      cart - but with 2+ types Deeky ASKS, never deletes them all */
+   lines=f.alias==="wings" ? cart.filter(c=>/wings/.test(c.id))
+    : cart.filter(c=>!isCafeId(c.id)&&(byId(c.id)||{}).catId===f.it.catId);
+   if(f.vSpecified){const label=f.it.variants[f.v][0];
+    const sized=lines.filter(c=>byId(c.id).variants[c.v][0]===label);
+    if(sized.length)lines=sized}
+   const types=[...new Set(lines.map(c=>c.id))];
+   if(types.length>1){asks.push({word:f.alias,lines});continue}
+  }else{
+   lines=cart.filter(c=>c.id===f.it.id);   /* sirf naam wali cheez, aur kuch nahi */
+   if(f.vSpecified)lines=lines.filter(c=>c.v===f.v)}  /* "crown large" = large only */
+  if(!lines.length){notIn.push(f.it.name+(f.vSpecified?" ("+f.it.variants[f.v][0]+")":""));continue}
+  removed.push(...removeLinesQty(lines,f.qty,f.qtySpecified))}
  if(removed.length){cartSelected.clear(); save(); renderCart()}
  let text="";
  if(removed.length)text="Remove kar diya:\n"+removed.map(x=>"\u2022 "+x).join("\n");
+ if(asks.length)text+=(text?"\n\n":"")+asks.map(a=>
+   "Cart mein "+a.word+" ki ek se zyada types hain, is liye maine kuch nahi hataya — konsi hataun?\n"+
+   a.lines.map(c=>{const i=byId(c.id);return "\u2022 "+c.qty+" x "+i.name+" ("+i.variants[c.v][0]+")"}).join("\n")+
+   "\nNaam likh dein, masalan '"+byId(a.lines[0].id).name+" hata do'.").join("\n\n");
  if(notIn.length)text+=(text?"\n\n":"")+notIn.join(", ")+" cart mein tha hi nahi, is liye kuch nahi hataya.";
  if(unknown.length)text+=(text?"\n\n":"")+"Ye samajh nahi aaya: \u201c"+unknown.join("\u201d, \u201c")+"\u201d.";
  text+="\n\n"+(cart.length
@@ -464,19 +595,28 @@ function removeManyReply(raw){
      return "\u2022 "+c.qty+" x "+i.name+" ("+i.variants[c.v][0]+") \u2014 "+rs(i.variants[c.v][1]*c.qty)}).join("\n")+
     "\nTotal: "+rs(cartTotal())
   : "Cart ab khaali hai.");
- return R(text,[],cart.length?CHIPS.cart:CHIPS.home)}
+ const askChips=asks.flatMap(a=>[...new Set(a.lines.map(c=>byId(c.id).name))]).map(n=>n+" hata do");
+ return R(text,[],askChips.length?askChips.slice(0,4):cart.length?CHIPS.cart:CHIPS.home)}
 function answerRich(raw){
  const q=norm(raw),all=items(),orderable=all.filter(i=>!i.comingSoon&&i.variants[0][1]);
  const remember=list=>{if(list[0]){CTX.lastItem=list[0];CTX.lastCat=list[0].catId}return list};
- if(/\b(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28)
+ if(/\b(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28
+    &&!/(\badd\b|daal|cart|hata|remove|menu|price|chahiye|order|dikhao|address)/.test(q))
   return R("Wa Alaikum Assalam! Main Deeky hoon, Fried Deek ka assistant. Aaj kya khana hai — burger, pizza, ya family ke liye kuch bara?",[],CHIPS.home);
+ if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q))
+  return R("Samajh gaya — maine kuch add ya clear nahi kiya, cart waisi hi hai"+
+   (cart.length?" (Total: "+rs(cartTotal())+")":" (khaali hai)")+
+   ". Jo chahiye woh naam likh kar bata dein.",[],cart.length?CHIPS.cart:CHIPS.home);
  /* clear cart, with confirmation */
  if(CTX.pendingClear){
+  const decision=pendingClearDecision(q);
   CTX.pendingClear=false;
-  if(/(haan|han|yes|clear|kar do|sure|ok)/.test(q)&&!/(nahi|nahin|no|rehne)/.test(q)){
+  if(decision==="yes"){
    clearCart();
    return R("Cart clear ho gayi — ab bilkul khaali hai. Nayi shuruaat karte hain, kya khana hai?",[],CHIPS.home)}
-  return R("Theek hai, cart waisi hi rehne di. Total: "+rs(cartTotal())+".",[],CHIPS.cart)}
+  if(decision==="no")
+   return R("Theek hai, cart waisi hi rehne di. Total: "+rs(cartTotal())+".",[],CHIPS.cart)
+  /* neither yes nor no ("look", a new question): cart stays, request is answered below */}
  if(/(cart clear|clear cart|cart khali|khali kar|sab hata|sab delete|cart empty|empty cart|cart saaf|sara cart hata)/.test(q)){
   if(!cart.length)return R("Cart pehle se khaali hai. Kuch tasty add karte hain?",[byId("zinger-burger")].filter(Boolean),CHIPS.home);
   CTX.pendingClear=true;
@@ -485,8 +625,10 @@ function answerRich(raw){
  /* remove ONLY the named items: "fries hata do", "bottle aur fries nikaal do" */
  if(/(hata|remove|nikaal|nikal|delete|cancel kar)/.test(q)&&!/(sab|sara|sari)/.test(q)){
   const rm=removeManyReply(raw); if(rm)return rm}
+ if(/\b(address|location)\b/.test(q)&&!/\badd\b/.test(q))
+  return R("Fried Deek — Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nWhatsApp: 0308-1112238 · Call: 042-37244411",[],CHIPS.home);
  /* add to cart - one item or many in a single message */
- if(/(add|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa do|order kar do)/.test(q)
+ if(/(\badd\b|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa do|order kar do)/.test(q)
     ||(/(chahiye|chaiye)/.test(q)&&parseCartItems(raw).found.length)){
   if(/(wohi|woh wala|same|that one)/.test(q)&&CTX.lastItem&&!parseCartItems(raw).found.length){
    const it=CTX.lastItem;
@@ -499,7 +641,7 @@ function answerRich(raw){
  if(/\b(bye|khuda hafiz|allah hafiz|goodbye)\b/.test(q))
   return R("Allah Hafiz! Bhook lage to Deeky yahin hai. WhatsApp: 0308-1112238",[],CHIPS.home);
  /* cart / checkout */
- if(/(cart|basket|mera order|total kitna|kitna hua|bill)/.test(q)&&!/(add|daal|dal)/.test(q))return cartSummary();
+ if(/(cart|basket|mera order|total kitna|kitna hua|bill)/.test(q)&&!/(\badd\b|daal|dal)/.test(q))return cartSummary();
  if(/(checkout|order kar|order place|mangwana|order kaise|how.*order|order.*how)/.test(q))
   return R("Order 3 steps mein hota hai:\n1. Menu ya meri chat se items cart mein add karein\n2. Checkout par Home Delivery ya Pickup chunein, phir naam aur phone likhein (delivery ho to address bhi)\n3. 'Order on WhatsApp' dabayein — pura order restaurant ke WhatsApp par ready milega\nDelivery par Cash on Delivery · Pickup par cash branch par",
    cart.length?[]:[byId("zinger-burger")].filter(Boolean),CHIPS.cart);
@@ -531,7 +673,7 @@ function answerRich(raw){
   const l=all.filter(i=>i.catId===CTX.lastCat); CTX.shown=(CTX.shown+4)%Math.max(l.length,1);
   const slice=[...l.slice(CTX.shown),...l.slice(0,CTX.shown)].slice(0,4);
   return R("Ye rahe aur options:",remember(slice),CHIPS.food)}
- if(/(uski|iski|woh|wohi|that|same)/.test(q)&&CTX.lastItem&&!/(add|daal)/.test(q))
+ if(/(uski|iski|woh|wohi|that|same)/.test(q)&&CTX.lastItem&&!/(\badd\b|daal)/.test(q))
   return R(fmt(CTX.lastItem)+"\n"+(CTX.lastItem.desc||""),[CTX.lastItem],CHIPS.food);
  /* budget: 500 ke andar / under 1000 / Rs 700 */
  const num=(q.match(/\b(\d{3,5})\b/)||[])[1];
@@ -569,7 +711,7 @@ function answerRich(raw){
     "\n\nPrice mein "+(a.variants[0][1]<=b.variants[0][1]?a.name:b.name)+" sasta hai. Dono cart mein daal kar bhi try kar sakte hain.",
     remember(two),CHIPS.food)}}
  /* add to cart from chat */
- if(/(add|daal|dal do|cart mein|chahiye|mangwa do|order kar do)/.test(q)){
+ if(/(\badd\b|daal|dal do|cart mein|chahiye|mangwa do|order kar do)/.test(q)){
   const it=hits[0]||((/(wohi|woh|same|that)/.test(q))?CTX.lastItem:null);
   if(it&&!it.comingSoon){addToCartById(it.id,0);remember([it]);
    return R("Done! "+it.name+" ("+it.variants[0][0]+" · "+rs(it.variants[0][1])+") cart mein add ho gaya.\nCart total: "+rs(cartTotal())+". Aur kuch add karun ya checkout karein?",[it],CHIPS.cart)}
@@ -643,7 +785,7 @@ function initChat(){
  setChips(CHIPS.home)}
 
 renderCount();renderCart();initOrderType();initCartMenus();initChat();
-if(typeof module!=="undefined")module.exports={answer,answerRich,cartTotal,addToCartById,findItems,parseCartItems,clearCart,removeCartLines,removeManyReply,cartKey,CTX,getCart:()=>cart,cafeItems,allItems,byId,isCafeId,DESTINATIONS,defaultDestination,chosenDestination,orderMessage,orderWhatsAppUrl,chosenOrderType,syncOrderType,PICKUP_ADDRESS,renderCart,syncDestination,setCart:c=>{cart=c}};
+if(typeof module!=="undefined")module.exports={answer,answerRich,cartTotal,addToCartById,findItems,parseCartItems,clearCart,removeCartLines,removeManyReply,cartKey,CTX,getCart:()=>cart,cafeItems,allItems,byId,isCafeId,DESTINATIONS,defaultDestination,chosenDestination,orderMessage,orderWhatsAppUrl,chosenOrderType,syncOrderType,PICKUP_ADDRESS,renderCart,syncDestination,setCart:c=>{cart=c},sanitiseCart,validateOrder,validPakistaniPhone,normalizeSearch,isNegated,pendingClearDecision};
 
 /* ===== v2 motion: loader, scroll reveal, 3D tilt, ripple, fly-to-cart =====
    Transform/opacity only; tilt+float off on touch and reduced-motion. */
@@ -780,3 +922,13 @@ initPromo();
    document.body.append(veil)}
   requestAnimationFrame(()=>veil.classList.add("show"));
   setTimeout(()=>{location.href=a.getAttribute("href")||"cafe.html"},680)})})();
+
+/* Sticky category bar sits exactly under the real header (app.js measures it,
+   so the mobile site-switch row, fonts and borders can never hide the bar).
+   CSS pixel values remain the no-JS fallback. */
+(function(){if(typeof document==="undefined")return;
+ function syncHeaderHeight(){const h=document.querySelector("header");
+  if(h&&h.offsetHeight)document.documentElement.style.setProperty("--header-h",h.offsetHeight+"px")}
+ syncHeaderHeight();
+ if(typeof addEventListener==="function"){addEventListener("load",syncHeaderHeight);
+  addEventListener("resize",syncHeaderHeight)}})();
