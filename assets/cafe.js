@@ -253,6 +253,9 @@ function cafeAnswer(raw){
  if(/(restaurant|burger|pizza|fried deek|khana|food menu|wapas)/.test(q)&&!/(cafe|coffee)/.test(q.replace(/fried deek/g,"")))
   return CR("Bhook bhi lagi hai? Fried Deek restaurant yahin hai — burgers, pizza aur wings. Cart ek hi rahegi, cafe aur khana saath order ho sakta hai.",
    [],CCHIPS.home,[["← Back to Restaurant","index.html"],["Restaurant menu","menu.html"]]);
+ if(/(pick ?up|takeaway|take away|khud aa|aa kar le|collect|delivery|deliver|ghar bhej)/.test(q)&&!/order kaise/.test(q))
+  return CR("Checkout par dono options hain, aap khud chunein:\n🛵 Home Delivery — apna address likhein. Cafe ki delivery aur charges cafe WhatsApp 0301-4112444 par confirm honge, main baghair confirm kiye promise nahi karunga.\n🛍️ Pickup — address nahi likhna parega. 45-Commercial Building, Mall Road, Near Anarkali, Lahore se le lein, chahein to pickup time bhi likh dein. Order kab ready hoga, cafe WhatsApp par confirm karega.",
+   [],CCHIPS.cart,[["Checkout","checkout.html?dest=cafe"]]);
  if(/(timing|time|khulta|band|open|close|kab khul|hours)/.test(q))
   return CR("Timings website par confirm nahi hain, is liye main ghalat time nahi bataunga. Cafe WhatsApp 0301-4112444 par confirm kar lein.\nAddress: 45-Commercial Building, Mall Road, Near Anarkali, Lahore.",
    [],CCHIPS.home,[["WhatsApp the cafe","https://wa.me/923014112444"]]);
@@ -269,7 +272,7 @@ function cafeAnswer(raw){
   const r=cafeAddReply(raw); if(r)return r}
  if(/(cart|basket|mera order|total kitna|kitna hua|bill)/.test(q))return cafeCartSummary();
  if(/(checkout|order kaise|how.*order|order.*how|order kar)/.test(q))
-  return CR("Order 3 steps mein:\n1. Menu ya is chat se items cart mein add karein (cafe + restaurant ek cart mein aa sakte hain)\n2. Checkout par naam, phone, address likhein aur chunein: Cafe WhatsApp 0301-4112444 ya Restaurant 0308-1112238\n3. 'Order on WhatsApp' dabayein — pura order ready milega",
+  return CR("Order 3 steps mein:\n1. Menu ya is chat se items cart mein add karein (cafe + restaurant ek cart mein aa sakte hain)\n2. Checkout par Home Delivery ya Pickup chunein, naam aur phone likhein (delivery ho to address bhi), aur chunein: Cafe WhatsApp 0301-4112444 ya Restaurant 0308-1112238\n3. 'Order on WhatsApp' dabayein — pura order ready milega",
    [],CCHIPS.cart,[["Checkout","checkout.html?dest=cafe"]]);
  /* budget */
  const num=(q.match(/\b(\d{3,5})\b/)||[])[1];

@@ -168,6 +168,40 @@ function syncDestination(){
  if(btn)btn.textContent="Order on WhatsApp \u2192 "+d.name+" "+d.display}
 document.addEventListener("change",e=>{
  if(e.target&&e.target.name==="dest"){destTouched=true;syncDestination()}});
+/* ---- order type: Home Delivery OR Pickup (customer chooses) ----
+   Delivery needs an address; pickup hides it (not required), shows the
+   branch address and an optional pickup time. No delivery charge is
+   invented and totals never change. Choice is remembered on this phone. */
+const PICKUP_ADDRESS="45-Commercial Building, Mall Road, Near Anarkali, Lahore";
+function chosenOrderType(){
+ const r=typeof document!=="undefined"&&document.querySelector('input[name="orderType"]:checked');
+ return r&&r.value==="pickup"?"pickup":"delivery"}
+function syncOrderType(){
+ if(typeof document==="undefined")return;
+ const radios=[...document.querySelectorAll('input[name="orderType"]')];
+ if(!radios.length)return;
+ const type=chosenOrderType(),pickup=type==="pickup";
+ radios.forEach(r=>r.closest(".orderTypeOpt")?.classList.toggle("picked",r.checked));
+ const d=document.getElementById("deliveryFields"),p=document.getElementById("pickupFields");
+ if(d)d.hidden=pickup; if(p)p.hidden=!pickup;
+ const address=document.getElementById("address");
+ if(address){address.required=!pickup; address.disabled=pickup}
+ const time=document.getElementById("pickupTime");
+ if(time)time.disabled=!pickup;
+ const pay=document.getElementById("paymentNote");
+ if(pay)pay.innerHTML=pickup
+  ? "<b>Payment:</b> Cash at Pickup (cafe items: please confirm on WhatsApp)"
+  : "<b>Payment:</b> Cash on Delivery (cafe items: please confirm on WhatsApp)";
+ try{localStorage.setItem("fd_order_type",type)}catch(e){}}
+function initOrderType(){
+ if(typeof document==="undefined")return;
+ const radios=[...document.querySelectorAll('input[name="orderType"]')];
+ if(!radios.length)return;
+ let saved=null; try{saved=localStorage.getItem("fd_order_type")}catch(e){}
+ if(saved==="pickup"||saved==="delivery")radios.forEach(r=>r.checked=r.value===saved);
+ syncOrderType()}
+document.addEventListener("change",e=>{
+ if(e.target&&e.target.name==="orderType")syncOrderType()});
 function orderMessage(details,destKey,lines){
  details=details||{}; lines=lines||cart;
  const d=DESTINATIONS[destKey]||DESTINATIONS[defaultDestination(lines)];
@@ -180,15 +214,22 @@ function orderMessage(details,destKey,lines){
   : lines.map(line);
  /* never promise cafe delivery/timings we do not know; restaurant free
     home delivery is printed on its menu */
- const delivery=cafe.length
-  ? "Please confirm delivery / pickup, any charges and timings."
-  : "Delivery: Free Home Delivery (as advertised \u2014 please confirm my area)";
- const payment=cafe.length?"Payment: Cash (please confirm)":"Payment: Cash on Delivery";
+ const pickup=details.orderType==="pickup";
+ const fulfilment=pickup
+  ? "Pickup from: "+PICKUP_ADDRESS+"\nPlease confirm when my order will be ready."
+  : cafe.length
+   ? "Please confirm delivery, any charges and timings."
+   : "Delivery: Free Home Delivery (as advertised \u2014 please confirm my area)";
+ const payment=cafe.length?"Payment: Cash (please confirm)"
+  : pickup?"Payment: Cash at Pickup":"Payment: Cash on Delivery";
  return ["Assalam-o-Alaikum "+d.name+"! I want to place an order"+
-   (cafe.length&&food.length?" (Fredez Cafe + Fried Deek)":"")+":","",
-  ...body,"","Total: "+rs(total),delivery,payment,"",
+   (cafe.length&&food.length?" (Fredez Cafe + Fried Deek)":"")+":",
+  "ORDER TYPE: "+(pickup?"PICKUP":"HOME DELIVERY"),"",
+  ...body,"","Total: "+rs(total),fulfilment,payment,"",
   "Name: "+(details.name||""),"Phone: "+(details.phone||""),
-  "Address: "+(details.address||""),
+  pickup
+   ? "Pickup time: "+(details.pickupTime||"Please confirm on WhatsApp")
+   : "Address: "+(details.address||""),
   details.notes?"Notes: "+details.notes:""].filter(Boolean).join("\n")}
 function orderWhatsAppUrl(details,destKey,lines){
  const d=DESTINATIONS[destKey]||DESTINATIONS[defaultDestination(lines)];
@@ -196,8 +237,11 @@ function orderWhatsAppUrl(details,destKey,lines){
 const form=document.getElementById("orderForm");
 if(form)form.addEventListener("submit",e=>{e.preventDefault(); if(!cart.length){toast("Cart is empty");return}
  const f=new FormData(form);
- const url=orderWhatsAppUrl({name:f.get("name"),phone:f.get("phone"),
-  address:f.get("address"),notes:f.get("notes")},chosenDestination());
+ const type=chosenOrderType();
+ const url=orderWhatsAppUrl({name:f.get("name"),phone:f.get("phone"),orderType:type,
+  address:type==="delivery"?f.get("address"):"",
+  pickupTime:type==="pickup"?(f.get("pickupTime")||"").trim():"",
+  notes:f.get("notes")},chosenDestination());
  const ok=document.getElementById("success"); if(ok)ok.classList.add("show");
  setTimeout(()=>{window.open(url,"_blank");
   setTimeout(()=>ok&&ok.classList.remove("show"),1600)},650);});
@@ -256,7 +300,7 @@ function cartSummary(){
  if(!cart.length)return R("Aapki cart abhi khaali hai. Main kuch suggest karun? Zinger Burger Rs. 390 se shuru karte hain.",
    [byId("zinger-burger"),byId("crown-crust")].filter(Boolean),CHIPS.home);
  const lines=cart.map(c=>{const i=byId(c.id);return c.qty+" x "+i.name+" ("+i.variants[c.v][0]+") — "+rs(i.variants[c.v][1]*c.qty)});
- return R("Aapki cart:\n"+lines.join("\n")+"\n\nTotal: "+rs(cartTotal())+" · Free Home Delivery\nCheckout page par naam, phone aur address likh kar order WhatsApp par bhej dein.",[],CHIPS.cart)}
+ return R("Aapki cart:\n"+lines.join("\n")+"\n\nTotal: "+rs(cartTotal())+" · Free Home Delivery\nCheckout par Home Delivery ya Pickup chun kar order WhatsApp par bhej dein.",[],CHIPS.cart)}
 
 /* ---- multi-item cart parser: "burger, fries aur ek half liter bottle cart karo"
    Splits on commas/aur/and/phir/+, also finds several known items inside one
@@ -457,10 +501,12 @@ function answerRich(raw){
  /* cart / checkout */
  if(/(cart|basket|mera order|total kitna|kitna hua|bill)/.test(q)&&!/(add|daal|dal)/.test(q))return cartSummary();
  if(/(checkout|order kar|order place|mangwana|order kaise|how.*order|order.*how)/.test(q))
-  return R("Order 3 steps mein hota hai:\n1. Menu ya meri chat se items cart mein add karein\n2. Checkout page par naam, phone aur address likhein\n3. 'Order on WhatsApp' dabayein — pura order restaurant ke WhatsApp par ready milega\nPayment: Cash on Delivery · Free Home Delivery",
+  return R("Order 3 steps mein hota hai:\n1. Menu ya meri chat se items cart mein add karein\n2. Checkout par Home Delivery ya Pickup chunein, phir naam aur phone likhein (delivery ho to address bhi)\n3. 'Order on WhatsApp' dabayein — pura order restaurant ke WhatsApp par ready milega\nDelivery par Cash on Delivery · Pickup par cash branch par",
    cart.length?[]:[byId("zinger-burger")].filter(Boolean),CHIPS.cart);
+ if(/(pick ?up|takeaway|take away|khud aa|aa kar le|collect)/.test(q))
+  return R("Ji haan, Pickup bhi hai.\nCheckout par 'Pickup' chunein — address nahi likhna parega, bas naam, phone aur chahein to pickup time.\nPickup address: 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nOrder kab ready hoga, restaurant WhatsApp par confirm karega. Ghar mangwana ho to checkout par Home Delivery chunein, woh free hai.",[],CHIPS.cart);
  if(/(delivery|deliver|ghar|charge|free hai)/.test(q)&&!/order kaise/.test(q))
-  return R("Free Home Delivery available hai — ye menu par printed hai. Apna area confirm karne ke liye WhatsApp karein: 0308-1112238.",[],CHIPS.home);
+  return R("Dono options hain, checkout par aap khud chunein:\n🛵 Home Delivery — restaurant ki free hai, bas apna address likhein aur area WhatsApp par confirm kar lein: 0308-1112238.\n🛍️ Pickup — address ki zaroorat nahi, 45-Commercial Building, Mall Road, Near Anarkali, Lahore se khud le lein. Ready hone ka time restaurant WhatsApp par confirm karega.",[],CHIPS.cart);
  if(/(phone|number|call|whatsapp|contact|rabta)/.test(q))
   return R("WhatsApp / Call: 0308-1112238\nLandline: 042-37244411\nNeeche green WhatsApp button se direct chat bhi ho sakti hai.",[],CHIPS.home);
  if(/(timing|time|khulta|band|open|close|kab khul)/.test(q))
@@ -596,8 +642,8 @@ function initChat(){
   const i=document.getElementById("chatInput"); send(i.value); i.value=""};
  setChips(CHIPS.home)}
 
-renderCount();renderCart();initCartMenus();initChat();
-if(typeof module!=="undefined")module.exports={answer,answerRich,cartTotal,addToCartById,findItems,parseCartItems,clearCart,removeCartLines,removeManyReply,cartKey,CTX,getCart:()=>cart,cafeItems,allItems,byId,isCafeId,DESTINATIONS,defaultDestination,chosenDestination,orderMessage,orderWhatsAppUrl,renderCart,syncDestination,setCart:c=>{cart=c}};
+renderCount();renderCart();initOrderType();initCartMenus();initChat();
+if(typeof module!=="undefined")module.exports={answer,answerRich,cartTotal,addToCartById,findItems,parseCartItems,clearCart,removeCartLines,removeManyReply,cartKey,CTX,getCart:()=>cart,cafeItems,allItems,byId,isCafeId,DESTINATIONS,defaultDestination,chosenDestination,orderMessage,orderWhatsAppUrl,chosenOrderType,syncOrderType,PICKUP_ADDRESS,renderCart,syncDestination,setCart:c=>{cart=c}};
 
 /* ===== v2 motion: loader, scroll reveal, 3D tilt, ripple, fly-to-cart =====
    Transform/opacity only; tilt+float off on touch and reduced-motion. */

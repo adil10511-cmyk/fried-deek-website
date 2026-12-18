@@ -255,17 +255,25 @@ page('contact.html','Contact Fried Deek Lahore | WhatsApp 0308-1112238, Free Hom
 page('checkout.html','Order Online | Fried Deek Checkout',
  'Complete your Fried Deek order and send it directly on WhatsApp. Cash on Delivery and free home delivery.', '''
 <section><div class="wrap grid2" style="align-items:start"><div><div class="eyebrow">Checkout</div><h1 style="font-size:clamp(1.85rem,5vw,2.6rem)">Your <em>order</em></h1><div id="cartItems"></div>
-<div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div><p class="lead">Cafe and restaurant items can share this cart. Restaurant: Free Home Delivery — please confirm your area. Cafe: please confirm delivery / pickup and timings on WhatsApp.</p></div>
-<form id="orderForm" class="card"><div class="cardBody"><h2>Delivery details</h2>
+<div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div><p class="lead">Cafe and restaurant items can share this cart. Restaurant: Free Home Delivery — please confirm your area. Checkout par Home Delivery ya Pickup chunein. Cafe delivery / timings WhatsApp par confirm honge.</p></div>
+<form id="orderForm" class="card"><div class="cardBody"><h2>Order details</h2>
+<fieldset class="orderTypeBox"><legend>Order kaise lena hai? · Delivery or Pickup</legend><div class="orderTypeGrid">
+<label class="orderTypeOpt picked"><input type="radio" name="orderType" value="delivery" checked><span class="orderTypeIcon" aria-hidden="true">🛵</span><span><b>Home Delivery</b><small>Ghar par bhejein</small></span></label>
+<label class="orderTypeOpt"><input type="radio" name="orderType" value="pickup"><span class="orderTypeIcon" aria-hidden="true">🛍️</span><span><b>Pickup</b><small>Khud aa kar lein</small></span></label>
+</div></fieldset>
 <label for="name">Your name</label><input id="name" name="name" required autocomplete="name">
 <label for="phone">Phone number</label><input id="phone" name="phone" required type="tel" autocomplete="tel" placeholder="03xx-xxxxxxx">
-<label for="address">Full delivery address</label><textarea id="address" name="address" required rows="3"></textarea>
+<div id="deliveryFields"><label for="address">Full delivery address</label><textarea id="address" name="address" required rows="3" autocomplete="street-address" placeholder="House, street, area, landmark…"></textarea>
+<p class="orderTypeNote">Restaurant: <b>Free Home Delivery</b> — please confirm your area. Cafe items hon to delivery aur charges WhatsApp par confirm honge.</p></div>
+<div id="pickupFields" hidden><div class="pickupCard"><span aria-hidden="true">📍</span><div><b>Pickup address</b><p>45-Commercial Building, Mall Road, Near Anarkali, Lahore</p></div></div>
+<label for="pickupTime">Pickup time (optional)</label><input id="pickupTime" name="pickupTime" placeholder="e.g. 8:30 PM, ya 30 minute baad">
+<p class="orderTypeNote">Order kab ready hoga, restaurant / cafe WhatsApp par confirm karega.</p></div>
 <label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="2" placeholder="Spicy kam, drink flavour, landmark…"></textarea>
 <fieldset class="destBox"><legend>Order kahan bhejein? · Send order to</legend>
 <label class="destOpt"><input type="radio" name="dest" value="restaurant" checked><span><b>Fried Deek</b><small>Restaurant WhatsApp · 0308-1112238</small></span></label>
 <label class="destOpt cafe"><input type="radio" name="dest" value="cafe"><span><b>Fredez Cafe</b><small>Cafe WhatsApp · 0301-4112444</small></span></label>
 <p class="destNote" id="destNote"></p></fieldset>
-<p><b>Payment:</b> Cash on Delivery (cafe orders: please confirm delivery / pickup on WhatsApp)</p><button class="btn green" id="orderBtn" type="submit" style="justify-content:center">Order on WhatsApp →</button>
+<p id="paymentNote"><b>Payment:</b> Cash on Delivery (cafe items: please confirm on WhatsApp)</p><button class="btn green" id="orderBtn" type="submit" style="justify-content:center">Order on WhatsApp →</button>
 <p><small>Pressing this opens WhatsApp with your complete order written for you. Nothing is charged online.</small></p></div></form></div></section>
 <div id="success" aria-hidden="true"><div class="successCard"><div class="successTick">✓</div><h2>Order ready!</h2><p>WhatsApp khul raha hai — bas <b>Send</b> dabayein. 🍔</p></div></div>''')
 

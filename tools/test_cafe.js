@@ -156,6 +156,50 @@ t("not in cart: nothing removed",ids().join()==="cafe-espresso|0x1",ids());
 reset(); cafeAnswer("espresso add karo"); r=cafeAnswer("lotus donut add karo");
 t("old cart note shown",/pehle se 1 item/.test(r.text),r.text.slice(0,120));
 
+
+console.log("\\n== order type: Home Delivery / Pickup ==");
+const food=[{id:"zinger-burger",v:0,qty:1}];
+const mixed=[{id:"zinger-burger",v:0,qty:1},{id:"cafe-espresso",v:0,qty:1}];
+let md=orderMessage({name:"Adil",phone:"0300",orderType:"delivery",address:"House 1, Anarkali"},"restaurant",food);
+t("delivery: type+address+free+COD",md.includes("ORDER TYPE: HOME DELIVERY")&&md.includes("Address: House 1, Anarkali")&&/Free Home Delivery/.test(md)&&/Cash on Delivery/.test(md)&&!md.includes("Pickup time"),md);
+let mp=orderMessage({name:"Adil",phone:"0300",orderType:"pickup",pickupTime:"8:30 PM",address:"SHOULD NOT APPEAR"},"restaurant",food);
+t("pickup: type+branch+time, NO home address, no COD",mp.includes("ORDER TYPE: PICKUP")&&mp.includes("45-Commercial Building, Mall Road, Near Anarkali, Lahore")&&mp.includes("Pickup time: 8:30 PM")&&!mp.includes("SHOULD NOT APPEAR")&&!mp.includes("Cash on Delivery")&&mp.includes("Cash at Pickup"),mp);
+t("pickup no time: asks WhatsApp confirm, no invented prep time",
+  orderMessage({name:"A",phone:"0",orderType:"pickup"},"restaurant",food).includes("Pickup time: Please confirm on WhatsApp"));
+t("totals unchanged delivery vs pickup",/Total: Rs\. 390/.test(md)&&/Total: Rs\. 390/.test(mp));
+let mc=orderMessage({name:"A",phone:"0",orderType:"delivery",address:"Mall Road"},"cafe",mixed);
+t("mixed delivery: no free-delivery promise, confirm charges",mc.includes("ORDER TYPE: HOME DELIVERY")&&!/Free Home Delivery/.test(mc)&&/confirm delivery, any charges/.test(mc),mc);
+let mcp=orderWhatsAppUrl({name:"A",phone:"0",orderType:"pickup"},"cafe",mixed);
+t("mixed pickup goes to cafe number",mcp.startsWith("https://wa.me/923014112444?text=")&&decodeURIComponent(mcp.split("text=")[1]).includes("ORDER TYPE: PICKUP"));
+t("pickup to restaurant number",orderWhatsAppUrl({name:"A",phone:"0",orderType:"pickup"},"restaurant",food).startsWith("https://wa.me/923081112238?text="));
+t("old callers default to delivery",orderMessage(det,"restaurant",foodOnly).includes("ORDER TYPE: HOME DELIVERY"));
+t("Deeky explains pickup",/Pickup bhi hai/.test(answerRich("pickup kar sakte hain?").text)&&/Mall Road/.test(answerRich("pickup kar sakte hain?").text));
+t("Deeky delivery answer offers both",/Home Delivery/.test(answerRich("delivery hai?").text)&&/Pickup/.test(answerRich("delivery hai?").text));
+t("cafe bot explains both, no free promise",/Home Delivery/.test(cafeAnswer("pickup hai?").text)&&/Pickup/.test(cafeAnswer("pickup hai?").text)&&!/free/i.test(cafeAnswer("pickup hai?").text),cafeAnswer("pickup hai?").text);
+t("checkout HTML has both cards + hidden pickup",(()=>{const h=fs.readFileSync(path.join(__dirname,"..","checkout.html"),"utf8");
+ return h.includes('value="delivery"')&&h.includes('value="pickup"')&&h.includes('id="pickupFields" hidden')&&h.includes("45-Commercial Building")})());
+
+
+/* validation switch with a fake DOM */
+(()=>{const mk=v=>({value:v,checked:v==="delivery",_c:{},
+   closest(){const o=this;return{classList:{toggle(c,on){o._c[c]=on}}}}});
+ const radios=[mk("delivery"),mk("pickup")];
+ const els={deliveryFields:{hidden:false},pickupFields:{hidden:true},
+   address:{required:true,disabled:false},pickupTime:{disabled:false},paymentNote:{innerHTML:""}};
+ const q=document.querySelector,qa=document.querySelectorAll,g=document.getElementById;
+ document.querySelectorAll=s=>s.includes("orderType")?radios:[];
+ document.querySelector=s=>s.includes("orderType")?radios.find(r=>r.checked):null;
+ document.getElementById=id=>els[id]||null;
+ syncOrderType();
+ t("delivery: address required+shown, pickup hidden",els.address.required&&!els.address.disabled&&!els.deliveryFields.hidden&&els.pickupFields.hidden&&els.pickupTime.disabled);
+ radios[0].checked=false;radios[1].checked=true;syncOrderType();
+ t("pickup: address hidden+NOT required+disabled, time on, cash at pickup",
+   els.deliveryFields.hidden&&!els.address.required&&els.address.disabled&&!els.pickupFields.hidden&&!els.pickupTime.disabled&&/Cash at Pickup/.test(els.paymentNote.innerHTML));
+ t("choice remembered",localStorage.getItem("fd_order_type")==="pickup");
+ radios[0].checked=true;radios[1].checked=false;syncOrderType();
+ t("switch back restores required address",els.address.required&&!els.deliveryFields.hidden);
+ document.querySelector=q;document.querySelectorAll=qa;document.getElementById=g})();
+
 console.log("\\n"+pass+" passed, "+fail+" failed");
 if(fail)process.exitCode=1;
 `);
