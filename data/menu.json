@@ -14,7 +14,7 @@
     {
      "id": "zinger-burger",
      "name": "Zinger Burger",
-     "desc": "The legend — crunchy, juicy fried chicken in a soft toasted bun with cool mayo.",
+     "desc": "Crispy fried chicken, mayo aur soft bun.",
      "variants": [
       [
        "Burger",
@@ -26,7 +26,7 @@
     {
      "id": "chapli-extreme",
      "name": "Chapli Extreme",
-     "desc": "Chicken chapli burger with desi spice in every bite.",
+     "desc": "Chicken chapli patty, desi masala.",
      "variants": [
       [
        "Burger",
@@ -38,7 +38,7 @@
     {
      "id": "fish-burger",
      "name": "Fish Burger",
-     "desc": "Golden crispy fish fillet, light, crunchy and full of flavour.",
+     "desc": "Crispy fish fillet burger.",
      "variants": [
       [
        "Burger",
@@ -50,7 +50,7 @@
     {
      "id": "tower-burger",
      "name": "Tower Burger",
-     "desc": "Stacked high and loaded — the big, bold Fried Deek tower.",
+     "desc": "Bara stacked chicken burger.",
      "variants": [
       [
        "Burger",
@@ -62,7 +62,7 @@
     {
      "id": "the-fiery-double",
      "name": "The Fiery Double",
-     "desc": "Double the fire. A spicy double-stacked burger for heat lovers.",
+     "desc": "Double spicy chicken burger. Mirchi zyada hai.",
      "variants": [
       [
        "Burger",
@@ -75,7 +75,7 @@
     {
      "id": "jumbo-burger",
      "name": "Jumbo Burger",
-     "desc": "Big bun, big bite, big satisfaction.",
+     "desc": "Bare bun mein chicken burger.",
      "variants": [
       [
        "Burger",
@@ -87,7 +87,7 @@
     {
      "id": "feast-fillet",
      "name": "Feast Fillet",
-     "desc": "Tender chicken fillet burger — simple, juicy, done right.",
+     "desc": "Chicken fillet burger, mayo ke saath.",
      "variants": [
       [
        "Burger",
@@ -99,7 +99,7 @@
     {
      "id": "patty-burger",
      "name": "Patty Burger",
-     "desc": "The everyday classic at a price that makes you smile.",
+     "desc": "Chicken patty burger. Roz ke liye sahi qeemat.",
      "variants": [
       [
        "Burger",
@@ -111,7 +111,7 @@
     {
      "id": "gun-smoke-burger",
      "name": "Gun Smoke Burger",
-     "desc": "Smoky, saucy and seriously loaded.",
+     "desc": "Smoky sauce wala loaded chicken burger.",
      "variants": [
       [
        "Burger",
@@ -123,7 +123,7 @@
     {
      "id": "double-trouble-beef",
      "name": "Double Trouble Beef",
-     "desc": "Beef patty burger — go single, or double up for the full trouble.",
+     "desc": "Beef patty burger, single ya double.",
      "variants": [
       [
        "Single Patty",
@@ -407,7 +407,7 @@
     {
      "id": "doner",
      "name": "Doner",
-     "desc": "Warm, saucy doner wrap, rolled fresh to order.",
+     "desc": "Chicken doner wrap, sauce ke saath.",
      "variants": [
       [
        "Doner",
@@ -419,7 +419,7 @@
     {
      "id": "tortilla-wrap",
      "name": "Tortilla Wrap",
-     "desc": "Soft tortilla, crispy chicken and creamy sauce in every roll.",
+     "desc": "Crispy chicken aur creamy sauce, soft tortilla mein.",
      "variants": [
       [
        "Wrap",
@@ -431,7 +431,7 @@
     {
      "id": "bihari-kabab-pratha",
      "name": "Bihari Kabab Pratha",
-     "desc": "Smoky Bihari kabab wrapped in a flaky golden pratha.",
+     "desc": "Bihari kabab, garam prathay mein roll.",
      "variants": [
       [
        "Pratha",
@@ -443,7 +443,7 @@
     {
      "id": "zinger-pratha",
      "name": "Zinger Pratha",
-     "desc": "Crispy zinger chicken rolled in a hot, flaky pratha.",
+     "desc": "Crispy zinger chicken pratha roll.",
      "variants": [
       [
        "Pratha",
@@ -455,7 +455,7 @@
     {
      "id": "pratha-wrap",
      "name": "Pratha Wrap",
-     "desc": "A golden pratha roll — crispy outside, saucy inside.",
+     "desc": "Pratha roll, chicken aur sauce.",
      "variants": [
       [
        "Pratha Roll",
@@ -473,7 +473,7 @@
     {
      "id": "crispy-fun",
      "name": "Crispy Fun",
-     "desc": "3-Pcs. Chicken, 1-Drink 300ml — crunchy fried chicken, Fried Deek style.",
+     "desc": "3-Pcs. Chicken, 1-Drink 300ml.",
      "variants": [
       [
        "Meal",
@@ -485,7 +485,7 @@
     {
      "id": "korean-wings",
      "name": "Korean Wings",
-     "desc": "8-Korean Wings glazed sweet, sticky and spicy.",
+     "desc": "8 Korean wings, meethi aur spicy glaze.",
      "variants": [
       [
        "Wings",
@@ -497,7 +497,7 @@
     {
      "id": "hot-wings",
      "name": "Hot Wings",
-     "desc": "Crispy wings tossed in fiery hot sauce.",
+     "desc": "Crispy wings, hot sauce.",
      "variants": [
       [
        "2-Pcs.",
@@ -513,7 +513,7 @@
     {
      "id": "grilled-wings",
      "name": "Grilled Wings",
-     "desc": "Char-grilled wings, plain or finished with creamy mayo.",
+     "desc": "Grilled wings, plain ya mayo ke saath.",
      "variants": [
       [
        "6-Pcs.",
@@ -529,7 +529,7 @@
     {
      "id": "nuggets",
      "name": "Nuggets",
-     "desc": "Golden, bite-size chicken nuggets — impossible to eat just one.",
+     "desc": "Chicken nuggets, 5 ya 10 pcs.",
      "variants": [
       [
        "5-Pcs.",
@@ -575,7 +575,7 @@
     {
      "id": "regular-fries",
      "name": "Regular Fries",
-     "desc": "Hot, crispy, perfectly salted golden fries.",
+     "desc": "Garam crispy fries, namak ke saath.",
      "variants": [
       [
        "Regular",
@@ -720,7 +720,7 @@
     {
      "id": "stuff-chicken",
      "name": "Stuff Chicken",
-     "desc": "Stuff chicken, Fries with special Sauce — coming soon to Fried Deek.",
+     "desc": "Stuff chicken, fries with special sauce. Abhi menu mein nahi aaya.",
      "variants": [
       [
        "Regular",
@@ -734,7 +734,7 @@
     {
      "id": "chinese-rice",
      "name": "Chinese Rice",
-     "desc": "Chinese Rice Bowl — coming soon to Fried Deek.",
+     "desc": "Chinese rice bowl. Abhi menu mein nahi aaya.",
      "variants": [
       [
        "Regular",
@@ -754,7 +754,7 @@
     {
      "id": "double-crisper",
      "name": "Double Crisper",
-     "desc": "Double crispy chicken goodness on the side.",
+     "desc": "Double crispy chicken, side mein.",
      "variants": [
       [
        "Regular",
@@ -766,7 +766,7 @@
     {
      "id": "double-chapli",
      "name": "Double Chapli",
-     "desc": "Two spiced chapli patties, desi style.",
+     "desc": "Do chapli patties.",
      "variants": [
       [
        "Regular",
@@ -778,7 +778,7 @@
     {
      "id": "1-pc-crispy-chicken",
      "name": "1-Pc Crispy Chicken",
-     "desc": "One piece of crunchy, juicy fried chicken.",
+     "desc": "Ek piece crispy fried chicken.",
      "variants": [
       [
        "Regular",
@@ -790,7 +790,7 @@
     {
      "id": "cheese-slice",
      "name": "Cheese Slice",
-     "desc": "Add a melty cheese slice to anything.",
+     "desc": "Cheese slice, kisi bhi burger mein add kar lein.",
      "variants": [
       [
        "Regular",
@@ -802,7 +802,7 @@
     {
      "id": "dip-sauce",
      "name": "Dip Sauce",
-     "desc": "Creamy dip sauce for fries, wings and nuggets.",
+     "desc": "Dip sauce, fries aur wings ke liye.",
      "variants": [
       [
        "Regular",
@@ -820,7 +820,7 @@
     {
      "id": "bottle-300ml",
      "name": "Bottle 300ml",
-     "desc": "Chilled soft drink, 300ml — the perfect burger partner.",
+     "desc": "Thandi cold drink, 300ml.",
      "variants": [
       [
        "300ml",
@@ -832,7 +832,7 @@
     {
      "id": "bottle-500ml",
      "name": "Bottle 500ml",
-     "desc": "Chilled soft drink, 500ml.",
+     "desc": "Thandi cold drink, 500ml.",
      "variants": [
       [
        "500ml",
@@ -844,7 +844,7 @@
     {
      "id": "bottle-1-litre",
      "name": "Bottle 1 Litre",
-     "desc": "Chilled soft drink, 1 Litre — made for sharing.",
+     "desc": "Thandi cold drink, 1 litre.",
      "variants": [
       [
        "1 Litre",
@@ -856,7 +856,7 @@
     {
      "id": "bottle-1-5-litre",
      "name": "Bottle 1.5 Litre",
-     "desc": "Chilled soft drink, 1.5 Litre — the family-size refresher.",
+     "desc": "Thandi cold drink, 1.5 litre.",
      "variants": [
       [
        "1.5 Litre",

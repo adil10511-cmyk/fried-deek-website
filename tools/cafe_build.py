@@ -39,12 +39,10 @@ def cafe_home_section():
     """Elegant cafe strip for the restaurant home page (styles in style.css)."""
     return f'''
 <section class="cafeHome" aria-label="Fredez Cafe"><div class="wrap cafeHomeGrid">
-<div class="cafeHomeText"><div class="cafeEyebrow">Now pouring · A Project by Fried Deek</div>
-<h2 class="cafeHomeTitle">Fredez <em>Cafe</em></h2>
-<p class="cafeHomeLead">A Little Coffee, A Lot of Happiness. Slow down with a Spanish latte,
-a matcha frappe or a warm brownie — our own quiet corner, right here at Mall Road.</p>
+<div class="cafeHomeText"><h2 class="cafeHomeTitle">Fredez <em>Cafe</em></h2>
+<p class="cafeHomeLead">A Little Coffee, A Lot of Happiness. Hamara apna cafe, yahin Mall Road par — Spanish latte, matcha, shakes aur brownie.</p>
 <div class="cafeHomeChips"><span>Hot &amp; Iced Lattes</span><span>Matcha</span><span>Shakes</span><span>Pastry &amp; Desserts</span></div>
-<div class="btns"><a class="cafeBtn" href="cafe.html" data-cafe-go>Enter the cafe <span aria-hidden="true">→</span></a>
+<div class="btns"><a class="cafeBtn" href="cafe.html" data-cafe-go>Cafe kholein <span aria-hidden="true">→</span></a>
 <a class="cafeBtn ghost" href="cafe.html#cafe-menu">Cafe menu &amp; prices</a></div></div>
 <a class="cafeHomeImg tilt" href="cafe.html" data-cafe-go aria-label="Open Fredez Cafe">
 <img src="images/cafe/hero-coffee.svg" alt="Fredez Cafe coffee with latte art" loading="lazy" width="800" height="600">
@@ -174,23 +172,22 @@ def build_cafe(R, cafe):
 <nav><a href="#cafe-menu">Menu</a><a href="#about">About</a><a href="#gallery">Gallery</a><a href="#visit">Visit</a>
 <a class="backRest" href="index.html">← Back to Restaurant</a></nav>
 <a class="cartlink" id="cartLink" href="checkout.html?dest=cafe">Cart (<span data-cart-count>0</span>)</a></div>
-<nav class="siteSwitch" aria-label="Restaurant or cafe"><a href="index.html">← 🍔 Fried Deek Restaurant</a><a class="on" href="cafe.html" aria-current="true">☕ Fredez Cafe</a></nav></header>
+<nav class="siteSwitch" aria-label="Restaurant or cafe"><a href="index.html">← Fried Deek Restaurant</a><a class="on" href="cafe.html" aria-current="true">Fredez Cafe</a></nav></header>
 <main>
 <section class="hero"><div class="wrap heroGrid">
 <div class="heroText"><div class="eyebrow">A Project by Fried Deek · Mall Road, Lahore</div>
 <h1>A Little Coffee,<br><em>A Lot of Happiness.</em></h1>
-<p class="lead">Fredez is the quiet side of Fried Deek — slow lattes, cold matcha, thick shakes
-and pastry still warm from the counter. Come for a cup, stay for the moment.</p>
-<div class="btns"><a class="btn" href="#cafe-menu">Explore the menu</a>
+<p class="lead">Fried Deek ka cafe — hot aur iced lattes, matcha, shakes, mojitos aur pastry. Mall Road, Anarkali ke qareeb.</p>
+<div class="btns"><a class="btn" href="#cafe-menu">Menu dekhein</a>
 <a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!%20Order%20karna%20hai." target="_blank" rel="noopener">Order on WhatsApp</a></div>
-<div class="heroMeta"><span><b>37</b> cafe items</span><span><b>Rs. 160</b> onwards</span><span><b>Hot · Iced</b> lattes</span></div></div>
+</div>
 <div class="heroImg tilt"><img src="images/cafe/hero-coffee.svg" alt="Fredez Cafe coffee" fetchpriority="high" width="800" height="600">
 <span class="heroSteam" aria-hidden="true"><i></i><i></i><i></i></span>
 <span class="heroBadge">Good Coffee<br><small>Better Moments</small></span></div>
 </div></section>
 
 <section id="cafe-menu"><div class="wrap">
-<div class="sectionHead"><div class="eyebrow">The Fredez Menu</div><h2>Poured, whisked <em>&amp; baked</em></h2>
+<div class="sectionHead"><h2>Cafe menu</h2>
 <p class="lead">Prices exactly as printed on the cafe menu. Flavoured lattes come hot, or iced in Medium and Large —
 labelled clearly so your cart always has the right cup. Cafe and restaurant items can share one cart.</p></div>
 <input class="search" id="menuSearch" type="search" placeholder="Search spanish, matcha, donut, mojito…" aria-label="Search the cafe menu"><div id="searchEmpty" class="notice" hidden>Is naam se koi cafe item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>
@@ -201,19 +198,18 @@ labelled clearly so your cart always has the right cup. Cafe and restaurant item
 
 <section id="about" class="alt"><div class="wrap aboutGrid">
 <div class="heroImg tilt"><img src="images/cafe/latte-art.svg" alt="Latte art at Fredez Cafe" loading="lazy" width="800" height="600"></div>
-<div><div class="eyebrow">Our story</div><h2>Every cup <em>tells a story</em></h2>
+<div><h2>Every cup <em>tells a story</em></h2>
 <blockquote class="printedAbout">“{E(info['about'])}”</blockquote>
-<p class="lead">Fredez Cafe is a project by Fried Deek — Premium Quality Foods. The restaurant brings the
-crunch; the cafe brings the calm. Same address, same care, a slower pace.</p>
+<p class="lead">Fredez Cafe is a project by Fried Deek — Premium Quality Foods. Restaurant aur cafe ek hi address par hain, aur ek hi cart se dono ka order ho sakta hai.</p>
 <div class="btns"><a class="btn ghost" href="index.html">← Back to Restaurant</a></div></div>
 </div></section>
 
 <section id="gallery"><div class="wrap">
-<div class="sectionHead"><div class="eyebrow">Gallery</div><h2>Moments, <em>by the cup</em></h2></div>
+<div class="sectionHead"><h2>Gallery</h2></div>
 <div class="gallery">{gallery}</div></div></section>
 
 <section id="visit" class="alt"><div class="wrap">
-<div class="sectionHead"><div class="eyebrow">Location &amp; Contact</div><h2>Find your <em>quiet corner</em></h2></div>
+<div class="sectionHead"><h2>Address aur contact</h2></div>
 <div class="grid infoGrid">
 <div class="card reveal"><div class="cardBody"><h3>Visit us</h3><p>{ADDRESS}</p>
 <p>Please call or WhatsApp to confirm today's timings — we would rather tell you the real hours than print a guess.</p><a class="btn ghost" href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
@@ -222,7 +218,7 @@ crunch; the cafe brings the calm. Same address, same care, a slower pace.</p>
 <div class="btns"><a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!" target="_blank" rel="noopener">WhatsApp the cafe</a>
 <a class="btn ghost" href="tel:+923014112444">Call</a></div></div></div>
 <div class="card reveal"><div class="cardBody"><h3>Follow along</h3>
-<p>New drinks, pastry and cafe moments — first on Instagram.</p>{socials('cafe')}</div></div>
+<p>Nayi drinks aur pastry ki khabar Instagram par milegi.</p>{socials('cafe')}</div></div>
 </div></div></section>
 </main>
 <footer><div class="wrap cols"><div>{LOGO}

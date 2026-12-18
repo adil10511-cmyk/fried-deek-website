@@ -1044,6 +1044,25 @@ function cafeAnswer(raw){
   if(decision==="yes"){clearCart();return CR("Cart clear ho gayi. Nayi cup se shuru karte hain?",[],CCHIPS.home)}
   if(decision==="no")return CR("Theek hai, cart waisi hi rehne di. Total: "+rs(cartTotal())+".",[],CCHIPS.cart)
   /* neither yes nor no: cart stays, the new request is answered below */}
+ /* cart clear: Adil ne report kiya ke cafe bot clear nahi karta tha — pehle
+    woh sirf "Sab clear kar dun?" poochta tha, aur kai aam jumle ("cart ko
+    clear karo", "sab clear karo", "cart khaali karo") samajhta hi nahi tha.
+    Ab saaf hukam par cart FORAN clear hoti hai (badge bhi), aur ghalti se
+    ho jaye to "wapas lao" par sab wapas aa jata hai. Chat clear alag hai,
+    "clear mat karo" kabhi clear nahi karta. */
+ if(CAFE_CTX.cafeCleared&&/\b(wapas lao|wapas la do|undo|restore|wapas karo)\b/.test(q)){
+  cart=CAFE_CTX.cafeCleared; CAFE_CTX.cafeCleared=null; save(); renderCart();
+  return CR("Cart wapas aa gayi — "+cart.reduce((a,c)=>a+c.qty,0)+" items, total "+rs(cartTotal())+".",[],CCHIPS.cart)}
+ if(!/chat/.test(q)&&!isNegated(q)&&
+    /(cart (ko |ki |se )?(clear|khali|khaali|empty|saaf|delete)|clear (cart|kar|karo|kr)|sab (items |kuch )?(hata|clear|delete|nikaal|nikal)|khali kar|khaali kar|(sara|poora|pura) cart (clear|khali|khaali|hata|delete|saaf|empty)|^clear$)/.test(q)){
+  if(!cart.length)return CR("Cart pehle se khaali hai.",[byId("cafe-cafe-latte")],CCHIPS.home);
+  const n=cart.reduce((a,c)=>a+c.qty,0),tot=rs(cartTotal());
+  CAFE_CTX.cafeCleared=cart.map(c=>({...c}));
+  CAFE_CTX.pendingClear=false; CAFE_CTX.cafePending=null;
+  CAFE_CTX.cafeAwaiting=null; CAFE_CTX.cafeShown=[];
+  clearCart();
+  return CR("Cart clear ho gayi ✅ "+n+" items ("+tot+") hata diye, cart ab bilkul khaali hai.\nGhalti se ho gaya ho to 'wapas lao' likh dein.",
+   [],["Wapas lao","Coffee menu dikhao","Desserts dikhao"])}
  {const cafePend=cafePendingReply(raw,q); if(cafePend)return cafePend;
   const cafeChg=cafeChangeReply(raw,q); if(cafeChg)return cafeChg}
  if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q))
@@ -1068,7 +1087,7 @@ function cafeAnswer(raw){
   return CR("Bhook bhi lagi hai? Fried Deek restaurant yahin hai — burgers, pizza aur wings. Cart ek hi rahegi, cafe aur khana saath order ho sakta hai.",
    [],CCHIPS.home,[["← Back to Restaurant","index.html"],["Restaurant menu","menu.html"]]);
  if(/(pick ?up|takeaway|take away|khud aa|aa kar le|collect|delivery|deliver|ghar bhej)/.test(q)&&!/order kaise/.test(q))
-  return CR("Checkout par dono options hain, aap khud chunein:\n🛵 Home Delivery — apna address likhein. Cafe ki delivery aur charges cafe WhatsApp 0301-4112444 par confirm honge, main baghair confirm kiye promise nahi karunga.\n🛍️ Pickup — address nahi likhna parega. 45-Commercial Building, Mall Road, Near Anarkali, Lahore se le lein, chahein to pickup time bhi likh dein. Order kab ready hoga, cafe WhatsApp par confirm karega.",
+  return CR("Checkout par dono options hain, aap khud chunein:\nHome Delivery — apna address likhein. Cafe ki delivery aur charges cafe WhatsApp 0301-4112444 par confirm honge, main baghair confirm kiye promise nahi karunga.\nPickup — address nahi likhna parega. 45-Commercial Building, Mall Road, Near Anarkali, Lahore se le lein, chahein to pickup time bhi likh dein. Order kab ready hoga, cafe WhatsApp par confirm karega.",
    [],CCHIPS.cart,[["Checkout","checkout.html?dest=cafe"]]);
  if(/(timing|time|khulta|band|open|close|kab khul|hours)/.test(q))
   return CR("Timings website par confirm nahi hain, is liye main ghalat time nahi bataunga. Cafe WhatsApp 0301-4112444 par confirm kar lein.\nAddress: 45-Commercial Building, Mall Road, Near Anarkali, Lahore.",

@@ -1609,7 +1609,7 @@ function answerRich(raw){
  if(/(pick ?up|takeaway|take away|khud aa|aa kar le|collect)/.test(q))
   return R("Ji haan, Pickup bhi hai.\nCheckout par 'Pickup' chunein — address nahi likhna parega, bas naam, phone aur chahein to pickup time.\nPickup address: 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nOrder kab ready hoga, restaurant WhatsApp par confirm karega. Ghar mangwana ho to checkout par Home Delivery chunein, woh free hai.",[],CHIPS.cart);
  if(/(delivery|deliver|ghar|charge|free hai)/.test(q)&&!/order kaise/.test(q))
-  return R("Dono options hain, checkout par aap khud chunein:\n🛵 Home Delivery — restaurant ki free hai, bas apna address likhein aur area WhatsApp par confirm kar lein: 0308-1112238.\n🛍️ Pickup — address ki zaroorat nahi, 45-Commercial Building, Mall Road, Near Anarkali, Lahore se khud le lein. Ready hone ka time restaurant WhatsApp par confirm karega.",[],CHIPS.cart);
+  return R("Dono options hain, checkout par aap khud chunein:\nHome Delivery — restaurant ki free hai, bas apna address likhein aur area WhatsApp par confirm kar lein: 0308-1112238.\nPickup — address ki zaroorat nahi, 45-Commercial Building, Mall Road, Near Anarkali, Lahore se khud le lein. Ready hone ka time restaurant WhatsApp par confirm karega.",[],CHIPS.cart);
  if(/(phone|number|call|whatsapp|contact|rabta)/.test(q))
   return R("WhatsApp / Call: 0308-1112238\nLandline: 042-37244411\nNeeche green WhatsApp button se direct chat bhi ho sakti hai.",[],CHIPS.home);
  if(/(timing|time|khulta|band|open|close|kab khul)/.test(q))
@@ -1760,6 +1760,16 @@ let FD_SEEN=false; try{FD_SEEN=sessionStorage.getItem("fd_loader_seen")==="1"; s
 if(FD_SEEN)document.getElementById("loader")?.remove(); /* loader sirf pehli dafa, har page par nahi */
 addEventListener("load",()=>setTimeout(()=>document.getElementById("loader")?.classList.add("done"),REDUCED?0:350));
 setTimeout(()=>document.getElementById("loader")?.classList.add("done"),1800); /* never trap the page */
+/* Mobile back/forward (bfcache): cafe jaane wali steam veil aur loader page
+   ke snapshot mein "show" halat mein reh jate thay, is liye phone ke back
+   button par loading page atki nazar aati thi. Jaane se pehle (pagehide)
+   aur wapas aane par (pageshow persisted) dono overlays saaf — back hamesha
+   asal page par aayega, loading par kabhi nahi. */
+function fdClearOverlays(){
+ document.getElementById("loader")?.classList.add("done");
+ const v=document.getElementById("cafeVeil"); if(v){v.classList.remove("show");v.remove()}}
+addEventListener("pagehide",fdClearOverlays);
+addEventListener("pageshow",e=>{if(e.persisted){fdClearOverlays();renderCount()}});
 if("IntersectionObserver" in window&&!REDUCED){
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
  document.querySelectorAll(".reveal").forEach(e=>io.observe(e));

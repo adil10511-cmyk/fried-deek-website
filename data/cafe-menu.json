@@ -23,7 +23,7 @@
      "id": "cafe-espresso",
      "name": "Espresso",
      "printedName": "Espresso",
-     "desc": "A short, intense shot with rich crema — coffee in its purest form.",
+     "desc": "Chota strong coffee shot.",
      "variants": [
       [
        "Regular",
@@ -36,7 +36,7 @@
      "id": "cafe-americano",
      "name": "Americano",
      "printedName": "Americano",
-     "desc": "Smooth and bold, a long black coffee with a clean finish.",
+     "desc": "Black coffee, doodh ke baghair.",
      "variants": [
       [
        "Regular",
@@ -49,7 +49,7 @@
      "id": "cafe-cappacino",
      "name": "Cappacino",
      "printedName": "Cappacino",
-     "desc": "Velvety steamed milk and airy foam over a rich espresso base.",
+     "desc": "Espresso, garam doodh aur foam.",
      "variants": [
       [
        "Regular",
@@ -62,7 +62,7 @@
      "id": "cafe-cafe-latte",
      "name": "Cafe Latte",
      "printedName": "Cafe Latte",
-     "desc": "Silky milk, gentle espresso and a soft, comforting finish.",
+     "desc": "Espresso aur garam doodh.",
      "variants": [
       [
        "Regular",
@@ -81,7 +81,7 @@
      "id": "cafe-vanilla-latte-hot",
      "name": "Vanilla Latte (Hot)",
      "printedName": "Vanilla Latte",
-     "desc": "Warm, mellow vanilla folded into a creamy café latte.",
+     "desc": "Vanilla flavour wali garam latte.",
      "variants": [
       [
        "Regular",
@@ -94,7 +94,7 @@
      "id": "cafe-hazelnut-latte-hot",
      "name": "Hazelnut Latte (Hot)",
      "printedName": "Hazelnut Latte",
-     "desc": "Toasty hazelnut warmth with smooth steamed milk.",
+     "desc": "Hazelnut flavour wali garam latte.",
      "variants": [
       [
        "Regular",
@@ -107,7 +107,7 @@
      "id": "cafe-pistachio-latte-hot",
      "name": "Pistachio Latte (Hot)",
      "printedName": "Pistachio Latte",
-     "desc": "A soft, nutty pistachio latte — elegant and a little indulgent.",
+     "desc": "Pistachio flavour wali garam latte.",
      "variants": [
       [
        "Regular",
@@ -120,7 +120,7 @@
      "id": "cafe-spanish-latte-hot",
      "name": "Spanish Latte (Hot)",
      "printedName": "Spanish Latte",
-     "desc": "Sweet, rich and velvety — our most indulgent hot latte.",
+     "desc": "Meethi aur creamy garam latte.",
      "variants": [
       [
        "Regular",
@@ -133,7 +133,7 @@
      "id": "cafe-toffee-latte-hot",
      "name": "Toffee Latte (Hot)",
      "printedName": "Toffee Latte",
-     "desc": "Buttery toffee sweetness in a warm, creamy latte.",
+     "desc": "Toffee flavour wali garam latte.",
      "variants": [
       [
        "Regular",
@@ -152,7 +152,7 @@
      "id": "cafe-iced-americano",
      "name": "Iced Americano",
      "printedName": "Iced Americano",
-     "desc": "Bold espresso over ice — crisp, cold and refreshing.",
+     "desc": "Baraf par black coffee.",
      "variants": [
       [
        "Regular",
@@ -165,7 +165,7 @@
      "id": "cafe-iced-latte",
      "name": "Iced Latte",
      "printedName": "Iced Latte",
-     "desc": "Chilled milk and espresso swirled over ice. Simple, perfect.",
+     "desc": "Espresso, thanda doodh aur baraf.",
      "variants": [
       [
        "Regular",
@@ -178,7 +178,7 @@
      "id": "cafe-hazelnut-latte-iced",
      "name": "Iced Hazelnut Latte",
      "printedName": "Hazelnut Latte",
-     "desc": "Toasty hazelnut, cold creamy milk and espresso over ice.",
+     "desc": "Hazelnut iced latte, Medium ya Large.",
      "variants": [
       [
        "Medium",
@@ -195,7 +195,7 @@
      "id": "cafe-vanilla-latte-iced",
      "name": "Iced Vanilla Latte",
      "printedName": "Vanilla Latte",
-     "desc": "Soft vanilla sweetness, chilled milk and a smooth espresso finish.",
+     "desc": "Vanilla iced latte, Medium ya Large.",
      "variants": [
       [
        "Medium",
@@ -212,7 +212,7 @@
      "id": "cafe-spanish-latte-iced",
      "name": "Iced Spanish Latte",
      "printedName": "Spanish Latte",
-     "desc": "Rich, sweet and creamy over ice.",
+     "desc": "Meethi creamy iced latte, Medium ya Large.",
      "variants": [
       [
        "Medium",
@@ -229,7 +229,7 @@
      "id": "cafe-toffee-latte-iced",
      "name": "Iced Toffee Latte",
      "printedName": "Toffee Latte",
-     "desc": "Caramel-toffee notes in a cold, creamy latte.",
+     "desc": "Toffee iced latte, Medium ya Large.",
      "variants": [
       [
        "Medium",
@@ -246,7 +246,7 @@
      "id": "cafe-pistachio-latte-iced",
      "name": "Iced Pistachio Latte",
      "printedName": "Pistachio Latte",
-     "desc": "Delicate pistachio flavour, chilled milk and espresso.",
+     "desc": "Pistachio iced latte, Medium ya Large.",
      "variants": [
       [
        "Medium",
@@ -269,7 +269,7 @@
      "id": "cafe-pistachio-blast",
      "name": "Pistachio Blast",
      "printedName": "Pistachio Blast",
-     "desc": "Thick, creamy and nutty — pistachio in every sip.",
+     "desc": "Pistachio milkshake.",
      "variants": [
       [
        "Regular",
@@ -282,7 +282,7 @@
      "id": "cafe-lotus-biscoff-shake",
      "name": "Lotus Biscoff Shake",
      "printedName": "Lotus Biscoff",
-     "desc": "Caramelised biscuit richness blended into a thick shake.",
+     "desc": "Lotus biscuit milkshake.",
      "variants": [
       [
        "Regular",
@@ -295,7 +295,7 @@
      "id": "cafe-red-velvet-shake",
      "name": "Red Velvet Shake",
      "printedName": "Red Velvet",
-     "desc": "Dessert in a glass — smooth, sweet and beautifully red.",
+     "desc": "Red velvet milkshake.",
      "variants": [
       [
        "Regular",
@@ -308,7 +308,7 @@
      "id": "cafe-oreo-nutella-shake",
      "name": "OREO Nutella Shake",
      "printedName": "OREO Nutella",
-     "desc": "Cookies and chocolate-hazelnut, thick and unapologetic.",
+     "desc": "OREO aur Nutella milkshake.",
      "variants": [
       [
        "Regular",
@@ -321,7 +321,7 @@
      "id": "cafe-cloud-berry-shake",
      "name": "Cloud Berry Shake",
      "printedName": "Cloud Berry",
-     "desc": "Light, fruity berry cream with a soft cloud-like finish.",
+     "desc": "Berry milkshake.",
      "variants": [
       [
        "Regular",
@@ -340,7 +340,7 @@
      "id": "cafe-passion-fruit-mojito",
      "name": "Passion Fruit Mojito",
      "printedName": "Passion Fruit",
-     "desc": "Bright, tangy passion fruit with a cool minty sparkle.",
+     "desc": "Passion fruit mojito, baraf ke saath.",
      "variants": [
       [
        "Regular",
@@ -353,7 +353,7 @@
      "id": "cafe-strawberry-mojito",
      "name": "Strawberry Mojito",
      "printedName": "Strawberry",
-     "desc": "Fresh strawberry sweetness, chilled and sparkling.",
+     "desc": "Strawberry mojito, baraf ke saath.",
      "variants": [
       [
        "Regular",
@@ -366,7 +366,7 @@
      "id": "cafe-blue-berry-mojito",
      "name": "Blue Berry Mojito",
      "printedName": "Blue Berry",
-     "desc": "Cool blue berry flavour with a refreshing citrus lift.",
+     "desc": "Blue berry mojito, baraf ke saath.",
      "variants": [
       [
        "Regular",
@@ -379,7 +379,7 @@
      "id": "cafe-peach-mojito",
      "name": "Peach Mojito",
      "printedName": "Peach",
-     "desc": "Soft peach, ice and sparkle — summer in a glass.",
+     "desc": "Peach mojito, baraf ke saath.",
      "variants": [
       [
        "Regular",
@@ -398,7 +398,7 @@
      "id": "cafe-peach-iced-tea",
      "name": "Peach Iced Tea",
      "printedName": "Peach Iced Tea",
-     "desc": "Light, fragrant peach tea served ice cold.",
+     "desc": "Thandi peach tea.",
      "variants": [
       [
        "Regular",
@@ -411,7 +411,7 @@
      "id": "cafe-lychee-iced-tea",
      "name": "Lychee Iced Tea",
      "printedName": "Lychee Iced Tea",
-     "desc": "Delicate lychee sweetness in a chilled, clean tea.",
+     "desc": "Thandi lychee tea.",
      "variants": [
       [
        "Regular",
@@ -424,7 +424,7 @@
      "id": "cafe-ice-matcha",
      "name": "Ice Matcha",
      "printedName": "Ice Matcha",
-     "desc": "Vivid matcha over ice — earthy, creamy and calm.",
+     "desc": "Baraf par matcha.",
      "variants": [
       [
        "Regular",
@@ -437,7 +437,7 @@
      "id": "cafe-matcha",
      "name": "Matcha",
      "printedName": "Matcha",
-     "desc": "Warm, whisked matcha with a smooth, gentle finish.",
+     "desc": "Garam matcha.",
      "variants": [
       [
        "Regular",
@@ -450,7 +450,7 @@
      "id": "cafe-matcha-frappe",
      "name": "Matcha Frappe",
      "printedName": "Matcha Frappe",
-     "desc": "Blended icy matcha, thick and refreshingly creamy.",
+     "desc": "Blended thanda matcha frappe.",
      "variants": [
       [
        "Regular",
@@ -469,7 +469,7 @@
      "id": "cafe-sprinkle-donut",
      "name": "Sprinkle Donut",
      "printedName": "Sprinkle Donut",
-     "desc": "A soft glazed donut with a happy scatter of sprinkles.",
+     "desc": "Glazed donut, sprinkles ke saath.",
      "variants": [
       [
        "Regular",
@@ -482,7 +482,7 @@
      "id": "cafe-lotus-donut",
      "name": "Lotus Donut",
      "printedName": "Lotus Donut",
-     "desc": "Pillowy donut with caramelised Lotus richness.",
+     "desc": "Lotus topping wala donut.",
      "variants": [
       [
        "Regular",
@@ -495,7 +495,7 @@
      "id": "cafe-chocolate-eclair",
      "name": "Chocolate Éclair",
      "printedName": "Chocolate Éclair",
-     "desc": "Light choux, smooth cream and a glossy chocolate top.",
+     "desc": "Cream bhari eclair, chocolate upar.",
      "variants": [
       [
        "Regular",
@@ -508,7 +508,7 @@
      "id": "cafe-large-lotus-eclair",
      "name": "Large Lotus Éclair",
      "printedName": "Large Lotus Éclair",
-     "desc": "A generous éclair layered with Lotus caramel flavour.",
+     "desc": "Bari eclair, Lotus topping.",
      "variants": [
       [
        "Regular",
@@ -521,7 +521,7 @@
      "id": "cafe-nut-coated-brownie",
      "name": "Nut Coated Brownie",
      "printedName": "Nut Coated Brownie",
-     "desc": "Dense chocolate brownie with a crunchy nut coat.",
+     "desc": "Chocolate brownie, nuts ke saath.",
      "variants": [
       [
        "Regular",
@@ -534,7 +534,7 @@
      "id": "cafe-fudge-brownie",
      "name": "Fudge Brownie",
      "printedName": "Fudge Brownie",
-     "desc": "Dark, fudgy and made to sit beside a coffee.",
+     "desc": "Fudge brownie.",
      "variants": [
       [
        "Regular",
@@ -547,7 +547,7 @@
      "id": "cafe-ny-cheese-cake",
      "name": "NY Cheese Cake",
      "printedName": "NY Cheese Cake",
-     "desc": "Baked New York style — smooth, rich and delicately sweet.",
+     "desc": "Baked cheese cake, ek slice.",
      "variants": [
       [
        "Regular",
