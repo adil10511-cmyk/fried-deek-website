@@ -17,6 +17,12 @@ BASE = 'https://fried-deek-website.vercel.app'
 ADDRESS = 'Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore'
 WA = 'https://wa.me/923081112238'; E = html.escape
 MAPS = 'https://www.google.com/maps/search/?api=1&query=Fried%20Deek%2C%2045-Commercial%20Building%2C%20Mall%20Road%2C%20Near%20Anarkali%2C%20Lahore'
+# Pakki Directions (destination pehle se bhara hua) + Google profile (reviews wahin)
+DIRECTIONS = 'https://www.google.com/maps/dir/?api=1&destination=Fried%20Deek%2C%2045-Commercial%20Building%2C%20Mall%20Road%2C%20Near%20Anarkali%2C%20Lahore'
+# Timings Adil ne confirm kein 2026-12-20: restaurant 11am-1am, delivery 4pm-1am.
+# Google par 4pm-1am delivery ki timing hai. Cafe ki timings confirm NAHI -- cafe par ye mat lagao.
+HOURS = 'Restaurant <b>11am – 1am</b> · Home Delivery <b>4pm – 1am</b>'
+GOOGLE_LINE = f'<a class="googleLine" href="{MAPS}" target="_blank" rel="noopener"><b>4.0</b> <span aria-hidden="true">★★★★☆</span> · 248 Google reviews</a>'
 for c in cats:
     for i in c['items']: i['_cat'] = c['id']
 # --- Promo banners/offers: ONE file, data/offers.json (inactive/expired hidden) ---
@@ -194,6 +200,10 @@ schema = {"@context":"https://schema.org","@type":"Restaurant","name":"Fried Dee
  "url":BASE+"/","telephone":"+92-308-1112238","servesCuisine":["Fast Food","Burgers","Pizza"],
  "priceRange":"Rs. 50 - Rs. 2,900","hasMenu":BASE+"/menu.html","acceptsReservations":False,
  "sameAs":["https://www.instagram.com/frieddeek","https://www.facebook.com/share/1JJBD2idUE/"],
+ "hasMap":MAPS,
+ "openingHoursSpecification":[{"@type":"OpeningHoursSpecification",
+   "dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+   "opens":"11:00","closes":"01:00"}],
  "address":{"@type":"PostalAddress","streetAddress":"Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali","addressLocality":"Lahore","addressCountry":"PK"},
  "hasMenuSection":[{"@type":"MenuSection","name":c['name'],"hasMenuItem":[
    {"@type":"MenuItem","name":i['name'],"description":i['desc'],
@@ -223,7 +233,7 @@ def page(fn, title, desc, body, current=''):
 <main>{body}</main>
 <footer><div class="wrap cols"><div><a class="logo" href="index.html">Fri<b>e</b>d <span>Deek</span></a><p>Premium Quality Foods. Flavor on your terms — burgers, pizza, pratha wraps, wings, pasta and free home delivery.</p><p>{ADDRESS}</p>{socials('restaurant')}</div>
 <div><h3>Explore</h3><a href="menu.html">Full Menu</a><a href="deals.html">Meals &amp; Combos</a><a href="cafe.html">Fredez Cafe</a><a href="about.html">About</a><a href="reviews.html">Reviews</a><a href="checkout.html">Order Online</a></div>
-<div><h3>Order</h3><a href="{WA}" target="_blank" rel="noopener">WhatsApp: 0308-1112238</a><a href="tel:+923081112238">Call mobile: 0308-1112238</a><a href="tel:+924237244411">Landline: 042-37244411</a><a href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a><a href="contact.html">Contact us</a></div></div>
+<div><h3>Order</h3><a href="{WA}" target="_blank" rel="noopener">WhatsApp: 0308-1112238</a><a href="tel:+923081112238">Call mobile: 0308-1112238</a><a href="tel:+924237244411">Landline: 042-37244411</a><a href="{DIRECTIONS}" target="_blank" rel="noopener">Google Maps directions</a><a href="contact.html">Contact us</a><p class="footerHours">{HOURS}</p><p>{GOOGLE_LINE}</p></div></div>
 <div class="wrap"><p>© Fried Deek. Prices taken from the restaurant menu; please confirm availability on WhatsApp. Website by Adil — portfolio project.</p><p><small>Food images are illustrative.</small></p></div></footer>
 {BOT}<script src="assets/menu-data.js"></script><script src="assets/app.js"></script></body></html>'''
     if fn == '404.html':
@@ -256,6 +266,8 @@ page('index.html','Fried Deek Lahore | Burgers, Pizza & Free Home Delivery — O
 <div class="orderToggle" role="group" aria-label="Delivery ya Pickup">
 <button type="button" data-order-toggle="delivery">Home Delivery</button><button type="button" data-order-toggle="pickup">Pickup</button></div>
 <p class="orderToggleNote" id="orderToggleNote"></p>
+<p class="openStatus" data-open-status>{HOURS}</p>
+<p class="googleRow">{GOOGLE_LINE} <small>(rating Google par badal sakti hai)</small></p>
 <input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">
 <div id="searchEmpty" class="notice" hidden>Is naam se koi item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>
 </div>
@@ -288,15 +300,17 @@ page('about.html','About Fried Deek | Premium Quality Foods, Mall Road Lahore',
 <section><div class="wrap grid2"><div><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Premium quality. <em>Your terms.</em></h1>
 <p class="lead">Fried Deek Mall Road par hai, Anarkali ke qareeb. Menu mein zinger aur chapli burgers, Bihari Kabab Pratha, wings, 14 pizzas, pasta, sandwiches aur family meals hain — aur saath hi Fredez Cafe, jahan coffee aur desserts milte hain.</p>
 <p class="lead">Prices website par wohi hain jo printed menu par hain. Home delivery free hai, area WhatsApp par confirm kar lein. Order website se cart bana kar WhatsApp par bheja ja sakta hai, ya seedha call kar lein.</p>
-<div class="notice"><b>Find us:</b> {ADDRESS}<br>WhatsApp 0308-1112238 · Call 042-37244411</div></div>
+<div class="notice"><b>Find us:</b> {ADDRESS}<br>{HOURS}<br>WhatsApp 0308-1112238 · Call 042-37244411<br>{GOOGLE_LINE}</div></div>
 <div class="heroImg tilt"><img src="images/photos/burger-chicken.svg" alt="Fried Deek crispy chicken burger" loading="lazy"></div></div></section>''', 'about.html')
 
 page('reviews.html','Fried Deek Reviews | Share Your Experience',
- 'Tried Fried Deek? Share your real review on WhatsApp. Genuine customer reviews will be published here.', f'''
+ 'Fried Deek Mall Road Lahore: 4.0 stars and 248 Google reviews. Read the real reviews on Google, or share your own on WhatsApp.', f'''
 <section><div class="wrap"><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Your words, <em>not fake ones.</em></h1>
-<p class="lead">We will not invent five-star reviews. Real customer reviews will appear here as they come in — and yours can be the first.</p>
+<p class="lead">Hum jhoote reviews nahi likhte. Asal reviews Google par hain — wahin parh lein, jaisay customers ne likhe hain.</p>
+<p class="googleBig">{GOOGLE_LINE}</p>
+<p class="lead"><small>Ye rating December 2026 mein Google par thi; naye reviews se badal sakti hai.</small></p>
 <div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>Review on WhatsApp</h3><p>Tell us what you ordered and how it tasted. With your permission, we will publish your name and review here.</p><a class="btn green" href="{WA}?text=Assalam-o-Alaikum!%20Mera%20Fried%20Deek%20review%3A%20" target="_blank" rel="noopener">Send a review</a></div></div>
-<div class="card tilt reveal"><div class="cardBody"><h3>Google reviews</h3><p>Once a Google Business Profile is verified, the direct Google review link will be added here.</p></div></div>
+<div class="card tilt reveal"><div class="cardBody"><h3>Google reviews</h3><p>Fried Deek, 45-Commercial Building, Mall Road — 4.0 stars, 248 reviews. Reviews Google par khulte hain, aap apna review bhi wahin de sakte hain.</p><a class="btn" href="{MAPS}" target="_blank" rel="noopener">Google par reviews parhein</a> <a class="btn ghost" href="{DIRECTIONS}" target="_blank" rel="noopener">Directions</a></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Something wrong?</h3><p>Cold fries or a missing drink? Message us directly and give the restaurant a chance to fix it.</p><a class="btn ghost" href="contact.html">Contact us</a></div></div></div></div></section>''', 'reviews.html')
 
 page('contact.html','Contact Fried Deek Lahore | WhatsApp 0308-1112238, Free Home Delivery',
@@ -304,7 +318,8 @@ page('contact.html','Contact Fried Deek Lahore | WhatsApp 0308-1112238, Free Hom
 <section><div class="wrap"><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Talk to <em>Fried Deek</em></h1>
 <div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>WhatsApp orders &amp; chat</h3><p>Fastest way to order or confirm your delivery area.</p><h3>0308-1112238</h3><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener">Chat now</a> <a class="btn ghost" href="tel:+923081112238">Call mobile</a></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Call the restaurant</h3><p>Landline for orders and enquiries.</p><h3>042-37244411</h3><a class="btn" href="tel:+924237244411">Call now</a></div></div>
-<div class="card tilt reveal"><div class="cardBody"><h3>Visit us</h3><p>{ADDRESS}</p><p>Free Home Delivery — please confirm your area on WhatsApp.</p><a class="btn ghost" href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
+<div class="card tilt reveal"><div class="cardBody"><h3>Visit us</h3><p>{ADDRESS}</p><p>Free Home Delivery — please confirm your area on WhatsApp.</p><p>{GOOGLE_LINE}</p><a class="btn" href="{DIRECTIONS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
+<div class="card tilt reveal"><div class="cardBody"><h3>Timings</h3><p>Restaurant: <b>11am – raat 1am</b><br>Home Delivery: <b>4pm – raat 1am</b></p><p class="openStatus" data-open-status>{HOURS}</p><p><small>Fredez Cafe ki timings alag hain — cafe WhatsApp 0301-4112444 par confirm kar lein.</small></p></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Follow Fried Deek</h3><p>Naye items aur offers yahan milenge.</p>{socials('restaurant')}
 <p style="margin-top:14px"><b>Fredez Cafe</b> — coffee, matcha &amp; desserts. Cafe WhatsApp 0301-4112444.</p>{socials('cafe')}
 <a class="btn ghost" href="cafe.html" style="margin-top:14px">Open Fredez Cafe</a></div></div></div></div></section>''', 'contact.html')
@@ -321,15 +336,16 @@ page('checkout.html','Order Online | Fried Deek Checkout',
 <label for="name">Your name</label><input id="name" name="name" required maxlength="60" autocomplete="name">
 <label for="phone">Phone number</label><input id="phone" name="phone" required type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="03xx-xxxxxxx">
 <div id="deliveryFields"><label for="address">Full delivery address</label><textarea id="address" name="address" required rows="3" maxlength="300" autocomplete="street-address" placeholder="House, street, area, landmark…"></textarea>
-<p class="orderTypeNote">Restaurant: <b>Free Home Delivery</b> — please confirm your area. Cafe items hon to delivery aur charges WhatsApp par confirm honge.</p></div>
-<div id="pickupFields" hidden><div class="pickupCard"><div><b>Pickup address</b><p>45-Commercial Building, Mall Road, Near Anarkali, Lahore</p><p><a href="https://www.google.com/maps/search/?api=1&query=Fried%20Deek%2C%2045-Commercial%20Building%2C%20Mall%20Road%2C%20Near%20Anarkali%2C%20Lahore" target="_blank" rel="noopener"><b>Google Maps directions →</b></a></p></div></div>
+<p class="orderTypeNote">Restaurant: <b>Free Home Delivery, 4pm – raat 1am</b> — please confirm your area. Cafe items hon to delivery aur charges WhatsApp par confirm honge.</p></div>
+<div id="pickupFields" hidden><div class="pickupCard"><div><b>Pickup address</b><p>45-Commercial Building, Mall Road, Near Anarkali, Lahore</p><p><a href="https://www.google.com/maps/dir/?api=1&destination=Fried%20Deek%2C%2045-Commercial%20Building%2C%20Mall%20Road%2C%20Near%20Anarkali%2C%20Lahore" target="_blank" rel="noopener"><b>Google Maps directions →</b></a></p></div></div>
 <label for="pickupTime">Pickup time (optional)</label><input id="pickupTime" name="pickupTime" maxlength="60" placeholder="e.g. 8:30 PM, ya 30 minute baad">
-<p class="orderTypeNote">Order kab ready hoga, restaurant / cafe WhatsApp par confirm karega.</p></div>
+<p class="orderTypeNote">Restaurant <b>11am – raat 1am</b> khula hai. Order kab ready hoga, restaurant / cafe WhatsApp par confirm karega.</p></div>
 <label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="2" maxlength="300" placeholder="Spicy kam, drink flavour, landmark…"></textarea>
 <fieldset class="destBox"><legend>Order kahan bhejein? · Send order to</legend>
 <label class="destOpt"><input type="radio" name="dest" value="restaurant" checked><span><b>Fried Deek</b><small>Restaurant WhatsApp · 0308-1112238</small></span></label>
 <label class="destOpt cafe"><input type="radio" name="dest" value="cafe"><span><b>Fredez Cafe</b><small>Cafe WhatsApp · 0301-4112444</small></span></label>
 <p class="destNote" id="destNote"></p></fieldset>
+<p class="openStatus" data-open-status>Restaurant <b>11am – 1am</b> · Home Delivery <b>4pm – 1am</b></p>
 <div id="formError" class="notice" role="alert" hidden></div><p id="paymentNote"><b>Payment:</b> Cash on Delivery (cafe items: please confirm on WhatsApp)</p><button class="btn green" id="orderBtn" type="submit" style="justify-content:center">Order on WhatsApp →</button>
 <p><small>Pressing this opens WhatsApp with your complete order written for you. Nothing is charged online.</small></p></div></form></div></section>
 <div id="success" aria-hidden="true"><div class="successCard"><div class="successTick">✓</div><h2>Order ready!</h2><p>WhatsApp khul raha hai — bas <b>Send</b> dabayein.</p></div></div>''')

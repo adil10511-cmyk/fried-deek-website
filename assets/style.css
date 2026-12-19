@@ -1118,32 +1118,50 @@ body.hasCartBar .toast{bottom:170px}
 /* siteSwitch bhi nav hai: mobile dropdown wali column/absolute us par nahi */
 @media(max-width:850px){.siteSwitch{position:static;flex-direction:row}}
 
-/* Top 5 House Picks slider — compact, order-first home ke upar (Adil) */
-.top5{padding:14px 0 2px}
-.top5Frame{border-radius:22px}
-.top5Frame .top5Slide{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:center;
- padding:16px 58px 40px;min-height:0;height:196px;cursor:pointer;text-align:left}
-.top5Chip{font:800 .68rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#c5a46d)}
-.top5Text h2{font-size:1.65rem;margin:.14em 0 .18em;line-height:1.05}
-.top5Text p{color:var(--muted);font-size:.88rem;line-height:1.45;margin:0;
- display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:480px}
-.top5Row{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
-.top5Row b{font-size:1.02rem}
-.top5Btn{padding:10px 17px;font-size:.9rem;min-height:42px}
-.top5Img{border-radius:16px;overflow:hidden}
-.top5Img img{width:100%;height:132px;object-fit:cover;display:block}
-.top5Frame .promoDots{bottom:11px}
-.top5Frame .promoArrow{width:38px;height:38px}
-.top5Frame .promoArrow.prev{left:10px}.top5Frame .promoArrow.next{right:10px}
+/* Top 5 House Picks slider — SIZE PURANA BANNER WALA (Adil 2026-12-20:
+   "pehle jo size tha wohi theek tha, bas slider add karne ka kaha tha").
+   Ye sizes 46df990 ke promo carousel se bilkul wohi hain: desktop
+   min-height 350px, photo 272px; tablet 320/240; mobile photo upar
+   full width 128px + text neeche. Cards/header pehle se wohi thay. */
+.top5{padding:22px 0 4px}
+.top5Frame{border-radius:26px}
+.top5Frame .top5Slide{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;
+ padding:42px 54px 58px;min-height:350px;cursor:pointer;text-align:left}
+.top5Chip{font:800 .72rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#c5a46d)}
+.top5Text h2{font-family:var(--serif);font-size:clamp(2.1rem,4.4vw,3.5rem);line-height:1.04;letter-spacing:-.01em;margin:.14em 0 .22em}
+.top5Text p{color:var(--muted);font-size:1rem;line-height:1.55;margin:0;max-width:460px;
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.top5Row{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+.top5Row b{font-size:1.08rem}
+.top5Btn{padding:13px 23px;font-size:.98rem}
+.top5Img{border-radius:20px;overflow:hidden;box-shadow:0 26px 60px rgba(0,0,0,.48),0 0 0 1px var(--line)}
+.top5Img img{width:100%;height:272px;object-fit:cover;display:block}
+@media(min-width:641px) and (max-width:1080px){
+ .top5Frame .top5Slide{padding:36px 40px 54px;min-height:320px}
+ .top5Img img{height:240px}}
+@media(max-width:850px){
+ .top5Frame .top5Slide{grid-template-columns:1fr;min-height:0}
+ .top5Img{order:-1}
+ .top5Frame .promoArrow{display:none}}
 @media(max-width:640px){
- .top5{padding:10px 0 0}
- .top5Frame{border-radius:18px}
- .top5Frame .top5Slide{grid-template-columns:1.2fr .8fr;gap:12px;padding:13px 14px 38px;height:182px}
- .top5Text h2{font-size:1.22rem}
- .top5Text p{font-size:.76rem;-webkit-line-clamp:2}
- .top5Row{gap:9px;margin-top:9px}.top5Row b{font-size:.86rem}
- .top5Btn{padding:8px 12px;font-size:.8rem;min-height:38px}
- .top5Img img{height:104px}
- .top5Frame .promoArrow{display:none}
- .top5Frame .promoDots{bottom:9px}
+ .top5{padding:8px 0 0}
+ .top5Frame{border-radius:20px}
+ .top5Frame .top5Slide{gap:10px;padding:14px 16px 40px}
+ .top5Img img{height:128px}
+ .top5Text h2{font-size:1.5rem}
+ .top5Text p{font-size:.86rem;line-height:1.42}
+ .top5Row{margin-top:10px;gap:10px}
+ .top5Btn{padding:11px 19px;font-size:.92rem;min-height:44px}
 }
+
+/* Timings + Google (Adil 2026-12-20) — saaf choti lines, khana neeche nahi */
+.openStatus{margin:0;font-size:.88rem;color:var(--muted);line-height:1.5}
+.openStatus .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#c9a227}
+.openStatus.isOpen .dot{background:#2fbf71}
+.openStatus.isClosed .dot{background:#e2231a}
+.googleRow{margin:0;font-size:.88rem;color:var(--muted)}
+.googleLine{color:var(--cream);text-decoration:none;font-weight:700}
+.googleLine span{color:var(--gold,#e3c07f);letter-spacing:1px}
+.googleLine:hover{text-decoration:underline}
+.googleBig{font-size:1.35rem;margin:18px 0 6px}
+.footerHours{font-size:.88rem;line-height:1.6}

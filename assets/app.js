@@ -1607,14 +1607,18 @@ function answerRich(raw){
  if(/(checkout|order kar|order place|mangwana|order kaise|how.*order|order.*how)/.test(q))
   return R("Order 3 steps mein hota hai:\n1. Menu ya meri chat se items cart mein add karein\n2. Checkout par Home Delivery ya Pickup chunein, phir naam aur phone likhein (delivery ho to address bhi)\n3. 'Order on WhatsApp' dabayein — pura order restaurant ke WhatsApp par ready milega\nDelivery par Cash on Delivery · Pickup par cash branch par",
    cart.length?[]:[byId("zinger-burger")].filter(Boolean),CHIPS.cart);
+ if(/(timing|time|khulta|khulega|band|open|close|kab khul|baje tak|baje se)/.test(q)&&!/(pickup time|ready)/.test(q))
+  return R(fdStatusText()+"\nRestaurant: 11am \u2013 raat 1am\nHome Delivery: 4pm \u2013 raat 1am\nFredez Cafe ki timings alag hain \u2014 cafe WhatsApp 0301-4112444 par confirm kar lein.",[],CHIPS.home);
+ if(/(review|rating|stars|google)/.test(q)&&!/(map|direction|rasta)/.test(q))
+  return R("Google par Fried Deek ki rating 4.0 stars hai, 248 reviews ke saath. Asal reviews Google par hi parhein \u2014 hum yahan jhoote reviews nahi likhte.\nReviews: https://www.google.com/maps/search/Fried+Deek+Mall+Road+Lahore\nWebsite ke Reviews page par bhi yehi link hai. Rating naye reviews se badal sakti hai.",[],CHIPS.home);
+ if(/(direction|rasta|map|route|kaise aa|kese aa|pohanch)/.test(q))
+  return R("Fried Deek \u2014 Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nGoogle Maps directions: https://www.google.com/maps/dir/?api=1&destination=Fried+Deek+45-Commercial+Building+Mall+Road+Lahore\nWhatsApp: 0308-1112238 \u00b7 Call: 042-37244411",[],CHIPS.home);
  if(/(pick ?up|takeaway|take away|khud aa|aa kar le|collect)/.test(q))
-  return R("Ji haan, Pickup bhi hai.\nCheckout par 'Pickup' chunein — address nahi likhna parega, bas naam, phone aur chahein to pickup time.\nPickup address: 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nOrder kab ready hoga, restaurant WhatsApp par confirm karega. Ghar mangwana ho to checkout par Home Delivery chunein, woh free hai.",[],CHIPS.cart);
+  return R("Ji haan, Pickup bhi hai. Restaurant 11am \u2013 raat 1am khula hai.\nCheckout par 'Pickup' chunein — address nahi likhna parega, bas naam, phone aur chahein to pickup time.\nPickup address: 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nOrder kab ready hoga, restaurant WhatsApp par confirm karega. Ghar mangwana ho to checkout par Home Delivery chunein, woh free hai.",[],CHIPS.cart);
  if(/(delivery|deliver|ghar|charge|free hai)/.test(q)&&!/order kaise/.test(q))
-  return R("Dono options hain, checkout par aap khud chunein:\nHome Delivery — restaurant ki free hai, bas apna address likhein aur area WhatsApp par confirm kar lein: 0308-1112238.\nPickup — address ki zaroorat nahi, 45-Commercial Building, Mall Road, Near Anarkali, Lahore se khud le lein. Ready hone ka time restaurant WhatsApp par confirm karega.",[],CHIPS.cart);
+  return R("Dono options hain, checkout par aap khud chunein:\nHome Delivery (4pm \u2013 raat 1am) — restaurant ki free hai, bas apna address likhein aur area WhatsApp par confirm kar lein: 0308-1112238.\nPickup — address ki zaroorat nahi, 45-Commercial Building, Mall Road, Near Anarkali, Lahore se khud le lein. Ready hone ka time restaurant WhatsApp par confirm karega.",[],CHIPS.cart);
  if(/(phone|number|call|whatsapp|contact|rabta)/.test(q))
   return R("WhatsApp / Call: 0308-1112238\nLandline: 042-37244411\nNeeche green WhatsApp button se direct chat bhi ho sakti hai.",[],CHIPS.home);
- if(/(timing|time|khulta|band|open|close|kab khul)/.test(q))
-  return R("Timings website par confirm nahi hain, is liye main ghalat time nahi bataunga. WhatsApp 0308-1112238 par restaurant se confirm kar lein.\nAddress: Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore.",[],CHIPS.home);
  if(/(address|location|kahan|map|lahore)/.test(q))
   return R("Fried Deek — Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nWhatsApp: 0308-1112238 · Call: 042-37244411",[],CHIPS.home);
  if(/(coming soon|stuff chicken|chinese)/.test(q))
@@ -2102,3 +2106,33 @@ function initArea(){
  addEventListener("pagehide",()=>{closeAreaSheet();closeSheet()})}
 initArea();
 if(typeof module!=="undefined")Object.assign(module.exports,{savedArea,areaAsked,saveAreaChoice,skipArea});
+
+/* ===== Timings (Adil confirm 2026-12-20): restaurant 11am-1am,
+   home delivery 4pm-1am (Google wali timing delivery ki hai).
+   Cafe ki timings NAHI lagayi -- cafe WhatsApp par confirm.
+   Status sirf maloomat hai: order kabhi roka nahi jata. ===== */
+function fdStatusFor(mins){ /* mins = PKT din ke minutes */
+ const m=((mins%1440)+1440)%1440;
+ const restaurant=m>=660||m<60;   /* 11:00 - 01:00 */
+ const delivery=m>=960||m<60;     /* 16:00 - 01:00 */
+ if(delivery)return {restaurant,delivery,cls:"isOpen",
+  text:"Abhi khula hai \u2014 home delivery bhi chal rahi hai (4pm \u2013 raat 1am)."};
+ if(restaurant)return {restaurant,delivery,cls:"isOpen",
+  text:"Restaurant khula hai (11am \u2013 raat 1am). Home delivery 4pm se shuru hogi \u2014 abhi pickup ho sakta hai, WhatsApp par confirm kar lein."};
+ return {restaurant,delivery,cls:"isClosed",
+  text:"Abhi band hai \u2014 restaurant 11am khulega, home delivery 4pm \u2013 raat 1am. Menu dekh sakte hain, order WhatsApp par confirm hoga."}}
+function fdPktMinutes(now){
+ try{const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})
+   .formatToParts(now||new Date());
+  const h=+parts.find(x=>x.type==="hour").value, mi=+parts.find(x=>x.type==="minute").value;
+  return (h%24)*60+mi}catch(e){const d=now||new Date();return d.getHours()*60+d.getMinutes()}}
+function fdStatusText(){return fdStatusFor(fdPktMinutes()).text}
+function initOpenStatus(){
+ if(typeof document==="undefined"||!document.querySelectorAll)return;
+ const els=document.querySelectorAll("[data-open-status]"); if(!els.length)return;
+ const st=fdStatusFor(fdPktMinutes());
+ els.forEach(e=>{e.classList.add(st.cls);
+  e.innerHTML='<span class="dot" aria-hidden="true"></span>';
+  e.append(document.createTextNode?document.createTextNode(st.text):st.text)})}
+initOpenStatus();
+if(typeof module!=="undefined")Object.assign(module.exports,{fdStatusFor,fdPktMinutes,fdStatusText});
