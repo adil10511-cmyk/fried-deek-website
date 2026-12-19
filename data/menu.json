@@ -407,14 +407,14 @@
         {
           "id": "doner",
           "name": "Doner",
-          "desc": "Doner mein zinger ka piece, sauce ke saath.",
+          "desc": "Shawarma wali bread mein zinger ka piece, sauce ke saath.",
           "variants": [
             [
               "Doner",
               400
             ]
           ],
-          "image": "images/photos/v2-doner.svg"
+          "image": "images/photos/v3-doner.svg"
         },
         {
           "id": "tortilla-wrap",
