@@ -56,6 +56,18 @@ def promo_carousel():
             f'<button class="promoArrow next" aria-label="Next offer">›</button>'
             f'<div class="promoDots">{dots}</div></div></div></section>')
 
+def offer_strip():
+    """Ek chota offer strip (5-slide carousel ka bojh khatm): pehli active offer,
+    tap par item sheet khulti hai. Baaki offers menu/meals mein milti hain."""
+    if not OFFERS: return ''
+    o=OFFERS[0]
+    btn=(f'<button class="btn offerStripBtn" data-open-item="{o["itemId"]}">{E(o.get("buttonText","Order Now"))}</button>'
+         if o.get('itemId') else f'<a class="btn offerStripBtn" href="{E(o.get("link") or "menu.html")}">{E(o.get("buttonText","Order Now"))}</a>')
+    return (f'<section class="offerStripWrap"><div class="wrap"><div class="offerStrip">'
+            f'<img src="{o["image"]}" alt="{E(o["title"])}" fetchpriority="high" width="800" height="600">'
+            f'<div class="offerStripText"><b>{E(o["title"].title())} · {E(o.get("badge",""))}</b>'
+            f'<span>{E(o.get("subtitle",""))}</span></div>{btn}</div></div></section>')
+
 def card(i):
     """One menu card: image (webp -> illustrated fallback), name, description,
     size selector when there are variants, price, Add to Cart."""
@@ -72,7 +84,7 @@ def card(i):
     else:
         l, p = i['variants'][0]
         action = f'<div class="priceRow"><div class="price"><small>{E(l)}</small>Rs. {p:,}</div><button class="add" data-add="{i["id"]}" data-variant="0">Add to Cart</button></div>'
-    return (f'<article class="card tilt reveal" data-cat-id="{i["_cat"]}" '
+    return (f'<article class="card tilt reveal" data-item-id="{i["id"]}" data-cat-id="{i["_cat"]}" '
             f'data-search="{E((i["name"]+" "+i["desc"]).lower())}">{img}'
             f'<div class="cardBody"><h3>{E(i["name"])}</h3><p>{E(i["desc"])}</p>{action}</div></article>')
 
@@ -203,15 +215,28 @@ tiles = ''.join(
     f'<img src="{c["items"][0]["image"]}" alt="{E(c["name"])}" loading="lazy"></span>'
     f'<span>{E(c["name"])}</span></a>'
     for c in cats if c['id'] != 'coming-soon')
+home_menu = ''
+for c in cats:
+    home_menu += (f'<div data-cat data-cat-section="{c["id"]}" id="{c["id"]}"><div class="catHead"><span>\u25cf</span><h2>{E(c["name"])}</h2></div>'
+                  '<div class="grid">' + ''.join(card(i) for i in c['items']) + '</div></div>')
+cat_rail = ('<nav class="catRail" aria-label="Menu categories"><a href="#house-picks" data-spy="house-picks">House picks</a>'
+            + ''.join(f'<a href="#{c["id"]}" data-spy="{c["id"]}">{E(c["name"])}</a>' for c in cats) + '</nav>')
 page('index.html','Fried Deek Lahore | Burgers, Pizza & Free Home Delivery — Order Online',
  'Fried Deek Premium Quality Foods, Mall Road Lahore: Zinger and Tower burgers, Crown Crust pizza, Bihari Kabab Pratha, wings, pasta and free home delivery. Order on WhatsApp 0308-1112238.', f"""
 <h1 class="visuallyHidden">Fried Deek Lahore — Burgers, Pizza and Free Home Delivery</h1>
-{promo_carousel()}
-<section class="catsSection"><div class="wrap"><div class="sectionHead"><h2>Kya khana hai?</h2></div>
-<div class="catTiles">{tiles}</div></div></section>
-<section><div class="wrap"><div class="sectionHead"><h2>House picks</h2><p class="lead">Real items and prices from the Fried Deek menu. Add to cart and send your order straight to WhatsApp.</p></div><div class="grid">{featured}</div>
-<div class="btns centre"><a class="btn yellow" href="menu.html">See the full menu</a></div></div></section>
-<section class="alt"><div class="wrap"><div class="sectionHead"><h2>Meals &amp; combos</h2></div><div class="grid mealsGrid">{meals_strip}</div></div></section>
+{offer_strip()}
+<section class="orderFirst"><div class="wrap">
+<div class="orderControls">
+<div class="orderToggle" role="group" aria-label="Delivery ya Pickup">
+<button type="button" data-order-toggle="delivery">Home Delivery</button><button type="button" data-order-toggle="pickup">Pickup</button></div>
+<p class="orderToggleNote" id="orderToggleNote"></p>
+<input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">
+<div id="searchEmpty" class="notice" hidden>Is naam se koi item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>
+</div>
+{cat_rail}
+<div id="house-picks" data-spy-section><div class="sectionHead homeHead"><h2>House picks</h2><p class="lead">Real items and prices from the Fried Deek menu. Item par tap karein — size aur quantity chun kar cart mein daalein.</p></div><div class="grid">{featured}</div></div>
+{home_menu}
+</div></section>
 {cafe_home_section()}
 <section><div class="wrap grid2"><div class="heroImg"><img src="images/photos/pizza-crown.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
 <div><h2>Order kaise karein</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery, free home delivery. Questions? Tap Deeky, our assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>""", 'index.html')

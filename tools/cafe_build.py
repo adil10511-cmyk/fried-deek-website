@@ -117,7 +117,7 @@ def _card(i, cat):
         action = (f'<div class="priceRow"><div class="price"><small>{E(l)}</small>Rs. {p:,}</div>'
                   f'<button class="add" data-add="{i["id"]}" data-variant="0">Add to Cart</button></div>')
     search = E((i['name'] + ' ' + i.get('printedName', '') + ' ' + cat['name'] + ' ' + i['desc']).lower())
-    return (f'<article class="card tilt reveal" data-cat-id="{cat["id"]}" data-search="{search}">{img}'
+    return (f'<article class="card tilt reveal" data-item-id="{i["id"]}" data-cat-id="{cat["id"]}" data-search="{search}">{img}'
             f'<div class="cardBody"><h3>{E(i["name"])}</h3><p>{E(i["desc"])}</p>{action}</div></article>')
 
 def build_cafe(R, cafe):

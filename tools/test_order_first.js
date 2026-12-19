@@ -1,0 +1,52 @@
+/* Order-first tests 2026-12-20: toggle sync, sheet totals, cart bar, home HTML */
+const fs=require("fs"),path=require("path");const R=path.join(__dirname,"..");
+global.window=global;
+global.localStorage={_d:{},getItem(k){return this._d[k]||null},setItem(k,v){this._d[k]=v},removeItem(k){delete this._d[k]}};
+global.sessionStorage=global.localStorage;
+global.document={addEventListener(){},querySelectorAll:()=>[],querySelector:()=>null,getElementById:()=>null,
+ createElement:()=>({style:{},classList:{add(){},remove(){},toggle(){}},setAttribute(){},append(){},querySelector:()=>null}),
+ body:{dataset:{},append(){}},hidden:false};
+global.matchMedia=()=>({matches:false});global.addEventListener=()=>{};
+global.location={hash:"",search:""};global.requestAnimationFrame=f=>f();
+global.__home=fs.readFileSync(path.join(R,"index.html"),"utf8");global.__cafe=fs.readFileSync(path.join(R,"cafe.html"),"utf8");
+const src=["assets/menu-data.js","assets/app.js","assets/cafe.js"].map(f=>fs.readFileSync(path.join(R,f),"utf8")).join("\n");
+eval(src+`
+let pass=0,fail=0;const t=(n,c,x)=>{if(c){pass++;console.log("  ok  "+n)}else{fail++;console.log("FAIL  "+n+(x!==undefined?" -> "+JSON.stringify(x):""))}};
+const ids=()=>cart.map(c=>c.id+"|"+c.v+"x"+c.qty).sort().join(",");
+t("toggle default delivery",savedOrderType()==="delivery");
+setOrderType("pickup");t("pickup saved (checkout fd_order_type)",localStorage.getItem("fd_order_type")==="pickup"&&savedOrderType()==="pickup");
+setOrderType("junk");t("junk -> delivery",savedOrderType()==="delivery");
+t("sheet zinger x3 = 1170",sheetTotal("zinger-burger",0,3)===1170,sheetTotal("zinger-burger",0,3));
+t("sheet crown large x2",sheetTotal("crown-crust",1,2)===byId("crown-crust").variants[1][1]*2);
+t("sheet coming soon 0",sheetTotal("stuff-chicken",0,2)===0);
+t("sheet bad variant 0",sheetTotal("zinger-burger",9,1)===0);
+t("sheet qty clamp 50",sheetTotal("zinger-burger",0,999)===390*50);
+t("cafe sheet iced spanish large",sheetTotal("cafe-spanish-latte-iced",1,1)===900,sheetTotal("cafe-spanish-latte-iced",1,1));
+cart=[];t("cart bar hidden empty",cartBarState().show===false);
+addToCartById("zinger-burger",0,2);addToCartById("crown-crust",0,1);
+let st=cartBarState();t("cart bar 3 items total sahi",st.n===3&&st.total===cartTotal()&&/3 items/.test(st.label),st);
+t("sheet add exact qty, koi extra nahi",ids()==="crown-crust|0x1,zinger-burger|0x2",ids());
+cart=[];t("coming soon add refused",addToCartById("stuff-chicken",0,1)===null&&cart.length===0);
+const home=global.__home;
+const cafe=global.__cafe;
+t("home: ek offer strip, carousel nahi",/offerStrip/.test(home)&&!/promoCarousel/.test(home));
+t("home: toggle + search + rail",/data-order-toggle="delivery"/.test(home)&&/data-order-toggle="pickup"/.test(home)&&/id="menuSearch"/.test(home)&&/catRail/.test(home));
+t("home: pura menu (64 cards)",(home.match(/data-item-id=/g)||[]).length===64,(home.match(/data-item-id=/g)||[]).length);
+t("home: Family Meal confirm note",/order se pehle WhatsApp par confirm/.test(home));
+t("home: burger/cafe pill/bot wohi",/deekyBurger/.test(home)&&/cafePill/.test(home)&&/chatPanel/.test(home));
+t("home: About/Reviews nav mein",/about.html/.test(home)&&/reviews.html/.test(home));
+t("cafe: 37 cards sheet ke liye",(cafe.match(/data-item-id=/g)||[]).length===37);
+localStorage.removeItem("fd_area_asked");localStorage.removeItem("fd_area");
+t("area: pehli dafa not asked",areaAsked()===false);
+skipArea();t("area: skip yaad, dobara nahi",areaAsked()===true&&savedArea()==="");
+saveAreaChoice("delivery","Mozang");t("area: save+delivery",savedArea()==="Mozang"&&savedOrderType()==="delivery");
+cart=[{id:"zinger-burger",v:0,qty:1}];
+let msg=orderMessage({name:"Adil",phone:"0300-1234567",address:"House 1, Mozang, Lahore",area:savedArea(),orderType:"delivery"},"restaurant");
+t("area WhatsApp mein confirm note ke saath",msg.includes("Area: Mozang (delivery please confirm"),msg);
+saveAreaChoice("pickup","");t("pickup set, area yaad",savedOrderType()==="pickup"&&savedArea()==="Mozang");
+msg=orderMessage({name:"Adil",phone:"0300-1234567",orderType:"pickup",area:"Mozang"},"restaurant");
+t("pickup mein area nahi, Mall Road hai",!msg.includes("Area: Mozang")&&msg.includes("Mall Road"),msg);
+t("validate area",validateOrder({name:"Adil",phone:"0300-1234567",address:"House 1 Mozang",area:"Mozang"}).details.area==="Mozang");
+setOrderType("delivery");
+console.log("\\n"+pass+" passed, "+fail+" failed");if(fail)process.exit(1);
+`);

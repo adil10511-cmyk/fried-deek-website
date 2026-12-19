@@ -27,7 +27,7 @@ function sanitiseCart(raw){
 let cart=[]; try{cart=sanitiseCart(JSON.parse(localStorage.getItem("fd_cart")||"[]"))}catch(e){cart=[]}
 try{localStorage.setItem("fd_cart",JSON.stringify(cart))}catch(e){}
 const save=()=>{localStorage.setItem("fd_cart",JSON.stringify(cart));renderCount()};
-function renderCount(){const n=cart.reduce((a,c)=>a+c.qty,0);document.querySelectorAll("[data-cart-count]").forEach(e=>e.textContent=n)}
+function renderCount(){const n=cart.reduce((a,c)=>a+c.qty,0);document.querySelectorAll("[data-cart-count]").forEach(e=>e.textContent=n); if(typeof renderCartBar==="function")renderCartBar()}
 function toast(t){let e=document.querySelector(".toast");if(!e){e=document.createElement("div");e.className="toast";document.body.append(e)}e.className="toast";e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1800)}
 /* selective removal (Adil: main khud select karun kya remove ho, kya nahi) */
 const cartKey=c=>c.id+"|"+c.v;
@@ -267,6 +267,7 @@ function orderMessage(details,destKey,lines){
   pickup
    ? "Pickup time: "+(details.pickupTime||"Please confirm on WhatsApp")
    : "Address: "+(details.address||""),
+  (!pickup&&details.area)?"Area: "+details.area+" (delivery please confirm on WhatsApp)":"",
   details.notes?"Notes: "+details.notes:""].filter(Boolean).join("\n")}
 function orderWhatsAppUrl(details,destKey,lines){
  const d=DESTINATIONS[destKey]||DESTINATIONS[defaultDestination(lines)];
@@ -281,7 +282,7 @@ function validateOrder(d,lines){
  const clean={name:String(d.name||"").trim().slice(0,60),
   phone:String(d.phone||"").trim(),address:String(d.address||"").trim().slice(0,300),
   pickupTime:String(d.pickupTime||"").trim().slice(0,60),
-  notes:String(d.notes||"").trim().slice(0,300),
+  notes:String(d.notes||"").trim().slice(0,300),area:String(d.area||"").trim().slice(0,80),
   orderType:d.orderType==="pickup"?"pickup":"delivery"};
  const bad=(field,message)=>({ok:false,field,message,details:clean});
  if(!lines.length)return bad(null,"Cart khaali hai — pehle menu se kuch add karein.");
@@ -298,7 +299,7 @@ if(form)form.addEventListener("submit",e=>{e.preventDefault();
  const f=new FormData(form),type=chosenOrderType();
  const check=validateOrder({name:f.get("name"),phone:f.get("phone"),orderType:type,
   address:type==="delivery"?f.get("address"):"",
-  pickupTime:type==="pickup"?f.get("pickupTime"):"",notes:f.get("notes")});
+  pickupTime:type==="pickup"?f.get("pickupTime"):"",notes:f.get("notes"),area:type==="delivery"?savedArea():""});
  if(!check.ok){
   if(err){err.textContent=check.message;err.hidden=false}
   toast(check.message);
@@ -1909,3 +1910,193 @@ initPromo();
  syncHeaderHeight();
  if(typeof addEventListener==="function"){addEventListener("load",syncHeaderHeight);
   addEventListener("resize",syncHeaderHeight)}})();
+
+/* ===== Order-first fixes (Adil, 2026-12-20; MEG se inspiration, copy nahi) =====
+   1) Delivery/Pickup toggle upar (checkout se sync, fd_order_type)
+   2) Item sheet: card tap -> bari photo, size, quantity, live total
+   3) Sticky cart bar: items + total -> checkout; floating scene upar shift
+   Identity wohi: burger, cafe pill, bots, compact cards, pictures. */
+function savedOrderType(){try{return localStorage.getItem("fd_order_type")==="pickup"?"pickup":"delivery"}catch(e){return "delivery"}}
+function setOrderType(t){t=t==="pickup"?"pickup":"delivery";
+ try{localStorage.setItem("fd_order_type",t)}catch(e){}
+ if(typeof document!=="undefined"){
+  document.querySelectorAll("[data-order-toggle]").forEach(b=>{
+   const on=b.dataset.orderToggle===t; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false")});
+  const n=document.getElementById("orderToggleNote");
+  if(n)n.textContent=t==="pickup"?"Pickup: 45-Commercial Building, Mall Road, Near Anarkali. Ready kab hoga, WhatsApp par confirm hoga."
+   :"Free Home Delivery — area WhatsApp par confirm kar lein.";
+  const radios=[...document.querySelectorAll('input[name="orderType"]')];
+  if(radios.length){radios.forEach(r=>r.checked=r.value===t); syncOrderType()}}
+ return t}
+function sheetTotal(id,v,qty){const it=byId(id); if(!it||it.comingSoon||!it.variants[v])return 0;
+ return it.variants[v][1]*Math.max(1,Math.min(50,Math.round(qty)||1))}
+function cartBarState(lines){lines=lines||cart;
+ const n=lines.reduce((a,c)=>a+c.qty,0);
+ const total=lines.reduce((a,c)=>{const i=byId(c.id);return i&&i.variants[c.v]?a+i.variants[c.v][1]*c.qty:a},0);
+ return {n,total,show:n>0,label:n?(n+" item"+(n>1?"s":"")+" · "+rs(total)):""}}
+var fdCartBar=null;
+function renderCartBar(){
+ if(typeof document==="undefined"||!document.body||!document.querySelector("header"))return;
+ if(document.body.dataset&&document.body.dataset.page==="checkout.html")return;
+ if(!fdCartBar){
+  fdCartBar=document.createElement("a"); fdCartBar.id="cartBar";
+  const cafe=document.body.dataset&&document.body.dataset.site==="cafe";
+  fdCartBar.href=cafe?"checkout.html?dest=cafe":"checkout.html";
+  fdCartBar.innerHTML='<span class="cartBarInfo"></span><b>Order karein →</b>';
+  document.body.append(fdCartBar)}
+ const st=cartBarState();
+ fdCartBar.querySelector(".cartBarInfo").textContent=st.label;
+ fdCartBar.classList.toggle("show",st.show);
+ document.body.classList.toggle("hasCartBar",st.show)}
+var fdSheet=null,fdSheetState=null;
+function closeSheet(){if(fdSheet){fdSheet.classList.remove("show");document.body.classList.remove("sheetOpen")}fdSheetState=null}
+function openSheet(id,presetV){
+ const it=byId(id); if(!it||typeof document==="undefined"||!document.querySelector("header"))return null;
+ if(!fdSheet){
+  fdSheet=document.createElement("div"); fdSheet.id="itemSheet";
+  fdSheet.innerHTML='<div class="sheetBackdrop" data-sheet-close></div><div class="sheetCard" role="dialog" aria-modal="true" aria-label="Item details">'
+   +'<button type="button" class="sheetClose" data-sheet-close aria-label="Band karein">×</button>'
+   +'<div class="sheetImg"><img alt=""></div><div class="sheetBody"><h3></h3><p class="sheetDesc"></p>'
+   +'<div class="sheetSizes" role="group" aria-label="Size chunein"></div>'
+   +'<div class="sheetFoot"><div class="sheetQty"><button type="button" data-sheet-q="-1" aria-label="Ek kam">−</button><b>1</b><button type="button" data-sheet-q="1" aria-label="Ek aur">+</button></div>'
+   +'<button type="button" class="sheetAdd"></button></div></div></div>';
+  document.body.append(fdSheet);
+  fdSheet.addEventListener("click",e=>{
+   if(e.target.closest("[data-sheet-close]")){closeSheet();return}
+   const sz=e.target.closest("[data-sheet-v]");
+   if(sz&&fdSheetState){fdSheetState.v=+sz.dataset.sheetV;paintSheet();return}
+   const q=e.target.closest("[data-sheet-q]");
+   if(q&&fdSheetState){fdSheetState.qty=Math.max(1,Math.min(50,fdSheetState.qty+ +q.dataset.sheetQ));paintSheet();return}
+   if(e.target.closest(".sheetAdd")&&fdSheetState){
+    const st=fdSheetState,item=byId(st.id);
+    if(item&&!item.comingSoon&&addToCartById(st.id,st.v,st.qty)){
+     toast(st.qty+" x "+item.name+" cart mein · Total "+rs(cartTotal())); closeSheet()}}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()})}
+ const v=(presetV!=null&&it.variants[presetV])?presetV:0;
+ fdSheetState={id,v,qty:1};
+ const img=fdSheet.querySelector(".sheetImg img"); img.src=it.image; img.alt=it.name;
+ fdSheet.querySelector("h3").textContent=it.name;
+ fdSheet.querySelector(".sheetDesc").textContent=it.desc||"";
+ paintSheet();
+ fdSheet.classList.add("show"); document.body.classList.add("sheetOpen");
+ return it}
+function paintSheet(){if(!fdSheet||!fdSheetState)return;
+ const it=byId(fdSheetState.id); if(!it)return;
+ const box=fdSheet.querySelector(".sheetSizes");
+ box.innerHTML=it.comingSoon?"":it.variants.map((va,n)=>
+  '<button type="button" data-sheet-v="'+n+'" class="'+(n===fdSheetState.v?"on":"")+'" aria-pressed="'+(n===fdSheetState.v)+'"><span></span><b>'+rs(va[1])+'</b></button>').join("");
+ [...box.querySelectorAll("span")].forEach((el,n)=>el.textContent=it.variants[n][0]);
+ fdSheet.querySelector(".sheetQty b").textContent=fdSheetState.qty;
+ fdSheet.querySelector(".sheetQty").style.display=it.comingSoon?"none":"";
+ const add=fdSheet.querySelector(".sheetAdd");
+ add.disabled=!!it.comingSoon;
+ add.textContent=it.comingSoon?"Coming Soon — jald aa raha hai"
+  :"Cart mein daalo — "+rs(sheetTotal(it.id,fdSheetState.v,fdSheetState.qty))}
+function initOrderFirst(){
+ if(typeof document==="undefined"||!document.querySelector("header"))return;
+ setOrderType(savedOrderType());
+ document.querySelectorAll("[data-order-toggle]").forEach(b=>
+  b.addEventListener("click",()=>setOrderType(b.dataset.orderToggle)));
+ /* card tap = sheet (Add button, size select, links apna kaam karte rahenge) */
+ document.addEventListener("click",e=>{
+  const open=e.target.closest&&e.target.closest("[data-open-item]");
+  if(open){openSheet(open.dataset.openItem);return}
+  if(e.target.closest("button,select,a,input,textarea,label,#itemSheet,#chatPanel,#cafePanel"))return;
+  const card=e.target.closest&&e.target.closest("[data-item-id]");
+  if(card){const sel=card.querySelector(".sizeSel");
+   openSheet(card.dataset.itemId,sel?+sel.value:0)}});
+ /* search karte waqt House picks chhup jata hai, duplicate items nahi aate */
+ const s=document.getElementById("menuSearch"),hp=document.getElementById("house-picks");
+ if(s&&hp)s.addEventListener("input",()=>{hp.style.display=s.value.trim()?"none":""});
+ const clr=document.getElementById("searchClear");
+ if(clr&&hp)clr.addEventListener("click",()=>{hp.style.display=""});
+ /* sticky category rail scroll-spy */
+ const links=[...document.querySelectorAll(".catRail [data-spy]")];
+ if(links.length&&"IntersectionObserver" in window){
+  const byKey={}; links.forEach(a=>byKey[a.dataset.spy]=a);
+  const io=new IntersectionObserver(es=>{es.forEach(en=>{
+   if(!en.isIntersecting)return;
+   const key=en.target.id; if(!byKey[key])return;
+   links.forEach(a=>a.classList.toggle("on",a.dataset.spy===key));
+   {const rail=byKey[key].parentNode; if(rail)rail.scrollTo({left:byKey[key].offsetLeft-rail.clientWidth/2+byKey[key].clientWidth/2,behavior:REDUCED?"auto":"smooth"})}})},
+   {rootMargin:"-35% 0px -55% 0px"});
+  links.forEach(a=>{const sec=document.getElementById(a.dataset.spy); if(sec)io.observe(sec)});
+  links[0].classList.add("on")}
+ renderCartBar()}
+initOrderFirst();
+if(typeof module!=="undefined")Object.assign(module.exports,{savedOrderType,setOrderType,sheetTotal,cartBarState});
+
+/* ===== Area sheet (Adil approved, Skip ke saath) =====
+   Pehli dafa sirf: Delivery ya Pickup? Area free text / qareebi suggestions
+   sirf suggestion hain — delivery ka koi wada nahi, WhatsApp par confirm hogi.
+   Skip ya save, dono yaad rehte hain; dobara tang nahi karta. Toggle se badal sakte hain. */
+function savedArea(){try{return (localStorage.getItem("fd_area")||"").trim()}catch(e){return ""}}
+function areaAsked(){try{return localStorage.getItem("fd_area_asked")==="1"}catch(e){return true}}
+function saveAreaChoice(type,area){
+ type=type==="pickup"?"pickup":"delivery"; area=String(area||"").trim().slice(0,80);
+ try{localStorage.setItem("fd_area_asked","1");
+  if(type==="delivery"&&area)localStorage.setItem("fd_area",area)}catch(e){}
+ setOrderType(type); renderAreaChip(); return {type,area:savedArea()}}
+function skipArea(){try{localStorage.setItem("fd_area_asked","1")}catch(e){} renderAreaChip()}
+var fdAreaSheet=null,fdAreaType="delivery";
+function closeAreaSheet(){if(fdAreaSheet){fdAreaSheet.classList.remove("show");document.body.classList.remove("sheetOpen")}}
+function renderAreaChip(){
+ if(typeof document==="undefined"||!document.querySelector("header"))return;
+ let chip=document.getElementById("areaChip");
+ if(!chip){
+  const host=document.querySelector(".orderControls");
+  const cafeSearch=document.body.dataset&&document.body.dataset.site==="cafe"?document.getElementById("menuSearch"):null;
+  if(!host&&!cafeSearch)return;
+  chip=document.createElement("button"); chip.type="button"; chip.id="areaChip";
+  chip.addEventListener("click",()=>openAreaSheet(true));
+  if(host){const n=document.getElementById("orderToggleNote"); n?n.after(chip):host.append(chip)}
+  else cafeSearch.before(chip)}
+ const t=savedOrderType(),a=savedArea();
+ chip.textContent=t==="pickup"?"Pickup · Mall Road, Near Anarkali — Badlein"
+  :a?"Delivery area: "+a+" — Badlein":"Delivery area chunein (optional)"}
+function openAreaSheet(manual){
+ if(typeof document==="undefined"||!document.querySelector("header"))return;
+ fdAreaType=savedOrderType();
+ if(!fdAreaSheet){
+  fdAreaSheet=document.createElement("div"); fdAreaSheet.id="areaSheet";
+  const sugg=["Anarkali","Mall Road","Gawalmandi","Lakshmi Chowk","Mozang","Garhi Shahu","Data Darbar","Shimla Pahari"];
+  fdAreaSheet.innerHTML='<div class="sheetBackdrop" data-area-skip></div><div class="areaCard" role="dialog" aria-modal="true" aria-label="Delivery ya Pickup">'
+   +'<h3>Order kaise lena hai?</h3><p class="sheetDesc">Area bata dein to checkout asan ho jayega. Na batana ho to Skip kar dein — website phir bhi poori chalegi.</p>'
+   +'<div class="orderToggle areaToggle" role="group"><button type="button" data-area-type="delivery">Home Delivery</button><button type="button" data-area-type="pickup">Pickup</button></div>'
+   +'<div class="areaDelivery"><label for="areaInput">Apna area likhein</label>'
+   +'<input id="areaInput" maxlength="80" placeholder="Masalan Mozang, Gawalmandi, Anarkali…" autocomplete="off">'
+   +'<div class="areaSugg">'+sugg.map(a=>'<button type="button" data-area-sugg="'+a+'">'+a+'</button>').join("")+'</div>'
+   +'<p class="areaNote">Ye sirf qareebi areas ki suggestions hain. Aapke area mein delivery ho sakegi ya nahi, ye <b>WhatsApp par confirm</b> ho jayegi — yahan koi wada nahi.</p></div>'
+   +'<div class="areaPickup" hidden><p><b>Pickup address</b><br>45-Commercial Building, Mall Road, Near Anarkali, Lahore</p><p class="areaNote">Order kab ready hoga, WhatsApp par confirm hoga.</p></div>'
+   +'<div class="sheetFoot"><button type="button" class="areaSkip" data-area-skip>Skip</button><button type="button" class="sheetAdd" data-area-save>Save karein</button></div></div>';
+  document.body.append(fdAreaSheet);
+  fdAreaSheet.addEventListener("click",e=>{
+   if(e.target.closest("[data-area-skip]")){skipArea();closeAreaSheet();return}
+   const t=e.target.closest("[data-area-type]"); if(t){fdAreaType=t.dataset.areaType;paintAreaSheet();return}
+   const sg=e.target.closest("[data-area-sugg]");
+   if(sg){fdAreaSheet.querySelector("#areaInput").value=sg.dataset.areaSugg;paintAreaSheet();return}
+   if(e.target.closest("[data-area-save]")){
+    const v=fdAreaSheet.querySelector("#areaInput").value.trim();
+    saveAreaChoice(fdAreaType,v); closeAreaSheet();
+    toast(fdAreaType==="pickup"?"Pickup set ho gaya":v?"Area save: "+v:"Home Delivery set ho gayi")}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&fdAreaSheet.classList.contains("show")){skipArea();closeAreaSheet()}})}
+ fdAreaSheet.querySelector("#areaInput").value=savedArea();
+ paintAreaSheet();
+ fdAreaSheet.classList.add("show"); document.body.classList.add("sheetOpen")}
+function paintAreaSheet(){if(!fdAreaSheet)return;
+ fdAreaSheet.querySelectorAll("[data-area-type]").forEach(b=>b.classList.toggle("on",b.dataset.areaType===fdAreaType));
+ fdAreaSheet.querySelector(".areaDelivery").hidden=fdAreaType!=="delivery";
+ fdAreaSheet.querySelector(".areaPickup").hidden=fdAreaType!=="pickup";
+ const v=fdAreaSheet.querySelector("#areaInput").value.trim();
+ fdAreaSheet.querySelectorAll("[data-area-sugg]").forEach(b=>b.classList.toggle("on",b.dataset.areaSugg===v))}
+function initArea(){
+ if(typeof document==="undefined"||!document.querySelector("header"))return;
+ renderAreaChip();
+ const addr=document.getElementById("address");
+ if(addr&&!addr.value&&savedArea())addr.value=savedArea()+", Lahore";
+ const page=(document.body.dataset&&document.body.dataset.page)||"";
+ if(!areaAsked()&&page!=="checkout.html"&&page!=="404.html")
+  setTimeout(()=>{if(!areaAsked())openAreaSheet(false)},900);
+ addEventListener("pagehide",()=>{closeAreaSheet();closeSheet()})}
+initArea();
+if(typeof module!=="undefined")Object.assign(module.exports,{savedArea,areaAsked,saveAreaChoice,skipArea});
