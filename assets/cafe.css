@@ -474,3 +474,17 @@ body.hasCartBar #waFab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .search:focus{outline:none;border-color:var(--gold)}
 .card{cursor:pointer}
 
+
+/* Final polish (unslop): steam rahegi, tairte cup/bean icons nahi. Sizes wohi. */
+.bean{display:none}
+.btn{box-shadow:none}
+.btn.green{background:#1faa55;box-shadow:none}
+.btn:hover,.add:hover{transform:none;filter:brightness(1.07)}
+h1 em,h2 em{font-style:normal}
+.infoGrid{align-items:start}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.eyebrow{letter-spacing:.08em;text-transform:none;font-size:.9rem}
+.card:hover{box-shadow:0 14px 32px rgba(0,0,0,.30)}
+.btn,.add,.cartlink,.tab.active,.siteSwitch a.on,.msg.me{background:#d9b26a;box-shadow:none}
+.btn.ghost{background:rgba(247,234,217,.06)}
+.btn.green{background:#1faa55}

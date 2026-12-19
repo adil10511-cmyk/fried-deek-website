@@ -147,7 +147,7 @@ t("sitemap has no checkout", !read("sitemap.xml").includes("checkout"));
 t("no Rs. 000 on menu", !read("menu.html").includes("Rs. 000") && read("menu.html").includes("Coming Soon"));
 t("noscript loader hide, both sites", read("index.html").includes("<noscript>") && read("cafe.html").includes("<noscript>"));
 t("search no-results box, both menus", read("menu.html").includes('id="searchEmpty"') && read("cafe.html").includes('id="searchEmpty"'));
-t("illustrative line, maps, mobile tel", read("index.html").includes("Food images are illustrative")
+t("illustrative line, maps, mobile tel", read("index.html").includes("Khane ki tasveerein numaishi hain")
   && read("contact.html").includes("google.com/maps") && read("contact.html").includes("tel:+923081112238")
   && read("checkout.html").includes("google.com/maps") && read("cafe.html").includes("google.com/maps"));
 t("chat foot joke gone", !read("index.html").includes("latka hai"));

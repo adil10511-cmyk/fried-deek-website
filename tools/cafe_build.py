@@ -97,7 +97,7 @@ CHAT = f'''
 <button id="cafeChatClose" aria-label="Minimize chat">—</button></span></div>
 <div id="cafeChatLog" aria-live="polite"></div><div class="cafeChips" id="cafeChatChips"></div>
 <form class="cafeChatForm" id="cafeChatForm"><input id="cafeChatInput" placeholder="Iced Spanish large add karo…" autocomplete="off" aria-label="Message the cafe assistant"><button aria-label="Send message">➤</button></form>
-<div class="cafeChatFoot">Trained on the Fredez menu · Cafe WhatsApp 0301-4112444</div></div>
+<div class="cafeChatFoot">Cafe menu se jawab deta hai · WhatsApp 0301-4112444</div></div>
 '''
 
 def _card(i, cat):
@@ -125,7 +125,7 @@ def build_cafe(R, cafe):
     title = 'Fredez Cafe Lahore | Coffee, Iced Lattes, Matcha & Desserts — Mall Road'
     desc = ('Fredez Cafe, a project by Fried Deek at Mall Road, Near Anarkali, Lahore. '
             'Espresso, Spanish and pistachio lattes hot or iced, matcha, shakes, mojitos and pastry. '
-            'A Little Coffee, A Lot of Happiness. Order on WhatsApp 0301-4112444.')
+            'A Little Coffee, A Lot of Happiness. WhatsApp par order 0301-4112444.')
     schema = {"@context": "https://schema.org", "@type": "CafeOrCoffeeShop", "name": "Fredez Cafe",
               "slogan": info['tagline'], "description": desc, "url": BASE + "/cafe.html",
               "telephone": "+92-301-4112444", "servesCuisine": ["Coffee", "Cafe", "Desserts"],
@@ -179,7 +179,7 @@ def build_cafe(R, cafe):
 <h1>A Little Coffee,<br><em>A Lot of Happiness.</em></h1>
 <p class="lead">Fried Deek ka cafe — hot aur iced lattes, matcha, shakes, mojitos aur pastry. Mall Road, Anarkali ke qareeb.</p>
 <div class="btns"><a class="btn" href="#cafe-menu">Menu dekhein</a>
-<a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!%20Order%20karna%20hai." target="_blank" rel="noopener">Order on WhatsApp</a></div>
+<a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp par order</a></div>
 </div>
 <div class="heroImg tilt"><img src="images/cafe/hero-coffee.svg" alt="Fredez Cafe coffee" fetchpriority="high" width="800" height="600">
 <span class="heroSteam" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -191,15 +191,15 @@ def build_cafe(R, cafe):
 <p class="lead">Prices menu par likhi hui hain. Latte hot bhi hai, iced Medium ya Large bhi — card par tap karein, size aur quantity wahin chunein. Cafe aur restaurant ek hi cart mein ja sakte hain.</p></div>
 <input class="search" id="menuSearch" type="search" placeholder="Spanish, matcha, donut, mojito…" aria-label="Search the cafe menu"><div id="searchEmpty" class="notice" hidden>Is naam se koi cafe item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>
 {menu}
-<div class="btns centre"><a class="btn" href="checkout.html?dest=cafe">Checkout · send to the cafe</a>
-<a class="btn ghost" href="menu.html">Add Fried Deek food too</a></div>
+<div class="btns centre"><a class="btn" href="checkout.html?dest=cafe">Checkout, cafe ko bhejein</a>
+<a class="btn ghost" href="menu.html">Restaurant se bhi kuch lein</a></div>
 </div></section>
 
 <section id="about" class="alt"><div class="wrap aboutGrid">
 <div class="heroImg tilt"><img src="images/cafe/latte-art.svg" alt="Latte art at Fredez Cafe" loading="lazy" width="800" height="600"></div>
-<div><h2>Every cup <em>tells a story</em></h2>
+<div><h2>Hamara <em>cafe</em></h2>
 <blockquote class="printedAbout">“{E(info['about'])}”</blockquote>
-<p class="lead">Fredez Cafe is a project by Fried Deek — Premium Quality Foods. Restaurant aur cafe ek hi address par hain, aur ek hi cart se dono ka order ho sakta hai.</p>
+<p class="lead">Restaurant aur cafe ek hi address par hain, aur ek hi cart se dono ka order ho sakta hai.</p>
 <div class="btns"><a class="btn ghost" href="index.html">← Back to Restaurant</a></div></div>
 </div></section>
 
@@ -210,23 +210,23 @@ def build_cafe(R, cafe):
 <section id="visit" class="alt"><div class="wrap">
 <div class="sectionHead"><h2>Address aur contact</h2></div>
 <div class="grid infoGrid">
-<div class="card reveal"><div class="cardBody"><h3>Visit us</h3><p>{ADDRESS}</p>
-<p>Please call or WhatsApp to confirm today's timings — we would rather tell you the real hours than print a guess.</p><a class="btn ghost" href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
-<div class="card reveal"><div class="cardBody"><h3>Cafe orders &amp; chat</h3><p class="bigNumber">0301-4112444</p>
-<p>Cafe WhatsApp and cell. Restaurant: 0308-1112238 · Landline 042-37244411.</p>
-<div class="btns"><a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!" target="_blank" rel="noopener">WhatsApp the cafe</a>
+<div class="card reveal"><div class="cardBody"><h3>Pata</h3><p>{ADDRESS}</p>
+<p>Aaj ki timings call ya WhatsApp par confirm kar lein.</p><a class="btn ghost" href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
+<div class="card reveal"><div class="cardBody"><h3>Cafe ka WhatsApp</h3><p class="bigNumber">0301-4112444</p>
+<p>Restaurant: 0308-1112238 · Landline 042-37244411.</p>
+<div class="btns"><a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!" target="_blank" rel="noopener">WhatsApp karein</a>
 <a class="btn ghost" href="tel:+923014112444">Call</a></div></div></div>
-<div class="card reveal"><div class="cardBody"><h3>Follow along</h3>
+<div class="card reveal"><div class="cardBody"><h3>Instagram aur Facebook</h3>
 <p>Nayi drinks aur pastry ki khabar Instagram par milegi.</p>{socials('cafe')}</div></div>
 </div></div></section>
 </main>
 <footer><div class="wrap cols"><div>{LOGO}
 <p>A Little Coffee, A Lot of Happiness. A project by Fried Deek — Premium Quality Foods.</p><p>{ADDRESS}</p>{socials('cafe')}</div>
-<div><h3>Cafe</h3><a href="#cafe-menu">Menu &amp; prices</a><a href="#about">About</a><a href="#gallery">Gallery</a><a href="#visit">Visit us</a><a href="checkout.html?dest=cafe">Order online</a></div>
+<div><h3>Cafe</h3><a href="#cafe-menu">Menu &amp; prices</a><a href="#about">About</a><a href="#gallery">Gallery</a><a href="#visit">Pata</a><a href="checkout.html?dest=cafe">Order online</a></div>
 <div><h3>Fried Deek</h3><a href="index.html">← Back to Restaurant</a><a href="menu.html">Restaurant menu</a>
 <a href="{CAFE_WA}" target="_blank" rel="noopener">Cafe WhatsApp: 0301-4112444</a>
 <a href="{REST_WA}" target="_blank" rel="noopener">Restaurant: 0308-1112238</a><a href="tel:+924237244411">Call: 042-37244411</a></div></div>
-<div class="wrap"><p>© Fredez Cafe · A Project by Fried Deek. Prices taken from the cafe menu; please confirm availability and timings on WhatsApp. Website by Adil — portfolio project.</p><p><small>Food and drink images are illustrative.</small></p></div></footer>
+<div class="wrap"><p>© Fredez Cafe · A Project by Fried Deek. Prices cafe menu se hain; timings WhatsApp par confirm kar lein. Website by Adil.</p><p><small>Tasveerein numaishi hain.</small></p></div></footer>
 {CHAT}<script src="assets/menu-data.js"></script><script src="assets/app.js"></script><script src="assets/cafe.js"></script></body></html>'''
     (R / 'cafe.html').write_text(doc)
     return sum(len(c['items']) for c in cats)

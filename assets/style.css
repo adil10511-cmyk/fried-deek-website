@@ -1195,3 +1195,19 @@ html,body{overflow-x:clip}
 img{max-width:100%}
 /* Asal wajah: Coming Soon card ki price line (nowrap) card se bahar ja rahi thi */
 @media(max-width:640px){.price{white-space:normal}}
+
+/* Final polish (unslop): khana bright, chrome khamosh. Sizes bilkul wohi. */
+.btn,.cartlink{background:#b51d10;box-shadow:none}
+.btn.yellow,.add,.tab.active,.promoBadge{background:#d9b26a;box-shadow:none}
+.btn.green{background:#1faa55;box-shadow:none;color:#062b16}
+.btn:hover,.add:hover{transform:none;filter:brightness(1.08)}
+.card:hover{box-shadow:0 14px 32px rgba(0,0,0,.32)}
+.card:hover .cardImg img{transform:scale(1.03)}
+h1 em,h2 em{font-style:normal}
+.infoGrid{align-items:start}
+.price,.total,#cartBar,.sheetAdd,.top5Row b{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.eyebrow,.top5Chip{letter-spacing:.08em}
+footer h3{letter-spacing:.02em}
+.msg.me,.chatCard button{background:#d9b26a}
+.chatForm button{background:#b51d10}

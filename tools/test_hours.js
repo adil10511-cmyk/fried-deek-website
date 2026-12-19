@@ -30,7 +30,7 @@ t("home timings+status+google",F["index.html"].includes("data-open-status")&&F["
 t("schema openingHours 11-01",F["index.html"].includes('"opens": "11:00"')||F["index.html"].includes('"opens":"11:00"')||F["index.html"].includes("11:00"));
 t("reviews asal link, fake text nahi",F["reviews.html"].includes("248")&&F["reviews.html"].includes("google.com/maps")&&!/five-star|Best burger in Lahore/i.test(F["reviews.html"]));
 t("contact timings+directions",F["contact.html"].includes("11am")&&F["contact.html"].includes("maps/dir"));
-t("checkout status, order button wohi",F["checkout.html"].includes("data-open-status")&&F["checkout.html"].includes("Order on WhatsApp"));
+t("checkout status, order button wohi",F["checkout.html"].includes("data-open-status")&&F["checkout.html"].includes("WhatsApp par order bhejein"));
 t("cafe par restaurant timings NAHI",!F["cafe.html"].includes("data-open-status")&&!F["cafe.html"].includes("Home Delivery <b>4pm"));
 t("slider MEG same size laptop: poori chaudai, 36.5vw ratio",F["assets/style.css"].includes("height:clamp(400px,36.5vw,720px)")&&F["assets/style.css"].includes(".top5 .wrap{max-width:none;padding:0 16px}"));
 t("slider mobile compact 206",F["assets/style.css"].includes(".top5Frame .top5Slide{height:206px}"));

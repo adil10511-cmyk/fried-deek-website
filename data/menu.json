@@ -827,7 +827,7 @@
               90
             ]
           ],
-          "image": "images/photos/v4-drink-300ml.svg"
+          "image": "images/photos/v5-drink-300ml.svg"
         },
         {
           "id": "bottle-500ml",
@@ -839,7 +839,7 @@
               120
             ]
           ],
-          "image": "images/photos/v4-drink-500ml.svg"
+          "image": "images/photos/v5-drink-500ml.svg"
         },
         {
           "id": "bottle-1-litre",
@@ -851,7 +851,7 @@
               160
             ]
           ],
-          "image": "images/photos/v4-drink-1-litre.svg"
+          "image": "images/photos/v5-drink-1-litre.svg"
         },
         {
           "id": "bottle-1-5-litre",
@@ -863,7 +863,7 @@
               220
             ]
           ],
-          "image": "images/photos/v4-drink-1-5-litre.svg"
+          "image": "images/photos/v5-drink-1-5-litre.svg"
         }
       ]
     }

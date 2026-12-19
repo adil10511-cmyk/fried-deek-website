@@ -1919,7 +1919,7 @@ function initChat(){
  let greeted=false;
  function openChat(){if(window.__deekyPositionPanel)window.__deekyPositionPanel();p.classList.add("open");renderCartBar();if(window.__deekyChatState)window.__deekyChatState(true);document.getElementById("botFab")?.classList.add("seen");
   if(!greeted){greeted=true;
-   botReply(R("Assalam-o-Alaikum! Main Deeky hoon, Fried Deek ka assistant.\nMenu, prices, budget ya recommendation — English ya Roman Urdu mein poochain. Aadha naam bhi chalega; photo dikha kar confirm karke cart mein add kar dunga.",
+   botReply(R("Assalam-o-Alaikum, main Deeky hoon. Kya khana hai?\nItem ka naam likh dein, aadha bhi chalega. Budget bata dein to usi mein bata dunga.",
     [],CHIPS.home))}
   setTimeout(()=>document.getElementById("chatInput")?.focus(),220)}
  document.getElementById("botFab").onclick=()=>{if(window.__deekySuppressClick&&Date.now()<window.__deekySuppressClick)return;if(p.classList.contains("open")){p.classList.remove("open");renderCartBar();if(window.__deekyChatState)window.__deekyChatState(false)}else openChat()};
