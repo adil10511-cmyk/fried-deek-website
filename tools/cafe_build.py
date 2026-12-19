@@ -140,10 +140,10 @@ def build_cafe(R, cafe):
                    "offers": {"@type": "Offer", "price": i['variants'][0][1], "priceCurrency": "PKR"}}
                   for i in c['items']]} for c in cats]}
     menu = ('<div class="cats" role="tablist"><button class="tab active" data-filter="all">All</button>' + ''.join(
-        f'<button class="tab" data-filter="{c["id"]}">{E(c["name"])}</button>' for c in cats) + '</div>')
+        f'<button class="tab" data-filter="{c["id"]}"><img src="{c["items"][0]["image"]}" alt="" loading="lazy">{E(c["name"])}</button>' for c in cats) + '</div>')
     for c in cats:
         menu += (f'<div data-cat data-cat-section="{c["id"]}" id="{c["id"]}">'
-                 f'<div class="catHead"><span aria-hidden="true">✦</span><h3>{E(c["name"])}</h3><i></i></div>'
+                 f'<div class="catHead"><h3>{E(c["name"])}</h3><span>{len(c["items"])} items</span><i></i></div>'
                  '<div class="grid">' + ''.join(_card(i, c) for i in c['items']) + '</div></div>')
     gallery = ''.join(
         f'<figure class="galItem reveal"><img src="images/cafe/{f}.svg" alt="{E(a)} at Fredez Cafe" loading="lazy" width="800" height="600"><figcaption>{E(a)}</figcaption></figure>'
@@ -183,14 +183,13 @@ def build_cafe(R, cafe):
 </div>
 <div class="heroImg tilt"><img src="images/cafe/hero-coffee.svg" alt="Fredez Cafe coffee" fetchpriority="high" width="800" height="600">
 <span class="heroSteam" aria-hidden="true"><i></i><i></i><i></i></span>
-<span class="heroBadge">Good Coffee<br><small>Better Moments</small></span></div>
+</div>
 </div></section>
 
 <section id="cafe-menu"><div class="wrap">
 <div class="sectionHead"><h2>Cafe menu</h2>
-<p class="lead">Prices exactly as printed on the cafe menu. Flavoured lattes come hot, or iced in Medium and Large —
-labelled clearly so your cart always has the right cup. Cafe and restaurant items can share one cart.</p></div>
-<input class="search" id="menuSearch" type="search" placeholder="Search spanish, matcha, donut, mojito…" aria-label="Search the cafe menu"><div id="searchEmpty" class="notice" hidden>Is naam se koi cafe item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>
+<p class="lead">Prices menu par likhi hui hain. Latte hot bhi hai, iced Medium ya Large bhi — card par tap karein, size aur quantity wahin chunein. Cafe aur restaurant ek hi cart mein ja sakte hain.</p></div>
+<input class="search" id="menuSearch" type="search" placeholder="Spanish, matcha, donut, mojito…" aria-label="Search the cafe menu"><div id="searchEmpty" class="notice" hidden>Is naam se koi cafe item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>
 {menu}
 <div class="btns centre"><a class="btn" href="checkout.html?dest=cafe">Checkout · send to the cafe</a>
 <a class="btn ghost" href="menu.html">Add Fried Deek food too</a></div>

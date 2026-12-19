@@ -458,3 +458,13 @@ body.hasCartBar #waFab{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 @media(max-width:640px){.areaCard{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;
  border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:900px){.siteSwitch{position:static;flex-direction:row}}
+
+/* MEG-inspired premium touch, over nahi: photo category rail, saaf headings */
+.cats{scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.tab{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px}
+.tab[data-filter="all"]{padding:9px 16px}
+.tab img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.catHead span{color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price,#cartBar,.sheetAdd{font-variant-numeric:tabular-nums}
+.search:focus{outline:none;border-color:var(--gold)}
+.card{cursor:pointer}
