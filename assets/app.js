@@ -324,7 +324,9 @@ const FIX={zingar:"zinger",zngr:"zinger",piza:"pizza",pizz:"pizza",burgar:"burge
  paratha:"pratha",parata:"pratha",prata:"pratha",chiken:"chicken",chickn:"chicken",frise:"fries",
  frys:"fries",wngs:"wings",kabab:"kabab",kebab:"kabab",malie:"malai",cown:"crown",crwon:"crown",
  sandwitch:"sandwich",psta:"pasta",alfraido:"alfredo",nugget:"nuggets",comboo:"combo",sastta:"sasta",
- mehnga:"mehenga",prce:"price",qeemat:"price",qemat:"price",daam:"price",delevry:"delivery"};
+ mehnga:"mehenga",prce:"price",qeemat:"price",qemat:"price",daam:"price",delevry:"delivery",
+ krdo:"kardo",krna:"karna",krne:"karne",kr:"kar",chahyai:"chahiye",chahiya:"chahiye",chaiya:"chahiye",
+ oky:"okay",oki:"okay",hn:"haan",thik:"theek",achha:"acha",accha:"acha",bhaiya:"bhai",plz:"please"};
 const norm=s=>String(s).toLowerCase().replace(/(\d),(?=\d)/g,"$1").replace(/[^a-z0-9 ]/g," ").split(/\s+/)
  .map(w=>FIX[w]||w).join(" ").replace(/\s+/g," ").trim();
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;
@@ -485,7 +487,10 @@ const PARSE_STOP=new Set(("cart mein me add karo kar karna do dein dena daal dal
  "small regular large medium single double patty pcs pc piece pieces mayo size adad quantity qty x "+
  "tasty acha achi mazaydar fresh hot garam crispy sirf bas only total sab kuch item items cheez cheezein "+
  "wo woh ye yeh is us ek aik one do teen chaar char paanch panch cheh saat aath nau dus das "+
- "two three four five six seven eight nine ten litre liter bottle hata hatao hatana remove nikaal nikal nikalo delete cancel nahi nahin dont").split(" "));
+ "two three four five six seven eight nine ten litre liter bottle hata hatao hatana remove nikaal nikal nikalo delete cancel nahi nahin dont "+
+ "oky oki ok okay okai achha accha jagah badle instead krna krne krni krdo kardo karde karke karkay karun karain karein karna chahyai chahiya "+
+ "teeno teenon dono donon chaaron charon paanchon panchon lekin magar bhai yaar yar janab hn han haan ji bilkul theek thik sahi acha wahi wohi phir "+
+ "dobara same again wala wali wale walay zara foran jaldi shukria thanks salam hello hlo hi hey assalam alaikum").split(" "));
 function parseCartItems(raw){
  const all=items();
  /* every real menu name is an alias too, so new menu items work automatically */
@@ -530,11 +535,14 @@ function parseCartItems(raw){
    const local=locals[n];
    /* quantity: "2 zinger", "do zinger", "zinger x2" (never "4 pcs" / "daal do") */
    let qty=1,qtySpecified=false;
-   const xm=after.match(/\bx\s?(\d{1,2})\b/)||after.match(/^\s*(\d{1,2})\s+(?:adad|qty|quantity)\b/);
+   const xm=after.match(/\bx\s?(\d{1,2})\b/)||after.match(/^\s*(\d{1,2})\s+(?:adad|qty|quantity)\b/)
+    ||after.match(/^\s*(\d{1,2})\s+(?:add|daal|dal|kardo|kar|karo|chahiye|bhej|please|bhi)\b/)
+    ||after.match(/^\s*(\d{1,2})\s*$/);
    if(xm){qty=+xm[1];qtySpecified=true}
    else{const words=before.trim().split(/\s+/).filter(Boolean);
     for(let k=words.length-1;k>=0;k--){
      if(/^(pcs|pc|piece|pieces)$/.test(words[k+1]||""))continue; /* 4 pcs = size, not qty */
+     if(words[k]==="do"&&/^(kar|daal|dal|de|bhej|rakh|mangwa|add|hata|nikal|nikaal|bata|dikha|la)$/.test(words[k-1]||""))continue; /* "kar do" ka do verb hai, 2 nahi */
      if(QTY[words[k]]){qty=QTY[words[k]];qtySpecified=true;break}
      if(/^\d{1,2}$/.test(words[k])&&+words[k]>0&&+words[k]<=50){qty=+words[k];qtySpecified=true;break}
      if(words.length-k>3)break}}
@@ -672,7 +680,10 @@ const FD_IGNORE=new Set(("add karo kar karna karun karain karein dein dena daal 
  "plus saath sath phir ab abhi aaj kal log banda banday afraad persons people janab bhai sir madam "+
  "zara thoda thora jaldi foran shukriya mehrbani meherbani koi kisi liye lie par se "+
  "hoga hogi honge sakta sakti sakte cheezon try khayen khaon khaun "+
- "piyen pina peena maza mazay flavour flavor taste").split(/\s+/));
+ "honi hona hone chahiyen sa si se wala piyen pina peena maza mazay flavour flavor taste "+
+ "oky oki ok okai achha accha jagah badle instead krna krne krni krdo kardo karde karke karkay chahyai chahiya chahye "+
+ "lekin magar bhai yaar yar hn thik wahi wohi dobara same again walay waley chalo bolo batain bataein karain mangwao "+
+ "hata hatao hatana nikaal nikal nikalo remove delete cancel rehne choro chorro choro").split(/\s+/));
 /* descriptive words: a suggestion on their own ("crispy add karo"), but
    never a second item next to a named one ("crispy zinger", "chicken burger") */
 const FD_DESCRIPTIVE=new Set("crispy hot mayo double single patty chicken beef grilled loaded".split(" "));
@@ -682,7 +693,7 @@ const FD_ORDINAL={pehla:1,pehli:1,first:1,dusra:2,doosra:2,dusri:2,doosri:2,seco
 const FD_ALL_N={dono:2,donon:2,teenon:3,teeno:3,chaaron:4,charon:4,paanchon:5,panchon:5,chehon:6,saaton:7};
 const fdWords=s=>String(s).toLowerCase().replace(/(\d),(?=\d)/g,"$1")
  .replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
-const fdAddIntent=q=>/(\badd\b|daal|daalo|\bdal do\b|\bdalo\b|cart karo|cart kar|cart mein|shamil|mangwa|\ble lo\b|chahiye|chaiye)/.test(q);
+const fdAddIntent=q=>/(\badd\b|daal|daalo|\bdal do\b|\bdalo\b|cart karo|cart kar|cart mein|shamil|mangwa|\ble lo\b|chahiye|chaiye|\bkardo\b|\bkarde\b|bhej do|\bde do\b|\ble do\b|rakh do)/.test(q);
 const fdSkeleton=w=>w[0]+w.slice(1).replace(/[aeiou]/g,"");
 let fdVocabCache=null;
 function fdVocab(){
@@ -884,6 +895,7 @@ function fdOrdinals(q){
  if(multi)(multi[1].match(/\d{1,2}/g)||[]).forEach(n=>push(+n));
  const words=q.split(" ");
  words.forEach((w,i)=>{
+  if(/^(nahi|nahin|mat)$/.test(words[i+1]||""))return;  /* pehla NAHI dusra */
   if(FD_ORDINAL[w])push(FD_ORDINAL[w]);
   else if(w==="pehle"&&/^(wala|wali|wale|ki|ka)$/.test(words[i+1]||""))push(1);
   else if(/^\d{1,2}$/.test(w)&&(/^(wala|wali|wale|number|no)$/.test(words[i+1]||"")
@@ -952,6 +964,93 @@ function fdHandleShown(raw,q){
  const adad=q.match(/\b(\d{1,2})\s+adad\b/);
  if(adad)entries.forEach(e=>e.qty=+adad[1]);
  return fdFinishAdd(entries,queue)}
+/* ---- substitution (Adil screenshot, 2026-12-20) ---------------------------
+   "oky yeh teeno add kar do bas zinger ki jagah patty add krna" means the
+   three cards on screen, Zinger OUT, Patty Burger IN. It used to add 2x
+   Zinger ("kar do" ka do = 2), call oky/jagah unknown and fuzzy "krna"
+   into Korean Wings. A customer writes his own way, so:
+   * "X ki jagah Y", "X ke badle Y", "X hata kar Y", "X nahi Y" are all one
+     substitution; a list word (teeno/sab/pehle 2) applies it to the cards
+     shown, existing cart lines are NOT touched;
+   * bare "patty" here is Patty Burger (never in the strict parser, where
+     "double patty" is a variant); size swaps ("regular ki jagah large")
+     stay with the change handler;
+   * anything unclear (generic pizza, X not in the list, Coming Soon,
+     unknown name) adds NOTHING and asks. Y is never added twice. */
+function fdSubSide(text){
+ const found=parseCartItems(text).found;
+ if(!found.length&&/\bpatty\b/.test(text)&&!/\b(single|double)\b/.test(text)){
+  const words=text.split(" "),i=words.indexOf("patty"); let qty=1,qtySpecified=false;
+  for(let k=i-1;k>=0&&i-k<=3;k--){
+   if(words[k]==="do"&&/^(kar|daal|dal|de|add)$/.test(words[k-1]||""))continue;
+   if(QTY[words[k]]){qty=QTY[words[k]];qtySpecified=true;break}
+   if(/^\d{1,2}$/.test(words[k])&&+words[k]>0&&+words[k]<=50){qty=+words[k];qtySpecified=true;break}}
+  return [{it:byId("patty-burger"),v:0,qty,generic:false,alias:"patty",qtySpecified}]}
+ return found}
+function fdHandleSubstitution(raw,q){
+ let m,kind=null;
+ if((m=q.match(/^(.+?)\s+(?:ki|ke|ka)\s+(?:jagah|badle)(?:\s+(?:par|mein|pe))?\s+(.+)$/))
+    ||(m=q.match(/^(.+?)\s+(?:jagah|badle)\s+(.+)$/)))kind="jagah";
+ else if((m=q.match(/^(.+?)\s+(?:hata|nikaal|nikal|remove)\s+(?:kar|ke|karke|karkay|kr)\s+(.+)$/)))kind="hata";
+ else if((m=q.match(/^(.+?)\s+(?:nahi|nahin)\s+(.+)$/)))kind="nahi";
+ if(!m)return null;
+ const left=m[1].trim(),right=m[2].trim();
+ if(/(price|kitna|kitni|kitne|rate)\b/.test(q)&&!fdAddIntent(q))return null;
+ const xs=fdSubSide(left),ys=fdSubSide(right);
+ /* size / bottle swap, not an item substitution: change handler ka kaam */
+ if(!ys.length&&/\b(large|small|regular|medium|bara|bari|chhota|chota|litre|ml|pcs|mayo)\b/.test(right))return null;
+ if(!xs.length&&kind==="nahi")return null;
+ if(!xs.length&&!ys.length)return null;
+ if(xs.length===1&&ys.length===1&&xs[0].it.catId==="drinks"&&ys[0].it.catId==="drinks")return null;
+ if(kind==="nahi"&&!ys.length)return null;      /* plain negation, purana jawab */
+ const req=fdShownRequest(q),wantsAdd=fdAddIntent(q);
+ if(!req&&!wantsAdd&&kind==="nahi")return null;
+ const ask=why=>R(why+" Is liye maine kuch add nahi kiya — ghalat cheez cart mein na chali jaye.\n"+
+  "Saaf naam likh dein, masalan ‘teeno add karo bas zinger ki jagah patty’, main bilkul waisa hi kar dunga.",
+  [],CHIPS.cart);
+ if(xs.length!==1||ys.length!==1)
+  return ask(!ys.length?"Jis cheez se badalna hai woh mujhe menu mein saaf nahi mili."
+   :"Ek cheez ki jagah ek hi cheez samajh aati hai, yahan naam uljhe hue hain.");
+ let x=xs[0]; const y=ys[0];
+ if(y.generic)return ask("‘"+y.alias+"’ mein kai options hain — konsa wala?");
+ if(y.it.comingSoon)return ask(y.it.name+" abhi Coming Soon hai.");
+ if(x.it.id===y.it.id)return ask(x.it.name+" ki jagah wohi "+y.it.name+" kaha hai.");
+ const yEntry={id:y.it.id,qty:y.qty||1,local:right};
+ const lead="Done! "+x.it.name+" ki jagah "+y.it.name+" rakha hai:";
+ if(req){
+  const shown=(CTX.fdPending&&CTX.fdPending.entries)||CTX.fdShown||[];
+  if(!shown.length)return ask("Abhi maine koi list dikhayi hi nahi, to ‘teeno/sab’ se guess nahi karunga. Pehle ‘3 items recommend karo’ keh dein.");
+  let entries;
+  if(req.type==="all")entries=shown;
+  else if(req.type==="first"){
+   if(req.n>shown.length)return fdClarifyShown(shown,req.n);
+   entries=shown.slice(0,req.n)}
+  else{
+   const idx=req.ords.map(n=>n===-1?shown.length-1:n-1);
+   if(idx.some(i=>!shown[i]))return fdClarifyShown(shown,req.ords.join(", ")+" number wala");
+   entries=idx.map(i=>shown[i])}
+  entries=entries.map(e=>({...e}));
+  if(x.generic){
+   const cand=entries.filter(e=>(byId(e.id)||{}).catId===x.it.catId);
+   if(cand.length!==1)return ask("Dikhayi hui list mein ‘"+x.alias+"’ saaf ek nahi hai.");
+   x={...x,it:byId(cand[0].id),generic:false}}
+  const at=entries.findIndex(e=>e.id===x.it.id);
+  if(at<0)return ask(x.it.name+" dikhayi hui list mein hai hi nahi ("+
+   entries.map(e=>byId(e.id).name).join(", ")+").");
+  entries.splice(at,1);
+  /* Y pehle se list mein hai to dobara nahi — ek hi dafa */
+  if(!entries.some(e=>e.id===y.it.id))entries.splice(at,0,yEntry);
+  CTX.fdPending=null;
+  return fdFinishAdd(entries,[],"Done! "+x.it.name+" ki jagah "+y.it.name+" rakha hai:")}
+ /* bare: cart line swap, ya sirf Y add */
+ const lines=cart.filter(c=>c.id===x.it.id);
+ if(lines.length&&(kind==="hata"||!wantsAdd)){
+  if(lines.length>1)return ask("Cart mein "+x.it.name+" ki ek se zyada lines hain — konsi wali?");
+  const qty=wantsAdd&&y.qtySpecified?y.qty:lines[0].qty;
+  cart=cart.filter(c=>c!==lines[0]); save(); renderCart();
+  return fdFinishAdd([{...yEntry,qty}],[],lead)}
+ if(wantsAdd)return fdFinishAdd([yEntry],[],lead);
+ return ask(x.it.name+" cart mein hai hi nahi, to badalne ko kuch nahi. ‘"+y.it.name+" add karo’ likh dein to daal dunga.")}
 function fdHandleConfirm(raw,q){
  if(/(hata|remove|nikaal|nikal|delete|clear)/.test(q))return null;
  const pending=CTX.fdPending,shown=CTX.fdShown||[];
@@ -1162,7 +1261,7 @@ function fdChangeRequest(q,aliases){
   else if((m=find("\\b"+NB+" adad\\b")))set=fdChNum(m[1]);
   else{const all=[...q2.matchAll(new RegExp("\\b"+NB+" (?:kar|karo|bana|karde|kardo)\\b","g"))];
    if(all.length)set=fdChNum(all[all.length-1][1])}}
- const verb=/\b(kar do|karo|kar dein|kar dena|kar dain|karde|kardo|kar|bana do|banao|bana|badal|badlo|change|convert|switch|upgrade|downgrade|set|make)\b/.test(q);
+ const verb=/\b(kar do|karo|kar dein|kar dena|kar dain|karde|kardo|kar|honi chahiye|hona chahiye|bana do|banao|bana|badal|badlo|change|convert|switch|upgrade|downgrade|set|make)\b/.test(q);
  const relative=!size&&/\bupgrade\b/.test(q)?1:!size&&/\bdowngrade\b/.test(q)?-1:null;
  const sizeAsk=!size&&!relative&&delta===null&&set===null
   &&(/\b(size|badal|badlo|change|convert|switch)\b/.test(q));
@@ -1551,16 +1650,87 @@ function fdHandleChange(raw,q){
     +byId(p.line.id).variants[p.line.v][0]+" tha."}
   :fdApplyChange(p,req)))}
 
+/* ---- aam customer ki zuban (Adil, 2026-12-20) ------------------------------
+   Customer apne tareeqay se likhta hai: "bhai 2 zinger krdo", "lekin fries
+   nahi", "same phir se", "zinger kitne ka hai", "bas ek zinger". Asal QA
+   sweep mein mile hue class bugs yahan theek hain. Usool wohi: saaf order
+   foran, uljha ho to photo card + sawal, ghalat cheez kabhi chupke se nahi. */
+function fdHandleExclusion(raw,q){
+ const m=q.match(/^(.+?)\s+(?:lekin|magar|bas|par)\s+(.+?)\s+(?:nahi|nahin|mat)(?:\s+(?:chahiye|karo|karna|daalo|add|kardo))?\s*$/);
+ if(!m)return null;
+ const out=fdSubSide(m[2]); if(!out.length)return null;   /* "aur kuch nahi" */
+ const outIds=out.map(f=>f.it.id),left=m[1],req=fdShownRequest(left);
+ if(req&&fdAddIntent(left)){
+  const shown=(CTX.fdPending&&CTX.fdPending.entries)||CTX.fdShown||[];
+  if(!shown.length)return null;
+  let entries=req.type==="all"?shown:req.type==="first"?shown.slice(0,req.n)
+   :req.ords.map(n=>shown[n===-1?shown.length-1:n-1]).filter(Boolean);
+  entries=entries.map(e=>({...e})).filter(e=>!outIds.includes(e.id));
+  if(!entries.length)return R("Theek hai — "+out.map(f=>f.it.name).join(", ")+
+   " nahi daala, aur baaki kuch bacha hi nahi, is liye kuch add nahi kiya.",[],CHIPS.cart);
+  CTX.fdPending=null;
+  return fdFinishAdd(entries,[],"Done! "+out.map(f=>f.it.name).join(", ")+" nahi daala, baaki ye hai:")}
+ if(!fdAddIntent(left))return null;
+ const keep=parseCartItems(left).found.filter(f=>!outIds.includes(f.it.id));
+ if(!keep.length)return null;
+ return fdFinishAdd(keep.map(f=>({id:f.it.id,qty:f.qty,local:left})),[],
+  "Done! "+out.map(f=>f.it.name).join(", ")+" nahi daala, sirf ye hai:")}
+function fdHandlePrice(raw,q){
+ if(!/(price|kitna|kitne|kitni|daam|rate|ka hai|ki hai)/.test(q))return null;
+ if(/(andar|under|below|budget|total|bill|delivery|baje)/.test(q))return null;
+ const found=parseCartItems(raw).found.filter(f=>!f.generic);
+ if(!found.length)return null;
+ const its=found.map(f=>f.it); CTX.lastItem=its[0];
+ return R(its.map(i=>fmt(i)+"\n"+(i.desc||"")).join("\n\n")+
+  "\nAdd karna ho to ‘haan’ ya ‘add karo’ likh dein.",its,
+  ["Haan, yeh wala add karo","Menu dikhao","Cart dikhao"])}
+function fdHandleRepeat(raw,q){
+ if(!/\b(same|wohi|wahi|phir se|dobara|again)\b/.test(q))return null;
+ if(parseCartItems(raw).found.length)return null;
+ const it=CTX.lastItem;
+ if(!it||!cart.some(c=>c.id===it.id))return null;
+ const line=cart.filter(c=>c.id===it.id).pop();
+ addToCartById(it.id,line.v,1);
+ return R("Done! Wohi phir se — "+it.name+" ("+it.variants[line.v][0]+") ek aur add ho gaya.\nCart total: "+
+  rs(cartTotal())+".",[it],CHIPS.cart)}
+function fdHandleMoodAdd(raw,q){
+ if(!fdAddIntent(q)||parseCartItems(raw).found.length)return null;
+ const pool=fdRecPool(q);
+ if(!/(spicy|mirchi|teekha|cheesy|cheese|creamy|family|halka|light|desi|snack|kuch acha|kuch tasty)/.test(q))return null;
+ const chosen=pool.slice(0,3);
+ return R("Khud se ek cheez nahi chununga — ye 3 options hain, photo dekh lein:\n"+
+  chosen.map((it,i)=>fdLine(fdEntry(it.id),i+1)).join("\n")+
+  "\n\n‘2 wala add karo’ ya ‘teenon add karo’ likh dein.",chosen,
+  ["1 wala add karo","Teenon add karo","Menu dikhao"])}
+/* "bas ek zinger", "zinger, fries, bottle", "2 zinger aur ek patty" — verb
+   nahi hai, lekin quantity/list order jaisi hai. Chupke se add nahi: bilkul
+   wohi items dikha kar 'haan' maangta hai, koi extra card nahi. */
+function fdHandleBareOrder(raw,q){
+ if(fdAddIntent(q)||/\b(kya|kitna|kitne|price|dikhao|batao|menu|kaise|kahan|hai|hain|recommend|suggest|andar|hata|remove|clear|nahi|mat|baje|delivery|address|number)\b/.test(q))return null;
+ let found=parseCartItems(raw).found;
+ if(/\bpatty\b/.test(q)&&!/\b(single|double)\b/.test(q)&&!found.some(f=>f.it.id==="patty-burger"))
+  found=[...found,...fdSubSide(q.replace(/\b(zinger|crown|tower|fries|bottle|pizza)\b/g," ")).filter(f=>f.it.id==="patty-burger")];
+ if(!found.length)return null;
+ if(!(found.length>1||found.some(f=>f.qtySpecified)||/\b(bas|sirf|please|bhai|yaar)\b/.test(q)))return null;
+ const entries=found.map(f=>({id:f.it.id,qty:f.qty,local:q}));
+ const r=R("Ye samjha hoon — photo dekh kar confirm kar dein:\n"+
+  found.map(f=>"• "+f.qty+" x "+f.it.name+" ("+f.it.variants[f.v][0]+") — "+rs(f.it.variants[f.v][1]*f.qty)).join("\n")+
+  "\n\n‘Haan’ likhein to bilkul yehi cart mein daal dunga, ‘nahi’ to kuch nahi hoga.",
+  found.map(f=>f.it),["Haan, sab add karo","Nahi","Cart dikhao"]);
+ fdSetPending(entries,"all",[]); return r}
+
 function answerRich(raw){
  const q=norm(raw),all=items(),orderable=all.filter(i=>!i.comingSoon&&i.variants[0][1]);
  const remember=list=>{if(list[0]){CTX.lastItem=list[0];CTX.lastCat=list[0].catId}return list};
- if(/\b(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28
-    &&!/(\badd\b|daal|cart|hata|remove|menu|price|chahiye|order|dikhao|address)/.test(q))
+ if(/^(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28
+    &&!/(\badd\b|daal|cart|hata|remove|menu|price|chahiye|order|dikhao|address|kardo|teeno|teenon|sab|zinger|pizza|burger|fries)/.test(q))
   return R("Wa Alaikum Assalam! Main Deeky hoon, Fried Deek ka assistant. Aaj kya khana hai — burger, pizza, ya family ke liye kuch bara?\nAadha naam bhi chalega, spelling ghalat ho to bhi photo dikha kar pooch lunga.",[],CHIPS.home);
  /* cart badalna first: "regular nahi large kar do" is a change, not a
     negation, a removal or an extra item (see fdHandleChange). It returns
     null for adds, removals, prices, recommendations and clear-cart. */
- const fdChange=fdHandleChangePending(raw,q)||fdHandleChange(raw,q);
+ if(/^\b(nahi|nahin|na|rehne|choro|cancel)\b/.test(q)&&/\b(rehne do|choro|rehne dein)\b/.test(q)&&!parseCartItems(raw).found.length)
+  return R("Theek hai, rehne diya — cart waisi hi hai"+(cart.length?" (Total: "+rs(cartTotal())+")":" (khaali hai)")+". Kuch aur chahiye to bata dein.",[],cart.length?CHIPS.cart:CHIPS.home);
+ const fdChange=fdHandleChangePending(raw,q)||fdHandleExclusion(raw,q)||fdHandleSubstitution(raw,q)||fdHandleChange(raw,q)||fdHandlePrice(raw,q);
  if(fdChange)return fdChange;
  if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q)){CTX.fdPending=null;
   return R("Samajh gaya — maine kuch add ya clear nahi kiya, cart waisi hi hai"+
@@ -1589,14 +1759,21 @@ function answerRich(raw){
  /* smart context: recommendations, the cards already on screen
     ("teenon / sab / pehle 2 / 2 wala"), and confirming a photo card.
     Anything else is a new request, so a stale suggestion is dropped. */
- const fdSmart=fdHandleRecommend(raw,q)||fdHandleShown(raw,q)||fdHandleConfirm(raw,q);
+ const fdSmart=fdHandleRecommend(raw,q)||fdHandleShown(raw,q)||fdHandleConfirm(raw,q)
+  ||fdHandleRepeat(raw,q)||fdHandleMoodAdd(raw,q)||fdHandleBareOrder(raw,q);
  if(fdSmart)return fdSmart;
  CTX.fdPending=null;
  /* add to cart - one item or many in a single message, exact names direct,
     partial/mistyped names as photo cards to confirm */
- if((/(\badd\b|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa do|order kar do)/.test(q)
+ if((/(\badd\b|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa|order kar do|\bkardo\b|\bkarde\b|bhej do|\bde do\b|rakh do)/.test(q)
     ||(/(chahiye|chaiye)/.test(q)&&(parseCartItems(raw).found.length||fdParseSmart(raw).groups.length)))
     &&!/cart (mein|me) (kya|kitna|kitne)/.test(q)){
+  if(/\b(woh wala|wo wala|that one)\b/.test(q)&&(CTX.fdShown||[]).length>1&&!parseCartItems(raw).found.length){
+   const shown=CTX.fdShown;
+   const r=R("Konsa wala? Main guess nahi karunga:\n"+shown.map((e,i)=>fdLine(e,i+1)).join("\n")+
+    "\n\nNumber likh dein, masalan ‘2 wala’.",shown.map(e=>byId(e.id)),
+    shown.map((e,i)=>(i+1)+" wala add karo").slice(0,4));
+   CTX.fdShown=shown.map(e=>({...e})); return r}
   if(/(wohi|woh wala|same|that one)/.test(q)&&CTX.lastItem&&!parseCartItems(raw).found.length){
    const it=CTX.lastItem;
    if(it.comingSoon)return R(it.name+" abhi Coming Soon hai, cart mein add nahi ho sakta.",[],CHIPS.home);
@@ -1612,7 +1789,7 @@ function answerRich(raw){
  if(/(checkout|order kar|order place|mangwana|order kaise|how.*order|order.*how)/.test(q))
   return R("Order 3 steps mein hota hai:\n1. Menu ya meri chat se items cart mein add karein\n2. Checkout par Home Delivery ya Pickup chunein, phir naam aur phone likhein (delivery ho to address bhi)\n3. 'Order on WhatsApp' dabayein — pura order restaurant ke WhatsApp par ready milega\nDelivery par Cash on Delivery · Pickup par cash branch par",
    cart.length?[]:[byId("zinger-burger")].filter(Boolean),CHIPS.cart);
- if(/(timing|time|khulta|khulega|band|open|close|kab khul|baje tak|baje se)/.test(q)&&!/(pickup time|ready)/.test(q))
+ if(/(timing|\btime\b|khulta|khulega|\bband\b|\bopen\b|close|kab khul|baje tak|baje se)/.test(q)&&!/(pickup time|ready)/.test(q))
   return R(fdStatusText()+"\nRestaurant: 11am \u2013 raat 1am\nHome Delivery: 4pm \u2013 raat 1am\nFredez Cafe ki timings alag hain \u2014 cafe WhatsApp 0301-4112444 par confirm kar lein.",[],CHIPS.home);
  if(/(review|rating|stars|google)/.test(q)&&!/(map|direction|rasta)/.test(q))
   return R("Google par Fried Deek ki rating 4.0 stars hai, 248 reviews ke saath. Asal reviews Google par hi parhein \u2014 hum yahan jhoote reviews nahi likhte.\nReviews: https://www.google.com/maps/search/Fried+Deek+Mall+Road+Lahore\nWebsite ke Reviews page par bhi yehi link hai. Rating naye reviews se badal sakti hai.",[],CHIPS.home);

@@ -85,7 +85,8 @@ const CAFE_STOP=new Set(("cart mein me add karo kar karna do dein dena daal dal 
  "thanda thandi hot iced ice cold cup glass adad quantity qty x sirf bas only sab kuch item items wo woh ye "+
  "yeh is us ek aik one do teen chaar char paanch panch cheh saat aath nau dus das two three four five six "+
  "seven eight nine ten hata hatao remove nikaal nikal nikalo delete cancel nahi nahin price qeemat kitna "+
- "kitne batao dikhao menu coffee cafe fredez").split(" "));
+ "kitne batao dikhao menu coffee cafe fredez oky oki ok okay okai achha accha jagah badle instead krna krne krni krdo kardo karde karke "+
+ "chahyai chahiya teeno teenon dono donon chaaron charon lekin magar bhai yaar yar hn han haan ji bilkul theek thik sahi wahi wohi dobara same again zara salam hello hlo").split(" "));
 
 function parseCafeItems(raw){
  /* every real cafe display name works too, so menu edits keep working */
@@ -138,6 +139,7 @@ function parseCafeItems(raw){
    if(xm){qty=+xm[1];qtySpecified=true}
    else{const words=before.trim().split(/\s+/).filter(Boolean);
     for(let k=words.length-1;k>=0;k--){
+     if(words[k]==="do"&&/^(kar|daal|dal|de|bhej|rakh|mangwa|add|hata|nikal|nikaal|bata|dikha|la)$/.test(words[k-1]||""))continue;
      if(QTY[words[k]]){qty=QTY[words[k]];qtySpecified=true;break}
      if(/^\d{1,2}$/.test(words[k])&&+words[k]>0&&+words[k]<=50){qty=+words[k];qtySpecified=true;break}
      if(words.length-k>3)break}}
@@ -262,7 +264,7 @@ function cafeRemoveReply(raw){
    - shown items are remembered IN ORDER (CR tracks every card list), so
      "pehle 2", "dusra", "teenon", "sab" and "recommended wale" add exactly
      those items. Every new global is cafe-prefixed (app.js is a shared scope). */
-const cafeCollective={dono:2,donoon:2,teenon:3,teenoon:3,tinon:3,chaaron:4,charon:4,
+const cafeCollective={dono:2,donoon:2,teenon:3,teeno:3,teenoon:3,tinon:3,chaaron:4,charon:4,
  chaaroon:4,paanchon:5,panchon:5,chehon:6,chhehon:6,saaton:7,aathon:8,nauon:9,dason:10,duson:10};
 const cafeOrdinals={pehla:1,pehli:1,pahla:1,pahli:1,first:1,dusra:2,dusri:2,doosra:2,doosri:2,
  dosra:2,second:2,teesra:3,teesri:3,tisra:3,third:3,chautha:4,chauthi:4,chotha:4,fourth:4,
@@ -271,7 +273,7 @@ const cafeOrdinals={pehla:1,pehli:1,pahla:1,pahli:1,first:1,dusra:2,dusri:2,doos
 const cafeNumToken=w=>/^\d{1,2}$/.test(w)&&+w>=1&&+w<=20?+w:(QTY[w]||(w==="ik"?1:null));
 /* "add kar DO" ka do verb hai, quantity 2 nahi; "do cappu" ka do quantity hai */
 const cafeCleanVerbs=q=>q.replace(/\b(kar|daal|dal|de|bhej|rakh|mangwa|la|add|dikh|dikha|bata)\s+do\b/g,"$1");
-const cafeAddIntent=q=>/\b(add|daal|dal|daalo|dalo|shamil|cart|chahiye|chaiye|chahye|mangwa|rakh)\b/.test(q)
+const cafeAddIntent=q=>/\b(add|daal|dal|daalo|dalo|shamil|cart|chahiye|chaiye|chahye|mangwa|rakh|kardo|karde)\b/.test(q)
  ||/\b(order kar|kar do|de do|le do|bhej do)\b/.test(q);
 const cafeEntryLine=(e,n)=>{const i=byId(e.id);
  return (n!=null?n+". ":"")+cfmt(i)+
@@ -317,6 +319,7 @@ function cafeParseRef(rawQ){
    for(let j=i+1;j<=Math.min(i+2,toks.length-1);j++){
     if(["wale","wala","wali","ke","ki","walay"].includes(toks[j]))continue;
     if(cafeNumToken(toks[j]))firstN=cafeNumToken(toks[j]); break}}
+  if(/^(nahi|nahin|mat)$/.test(toks[i+1]||""))return;
   if(["aakhri","aakhiri","akhri","last"].includes(w))nth="last";
   else if(cafeOrdinals[w]&&nth==null&&!(w==="first"&&firstN))nth=cafeOrdinals[w];
   if((w==="pehle"||w==="pahle")&&["wala","wali"].includes(toks[i+1])&&nth==null)nth=1;
@@ -450,7 +453,7 @@ const cafeFuzzyStop=new Set(("kya andar under below budget tak max sirf bas reco
  "list category kaise karun karna hoga hogi checkout total bill basket sasta cheap cheapest mehenga "+
  "mehnga popular famous signature special shukria thanks thank look please bhai yaar zara number "+
  "items item cheezein cheezen drink drinks cup cups kuch naya nayi try kar ke liye wala wali wale "+
- "haan han nahi nahin yes theek bilkul phir to abhi aaj kal log banda dost family doodh patti paratha pratha anda naan roti biryani karahi qorma daal sabzi walay waley kiye hue huay upar dikhaye dikhai photo tasveer dikha dijiye bataein aap main hum konsa konsi konsay kuchh wala").split(" "));
+ "haan han nahi nahin yes theek bilkul phir to abhi aaj kal log banda dost family doodh patti paratha pratha anda naan roti biryani karahi qorma daal sabzi walay waley kiye hue huay upar dikhaye dikhai photo tasveer dikha dijiye bataein aap main hum konsa konsi konsay kuchh wala oky oki okai jagah badle instead krna krne krni krdo kardo karde karke chahyai chahiya lekin magar yaar yar hn thik wahi wohi dobara same again walay chalo hata hatao nikaal nikal rehne choro").split(" "));
 const cafeWordFix={kofi:"coffee",kafi:"coffee",coffe:"coffee",cofee:"coffee",coffy:"coffee",
  koffee:"coffee",chaay:"chai",chay:"chai",kapuchino:"cappacino",kapucino:"cappacino",
  capuchino:"cappacino",kappuccino:"cappacino",cappuchino:"cappacino",capaccino:"cappacino",
@@ -1032,10 +1035,108 @@ function cafeChangeReply(raw,q){
  if(!plans.length)return cafeChangeNoChange(notes.join("\n")||"Badalne ko kuch nahi mila.");
  return cafeChangeApply(plans)}
 
+/* ---- cafe substitution (Adil, 2026-12-20): Deeky wala hi asool ----------
+   "oky teeno add kar do bas espresso ki jagah cappacino add krna" = dikhayi
+   hui list, Espresso out, Cappacino in. Hot/iced ya generic uljha ho to
+   KUCH add nahi, saaf sawal. Size swap change handler ka kaam rehta hai. */
+function cafeSubstitutionReply(raw,q){
+ let m,kind=null;
+ if((m=q.match(/^(.+?)\s+(?:ki|ke|ka)\s+(?:jagah|badle)(?:\s+(?:par|mein|pe))?\s+(.+)$/))
+    ||(m=q.match(/^(.+?)\s+(?:jagah|badle)\s+(.+)$/)))kind="jagah";
+ else if((m=q.match(/^(.+?)\s+(?:hata|nikaal|nikal|remove)\s+(?:kar|ke|karke|karkay|kr)\s+(.+)$/)))kind="hata";
+ else if((m=q.match(/^(.+?)\s+(?:nahi|nahin)\s+(.+)$/)))kind="nahi";
+ if(!m)return null;
+ const left=m[1].trim(),right=m[2].trim();
+ if(/(price|kitna|kitni|kitne|rate)\b/.test(q)&&!cafeAddIntent(q))return null;
+ const px=parseCafeItems(left),py=parseCafeItems(right);
+ if(!py.found.length&&!py.ambiguous.length
+    &&/\b(large|small|regular|medium|bara|bari|chhota|chota|iced|hot|garam|thanda|thandi)\b/.test(right))return null;
+ if(!px.found.length&&kind==="nahi")return null;
+ if(!px.found.length&&!py.found.length&&!py.ambiguous.length)return null;
+ if(kind==="nahi"&&!py.found.length&&!py.ambiguous.length)return null;
+ const ref=cafeParseRef(q),wantsAdd=/\b(add|daal|dal|daalo|dalo|shamil|cart|chahiye|chaiye|chahyai|chahiya|mangwa)\b/.test(q); /* "kar do" swap hai, add nahi */
+ if(!ref&&!wantsAdd&&kind==="nahi")return null;
+ const ask=why=>CR(why+" Is liye maine kuch add nahi kiya — ghalat cheez cart mein na chali jaye.\n"+
+  "Saaf naam likh dein, masalan ‘teeno add karo bas espresso ki jagah cappacino’, main bilkul waisa hi kar dunga.",
+  [],CCHIPS.cart);
+ if(py.ambiguous.length)return ask("‘"+(AMBIG_LABEL[py.ambiguous[0]]||py.ambiguous[0])+
+  "’ mein kai options hain (hot/iced bhi) — konsa wala?");
+ if(px.found.length!==1||py.found.length!==1)
+  return ask(!py.found.length?"Jis cheez se badalna hai woh cafe menu mein saaf nahi mili."
+   :"Ek cheez ki jagah ek hi cheez samajh aati hai, yahan naam uljhe hue hain.");
+ const x=px.found[0],y=py.found[0];
+ if(x.it.id===y.it.id)return ask(x.it.name+" ki jagah wohi "+y.it.name+" kaha hai.");
+ const yEntry={id:y.it.id,v:y.v,qty:y.qty||1};
+ const lead="Done! "+x.it.name+" ki jagah "+y.it.name+" rakha hai:";
+ if(ref){
+  const shown=CAFE_CTX.cafeShown||[];
+  if(!shown.length)return ask("Abhi maine koi list dikhayi hi nahi, to guess nahi karunga. Pehle ‘3 items recommend karo’ keh dein.");
+  let entries;
+  if(ref.cafeType==="all")entries=shown;
+  else if(ref.cafeType==="last")entries=[shown[shown.length-1]];
+  else if(ref.cafeN>shown.length)
+   return cafeAskShown("Maine "+shown.length+" items dikhaye thay, "+ref.cafeN+" nahi — is liye kuch add nahi kiya. In mein se bata dein:");
+  else entries=ref.cafeType==="nth"?[shown[ref.cafeN-1]]:shown.slice(0,ref.cafeN);
+  entries=entries.map(e=>({...e}));
+  const at=entries.findIndex(e=>e.id===x.it.id);
+  if(at<0)return ask(x.it.name+" dikhayi hui list mein hai hi nahi ("+
+   entries.map(e=>byId(e.id).name).join(", ")+").");
+  entries.splice(at,1);
+  if(!entries.some(e=>e.id===y.it.id))entries.splice(at,0,yEntry);
+  CAFE_CTX.cafeAwaiting=null;
+  return cafeAddEntries(entries,"",lead)}
+ const lines=cart.filter(c=>c.id===x.it.id);
+ if(lines.length&&(kind==="hata"||!wantsAdd)){
+  if(lines.length>1)return ask("Cart mein "+x.it.name+" ki ek se zyada lines hain — konsi wali?");
+  const qty=wantsAdd&&y.qtySpecified?y.qty:lines[0].qty;
+  cart=cart.filter(c=>c!==lines[0]); save(); renderCart();
+  return cafeAddEntries([{...yEntry,qty}],"",lead)}
+ if(wantsAdd)return cafeAddEntries([yEntry],"",lead);
+ return ask(x.it.name+" cart mein hai hi nahi, to badalne ko kuch nahi. ‘"+y.it.name+" add karo’ likh dein to daal dunga.")}
+
+/* cafe: aam customer ki zuban — "lekin donut nahi", "wohi phir se",
+   "2 espresso aur ek lotus donut" (verb nahi to confirm, chupke se nahi) */
+function cafeExclusionReply(raw,q){
+ const m=q.match(/^(.+?)\s+(?:lekin|magar|bas|par)\s+(.+?)\s+(?:nahi|nahin|mat)(?:\s+(?:chahiye|karo|karna|daalo|add|kardo))?\s*$/);
+ if(!m)return null;
+ const out=parseCafeItems(m[2]).found; if(!out.length)return null;
+ const outIds=out.map(f=>f.it.id),left=m[1],ref=cafeParseRef(left);
+ if(ref&&cafeAddIntent(left)&&(CAFE_CTX.cafeShown||[]).length){
+  const shown=CAFE_CTX.cafeShown;
+  let entries=ref.cafeType==="all"?shown:ref.cafeType==="last"?[shown[shown.length-1]]
+   :ref.cafeType==="nth"?[shown[ref.cafeN-1]].filter(Boolean):shown.slice(0,ref.cafeN);
+  entries=entries.map(e=>({...e})).filter(e=>!outIds.includes(e.id));
+  if(!entries.length)return CR("Theek hai, kuch add nahi kiya.",[],CCHIPS.cart);
+  return cafeAddEntries(entries,"","Done! "+out.map(f=>f.it.name).join(", ")+" nahi daala, baaki ye hai:")}
+ if(!cafeAddIntent(left))return null;
+ const keep=parseCafeItems(left).found.filter(f=>!outIds.includes(f.it.id));
+ if(!keep.length)return null;
+ return cafeAddEntries(keep.map(f=>({id:f.it.id,v:f.v,qty:f.qty})),"",
+  "Done! "+out.map(f=>f.it.name).join(", ")+" nahi daala, sirf ye hai:")}
+function cafeRepeatReply(raw,q){
+ if(!/\b(same|wohi|wahi|phir se|dobara|again)\b/.test(q))return null;
+ if(parseCafeItems(raw).found.length)return null;
+ const last=CAFE_CTX.cafeLast; if(!last||!cart.some(c=>c.id===last.id))return null;
+ const line=cart.filter(c=>c.id===last.id).pop(),it=byId(last.id);
+ addToCartById(it.id,line.v,1);
+ return CR("Done! Wohi phir se — "+it.name+" ("+it.variants[line.v][0]+") ek aur add ho gaya.\nCart total: "+
+  rs(cartTotal())+".",[it],CCHIPS.cart)}
+function cafeBareOrderReply(raw,q){
+ if(cafeAddIntent(q)||/\b(kya|kitna|kitne|price|dikhao|batao|menu|kaise|kahan|hai|hain|recommend|suggest|andar|hata|remove|clear|nahi|mat|baje|delivery|address|number)\b/.test(q))return null;
+ const p=parseCafeItems(raw);
+ if(!p.found.length||p.ambiguous.length)return null;
+ if(!(p.found.length>1||p.found.some(f=>f.qtySpecified||f.vSpecified)||/\b(bas|sirf|please|bhai|yaar|okay)\b/.test(q)))return null;
+ const entries=p.found.map(f=>({id:f.it.id,v:f.v,qty:f.qty}));
+ return CR("Ye samjha hoon — photo dekh kar confirm kar dein:\n"+
+  p.found.map(f=>"• "+f.qty+" x "+f.it.name+" ("+f.it.variants[f.v][0]+") — "+rs(f.it.variants[f.v][1]*f.qty)).join("\n")+
+  "\n\n'Haan' likhein to bilkul yehi cart mein daal dunga, 'nahi' to kuch nahi hoga.",
+  p.found.map(f=>f.it),["Haan","Nahi","Cart dikhao"],null,
+  {cafeEntries:entries,cafeAwaiting:"confirm",cafeKind:"suggestion"})}
+
 function cafeAnswer(raw){
  const q=cnorm(raw),all=cafeItems();
  const inCat=(...ids)=>all.filter(i=>ids.includes(i.catId));
- if(/\b(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28
+ if(/^(assalam|salam|hello|hi|hey|aoa|hlo)\b/.test(q)&&q.length<28
     &&!/(\badd\b|daal|cart|hata|remove|menu|price|chahiye|order|dikhao|address)/.test(q))
   return CR("Wa Alaikum Assalam! Fredez Cafe mein khush aamdeed — a little coffee, a lot of happiness.\nHot coffee, iced latte, matcha ya kuch meetha?\nPura naam yaad na ho to aadha bhi chalega — 'cappu', 'spanis' likhein, photo dikha kar pooch lunga. '3 items recommend karo' bhi keh sakte hain, phir 'teenon add karo'.",[],CCHIPS.home);
  if(CAFE_CTX.pendingClear){
@@ -1064,6 +1165,7 @@ function cafeAnswer(raw){
   return CR("Cart clear ho gayi ✅ "+n+" items ("+tot+") hata diye, cart ab bilkul khaali hai.\nGhalti se ho gaya ho to 'wapas lao' likh dein.",
    [],["Wapas lao","Coffee menu dikhao","Desserts dikhao"])}
  {const cafePend=cafePendingReply(raw,q); if(cafePend)return cafePend;
+  const cafeSub=cafeExclusionReply(raw,q)||cafeSubstitutionReply(raw,q); if(cafeSub)return cafeSub;
   const cafeChg=cafeChangeReply(raw,q); if(cafeChg)return cafeChg}
  if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q))
   return CR("Samajh gaya — maine kuch add ya clear nahi kiya, cart waisi hi hai"+
@@ -1077,7 +1179,7 @@ function cafeAnswer(raw){
  /* recommendation (+ek hi message mein add) aur dikhayi hui list se add:
     "number 2 add karo" contact wala "number" nahi hai, is liye ye pehle hai */
  {const cafeRec=cafeRecommendReply(q); if(cafeRec)return cafeRec;
-  const cafeShownR=cafeShownReply(raw,q); if(cafeShownR)return cafeShownR}
+  const cafeShownR=cafeShownReply(raw,q)||cafeRepeatReply(raw,q)||cafeBareOrderReply(raw,q); if(cafeShownR)return cafeShownR}
  if(/(instagram|facebook|social|follow|insta)/.test(q))
   return CR("Hamein yahan follow karein:\n• Cafe: @fredezcafe\n• Restaurant: @frieddeek\n• Facebook bhi hai — neeche link hai.",
    [],CCHIPS.home,[["@fredezcafe","https://www.instagram.com/fredezcafe"],
@@ -1089,7 +1191,7 @@ function cafeAnswer(raw){
  if(/(pick ?up|takeaway|take away|khud aa|aa kar le|collect|delivery|deliver|ghar bhej)/.test(q)&&!/order kaise/.test(q))
   return CR("Checkout par dono options hain, aap khud chunein:\nHome Delivery — apna address likhein. Cafe ki delivery aur charges cafe WhatsApp 0301-4112444 par confirm honge, main baghair confirm kiye promise nahi karunga.\nPickup — address nahi likhna parega. 45-Commercial Building, Mall Road, Near Anarkali, Lahore se le lein, chahein to pickup time bhi likh dein. Order kab ready hoga, cafe WhatsApp par confirm karega.",
    [],CCHIPS.cart,[["Checkout","checkout.html?dest=cafe"]]);
- if(/(timing|time|khulta|band|open|close|kab khul|hours)/.test(q))
+ if(/(timing|\btime\b|khulta|\bband\b|\bopen\b|close|kab khul|hours)/.test(q))
   return CR("Timings website par confirm nahi hain, is liye main ghalat time nahi bataunga. Cafe WhatsApp 0301-4112444 par confirm kar lein.\nAddress: 45-Commercial Building, Mall Road, Near Anarkali, Lahore.",
    [],CCHIPS.home,[["WhatsApp the cafe","https://wa.me/923014112444"]]);
  if(/(address|location|kahan|map|lahore|visit)/.test(q))
@@ -1101,7 +1203,7 @@ function cafeAnswer(raw){
  if(/(hata|remove|nikaal|nikal|delete|cancel kar)/.test(q)&&!/(sab|sara|sari)/.test(q)){
   const rm=cafeRemoveReply(raw); if(rm)return rm}
  {const cafePart=cafePartialReply(raw,q); if(cafePart)return cafePart}
- if(/(\badd\b|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa do|order kar do)/.test(q)
+ if(/(\badd\b|daal|dal do|daalo|cart karo|cart kar|cart mein|shamil|mangwa|order kar do|\bkardo\b|\bkarde\b|bhej do|\bde do\b|rakh do)/.test(q)
     ||(/(chahiye|chaiye)/.test(q)&&(()=>{const z=parseCafeItems(raw);return z.found.length||z.ambiguous.length})())){
   const r=cafeAddReply(raw); if(r)return r}
  if(/(cart|basket|mera order|total kitna|kitna hua|bill)/.test(q))return cafeCartSummary();
