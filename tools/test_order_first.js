@@ -50,5 +50,6 @@ msg=orderMessage({name:"Adil",phone:"0300-1234567",orderType:"pickup",area:"Moza
 t("pickup mein area nahi, Mall Road hai",!msg.includes("Area: Mozang")&&msg.includes("Mall Road"),msg);
 t("validate area",validateOrder({name:"Adil",phone:"0300-1234567",address:"House 1 Mozang",area:"Mozang"}).details.area==="Mozang");
 setOrderType("delivery");
+t("cart pill: count circle + View Cart + total",src.includes("cartPillCount")&&src.includes("<b>View Cart</b>")&&src.includes("cartPillTotal")&&!src.includes("Order karein \u2192"));
 console.log("\\n"+pass+" passed, "+fail+" failed");if(fail)process.exit(1);
 `);

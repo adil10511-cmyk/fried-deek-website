@@ -1948,10 +1948,12 @@ function renderCartBar(){
   fdCartBar=document.createElement("a"); fdCartBar.id="cartBar";
   const cafe=document.body.dataset&&document.body.dataset.site==="cafe";
   fdCartBar.href=cafe?"checkout.html?dest=cafe":"checkout.html";
-  fdCartBar.innerHTML='<span class="cartBarInfo"></span><b>Order karein →</b>';
+  fdCartBar.innerHTML='<span class="cartPillCount"></span><b>View Cart</b><span class="cartPillTotal"></span><span class="cartPillArrow" aria-hidden="true">\u2192</span>';
   document.body.append(fdCartBar)}
  const st=cartBarState();
- fdCartBar.querySelector(".cartBarInfo").textContent=st.label;
+ fdCartBar.querySelector(".cartPillCount").textContent=st.n;
+ fdCartBar.querySelector(".cartPillTotal").textContent=rs(st.total);
+ fdCartBar.setAttribute("aria-label","View Cart, "+st.label);
  fdCartBar.classList.toggle("show",st.show);
  document.body.classList.toggle("hasCartBar",st.show)}
 var fdSheet=null,fdSheetState=null;
