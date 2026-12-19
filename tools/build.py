@@ -276,7 +276,7 @@ page('index.html','Fried Deek Lahore | Burgers, Pizza & Home Delivery — Order 
 {home_menu}
 </div></section>
 {cafe_home_section()}
-<section><div class="wrap grid2"><div class="heroImg"><img src="images/photos/pizza-crown.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
+<section><div class="wrap grid2"><div class="heroImg"><img src="images/photos/v2-pizza-crown-crust.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
 <div><h2>Order kaise karein</h2><p class="lead">1. Pick your burgers, pizza or meals.<br>2. Add your name, phone and address at checkout.<br>3. Your complete order opens in WhatsApp — just press send.</p><p class="lead">Cash on Delivery. Home Delivery 4pm – raat 1am, charges WhatsApp par confirm honge. Questions? Tap Deeky, our assistant, or chat directly with the restaurant.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>""", 'index.html')
 
 menu_body = '''<section><div class="wrap"><h1 style="font-size:clamp(1.95rem,5vw,3rem)">The full <em>menu</em></h1><p class="lead">Burgers, pizza, wraps, wings, fries, pasta, sandwiches, meals and drinks — with prices from our menu.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu"><div id="searchEmpty" class="notice" hidden>Is naam se koi item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>'''

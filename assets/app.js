@@ -458,8 +458,8 @@ const ALIASES=[
  ["1 5 litre bottle","bottle-1-5-litre"],["1 5 litre drink","bottle-1-5-litre"],
  ["derh litre bottle","bottle-1-5-litre"],["1 litre bottle","bottle-1-litre"],
  ["ek litre bottle","bottle-1-litre"],["500ml bottle","bottle-500ml"],
- ["300ml bottle","bottle-300ml"],["aadha litre bottle","bottle-500ml"],
- ["cold drink","bottle-300ml",1],["coke","bottle-300ml",1],["cola","bottle-300ml",1],
+ ["300ml bottle","bottle-300ml"],["aadha litre bottle","bottle-500ml"],["half litre","bottle-500ml"],["half liter","bottle-500ml"],["aadha litre","bottle-500ml"],
+ ["cold drink","bottle-300ml",1],["coke","bottle-300ml",1],["sprite","bottle-300ml",1],["cola","bottle-300ml",1],
  ["soda","bottle-300ml",1],["drink","bottle-300ml",1],["bottle","bottle-300ml",1],
  /* short item names people actually type */
  ["zinger","zinger-burger"],["chapli extreme","chapli-extreme"],["fish","fish-burger"],
@@ -661,7 +661,7 @@ const FD_GENERIC={
  chicken:["crispy-fun","korean-wings","hot-wings","grilled-wings"]};
 const FD_CATWORD={pizza:"pizza",burger:"burgers",fries:"fries",pasta:"pasta",
  sandwich:"sandwiches",wings:"chicken",wrap:"wraps",pratha:"wraps",drink:"drinks",
- bottle:"drinks",cola:"drinks",coke:"drinks",soda:"drinks",combo:"meals",meal:"meals",
+ bottle:"drinks",cola:"drinks",coke:"drinks",sprite:"drinks",soda:"drinks",combo:"meals",meal:"meals",
  chicken:"chicken"};
 const FD_IGNORE=new Set(("add karo kar karna karun karain karein dein dena daal dal daalo dalo shamil cart "+
  "mein me please plz mujhe mujko mera meri mere hamara chahiye chahye chaiye want need get give put order "+
