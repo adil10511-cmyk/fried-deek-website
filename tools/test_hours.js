@@ -24,7 +24,7 @@ let a=answerRich("timings kya hain?").text;t("bot timings sahi",a.includes("11am
 a=answerRich("delivery kis time tak hoti hai?").text;t("bot delivery timing",a.includes("4pm"),a);
 a=answerRich("google reviews kitne hain?").text;t("bot reviews 4.0/248, fake nahi",a.includes("4.0")&&a.includes("248"),a);
 a=answerRich("directions bhejo, rasta kya hai?").text;t("bot directions maps",a.includes("google.com/maps/dir"),a);
-a=answerRich("delivery free hai?").text;t("bot delivery jawab + timing",a.includes("4pm")&&/free/i.test(a),a);
+a=answerRich("delivery free hai?").text;t("bot delivery jawab + timing, free waada nahi, charges confirm",a.includes("4pm")&&!/free hai|Free Home/i.test(a)&&/charges/.test(a),a);
 cart=[];a=answerRich("2 zinger add karo").text;t("order ab bhi exact, roka nahi",cart.length===1&&cart[0].qty===2,cart);
 t("home timings+status+google",F["index.html"].includes("data-open-status")&&F["index.html"].includes("248 Google reviews")&&F["index.html"].includes("4pm"));
 t("schema openingHours 11-01",F["index.html"].includes('"opens": "11:00"')||F["index.html"].includes('"opens":"11:00"')||F["index.html"].includes("11:00"));

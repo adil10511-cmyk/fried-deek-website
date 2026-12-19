@@ -103,8 +103,8 @@ t("message greets Fredez, groups both sections",
   mCafe.includes("2 x Zinger Burger")&&mCafe.includes("Total: Rs. 2,000"), mCafe);
 t("cafe message does NOT promise free delivery", !/Free Home Delivery/.test(mCafe));
 const foodOnly=[{id:"zinger-burger",v:0,qty:1}];
-t("food-only message keeps free delivery + COD",
-  /Free Home Delivery/.test(orderMessage(det,"restaurant",foodOnly))&&
+t("food-only message: home delivery, charges confirm, no free waada + COD",
+  orderMessage(det,"restaurant",foodOnly).includes("Home Delivery (4pm")&&!/Free/.test(orderMessage(det,"restaurant",foodOnly))&&/delivery charges/.test(orderMessage(det,"restaurant",foodOnly))&&
   /Cash on Delivery/.test(orderMessage(det,"restaurant",foodOnly)));
 /* selective removal + clear on a mixed cart */
 removeCartLines(["cafe-lotus-donut|0"]);
@@ -161,7 +161,7 @@ console.log("\\n== order type: Home Delivery / Pickup ==");
 const food=[{id:"zinger-burger",v:0,qty:1}];
 const mixed=[{id:"zinger-burger",v:0,qty:1},{id:"cafe-espresso",v:0,qty:1}];
 let md=orderMessage({name:"Adil",phone:"0300",orderType:"delivery",address:"House 1, Anarkali"},"restaurant",food);
-t("delivery: type+address+free+COD",md.includes("ORDER TYPE: HOME DELIVERY")&&md.includes("Address: House 1, Anarkali")&&/Free Home Delivery/.test(md)&&/Cash on Delivery/.test(md)&&!md.includes("Pickup time"),md);
+t("delivery: type+address+charges confirm (free nahi)+COD",md.includes("ORDER TYPE: HOME DELIVERY")&&md.includes("Address: House 1, Anarkali")&&!/Free/.test(md)&&/delivery charges/.test(md)&&/Cash on Delivery/.test(md)&&!md.includes("Pickup time"),md);
 let mp=orderMessage({name:"Adil",phone:"0300",orderType:"pickup",pickupTime:"8:30 PM",address:"SHOULD NOT APPEAR"},"restaurant",food);
 t("pickup: type+branch+time, NO home address, no COD",mp.includes("ORDER TYPE: PICKUP")&&mp.includes("45-Commercial Building, Mall Road, Near Anarkali, Lahore")&&mp.includes("Pickup time: 8:30 PM")&&!mp.includes("SHOULD NOT APPEAR")&&!mp.includes("Cash on Delivery")&&mp.includes("Cash at Pickup"),mp);
 t("pickup no time: asks WhatsApp confirm, no invented prep time",

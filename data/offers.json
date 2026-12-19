@@ -1,9 +1,10 @@
 {
  "_readme": "ALL banners/offers live in THIS file. Add a new discount: copy one offer block, change title/price/image, set active:true, run python3 tools/build.py, push. active:false or a past endDate hides it automatically. Dates are YYYY-MM-DD or null. itemId = a menu.json item id to add to cart with Order Now (variant = size index, 0 = first); or use link instead, e.g. menu.html#pizza.",
  "announcement": {
-  "active": true,
+  "active": false,
   "link": "menu.html",
-  "text": "Free Home Delivery · Mall Road, Lahore"
+  "text": "",
+  "_note": "Adil 2026-12-20: upar wala red Free Delivery banner remove. Delivery charges owner se pooch kar batayega -- tab tak free ka daawa nahi."
  },
  "offers": [
   {
@@ -22,7 +23,7 @@
    "variant": 0
   },
   {
-   "active": true,
+   "active": false,
    "badge": "FREE",
    "buttonText": "See the Menu",
    "endDate": null,

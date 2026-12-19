@@ -249,14 +249,14 @@ function orderMessage(details,destKey,lines){
  const body=(cafe.length&&food.length)
   ? ["\u2014 FREDEZ CAFE \u2014",...cafe.map(line),"","\u2014 FRIED DEEK \u2014",...food.map(line)]
   : lines.map(line);
- /* never promise cafe delivery/timings we do not know; restaurant free
-    home delivery is printed on its menu */
+ /* delivery charges confirm NAHI hain (Adil owner se pooch kar batayega,
+    2026-12-20) -- free delivery ka koi waada nahi, charges WhatsApp par */
  const pickup=details.orderType==="pickup";
  const fulfilment=pickup
   ? "Pickup from: "+PICKUP_ADDRESS+"\nPlease confirm when my order will be ready."
   : cafe.length
    ? "Please confirm delivery, any charges and timings."
-   : "Delivery: Free Home Delivery (as advertised \u2014 please confirm my area)";
+   : "Delivery: Home Delivery (4pm \u2013 1am) \u2014 please confirm my area and delivery charges";
  const payment=(pickup?"Payment: Cash at Pickup":"Payment: Cash on Delivery")+
   (cafe.length?" (please confirm)":"");
  return ["Assalam-o-Alaikum "+d.name+"! I want to place an order"+
@@ -427,7 +427,7 @@ function addToCartById(id,v=0,qty=1){const it=byId(id);
  const f=cart.find(c=>c.id===id&&c.v===v); f?f.qty=Math.min(50,f.qty+qty):cart.push({id,v,qty});
  save(); renderCart(); bounceCart(); if(window.__deekyCelebrate)window.__deekyCelebrate(); return it}
 const deliveryLine=()=>cart.some(c=>isCafeId(c.id))
- ? "Cafe items hain — delivery aur charges WhatsApp par confirm honge" : "Free Home Delivery";
+ ? "Cafe items hain — delivery aur charges WhatsApp par confirm honge" : "Home Delivery 4pm – 1am, charges WhatsApp par confirm";
 function cartSummary(){
  if(!cart.length)return R("Aapki cart abhi khaali hai. Main kuch suggest karun? Zinger Burger Rs. 390 se shuru karte hain.",
    [byId("zinger-burger"),byId("crown-crust")].filter(Boolean),CHIPS.home);
@@ -1614,9 +1614,9 @@ function answerRich(raw){
  if(/(direction|rasta|map|route|kaise aa|kese aa|pohanch)/.test(q))
   return R("Fried Deek \u2014 Branch No.1, 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nGoogle Maps directions: https://www.google.com/maps/dir/?api=1&destination=Fried+Deek+45-Commercial+Building+Mall+Road+Lahore\nWhatsApp: 0308-1112238 \u00b7 Call: 042-37244411",[],CHIPS.home);
  if(/(pick ?up|takeaway|take away|khud aa|aa kar le|collect)/.test(q))
-  return R("Ji haan, Pickup bhi hai. Restaurant 11am \u2013 raat 1am khula hai.\nCheckout par 'Pickup' chunein — address nahi likhna parega, bas naam, phone aur chahein to pickup time.\nPickup address: 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nOrder kab ready hoga, restaurant WhatsApp par confirm karega. Ghar mangwana ho to checkout par Home Delivery chunein, woh free hai.",[],CHIPS.cart);
+  return R("Ji haan, Pickup bhi hai. Restaurant 11am \u2013 raat 1am khula hai.\nCheckout par 'Pickup' chunein — address nahi likhna parega, bas naam, phone aur chahein to pickup time.\nPickup address: 45-Commercial Building, Mall Road, Near Anarkali, Lahore.\nOrder kab ready hoga, restaurant WhatsApp par confirm karega. Ghar mangwana ho to checkout par Home Delivery chunein (4pm \u2013 raat 1am), charges WhatsApp par confirm honge.",[],CHIPS.cart);
  if(/(delivery|deliver|ghar|charge|free hai)/.test(q)&&!/order kaise/.test(q))
-  return R("Dono options hain, checkout par aap khud chunein:\nHome Delivery (4pm \u2013 raat 1am) — restaurant ki free hai, bas apna address likhein aur area WhatsApp par confirm kar lein: 0308-1112238.\nPickup — address ki zaroorat nahi, 45-Commercial Building, Mall Road, Near Anarkali, Lahore se khud le lein. Ready hone ka time restaurant WhatsApp par confirm karega.",[],CHIPS.cart);
+  return R("Dono options hain, checkout par aap khud chunein:\nHome Delivery (4pm \u2013 raat 1am) — apna address likhein, charges aur area WhatsApp par confirm honge: 0308-1112238.\nPickup — address ki zaroorat nahi, 45-Commercial Building, Mall Road, Near Anarkali, Lahore se khud le lein. Ready hone ka time restaurant WhatsApp par confirm karega.",[],CHIPS.cart);
  if(/(phone|number|call|whatsapp|contact|rabta)/.test(q))
   return R("WhatsApp / Call: 0308-1112238\nLandline: 042-37244411\nNeeche green WhatsApp button se direct chat bhi ho sakti hai.",[],CHIPS.home);
  if(/(address|location|kahan|map|lahore)/.test(q))
@@ -1930,7 +1930,7 @@ function setOrderType(t){t=t==="pickup"?"pickup":"delivery";
    const on=b.dataset.orderToggle===t; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false")});
   const n=document.getElementById("orderToggleNote");
   if(n)n.textContent=t==="pickup"?"Pickup: 45-Commercial Building, Mall Road, Near Anarkali. Ready kab hoga, WhatsApp par confirm hoga."
-   :"Free Home Delivery — area WhatsApp par confirm kar lein.";
+   :"Home Delivery 4pm – raat 1am — charges aur area WhatsApp par confirm kar lein.";
   const radios=[...document.querySelectorAll('input[name="orderType"]')];
   if(radios.length){radios.forEach(r=>r.checked=r.value===t); syncOrderType()}}
  return t}

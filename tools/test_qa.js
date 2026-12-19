@@ -97,7 +97,7 @@ t("mixed cart summary: no free-delivery promise", !/Free Home Delivery/.test(r.t
 reset(); addToCartById("cafe-espresso",0); r=answerRich("zinger add karo");
 t("add with cafe in cart: no free promise", !/Free Home Delivery/.test(r.text), r.text);
 reset(); r=answerRich("zinger add karo");
-t("food-only still says free delivery", /Free Home Delivery/.test(r.text), r.text.slice(0,120));
+t("food-only: home delivery timing, free ka waada nahi", /Home Delivery 4pm/.test(r.text)&&!/Free/.test(r.text), r.text.slice(0,160));
 const mixed=[{id:"cafe-espresso",v:0,qty:1}];
 t("cafe pickup payment = Cash at Pickup (confirm)",
   /Cash at Pickup \\(please confirm\\)/.test(orderMessage({name:"Adil",phone:"0308-1112238",orderType:"pickup"},"cafe",mixed)));
