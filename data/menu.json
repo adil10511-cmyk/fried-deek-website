@@ -666,14 +666,14 @@
         {
           "id": "family-meal",
           "name": "Family Meal",
-          "desc": "4-Zinger Burger / 4-Pcs. Chicken, 1-Lrg. Fries / 1-Drink 1.5 Ltr. Menu par yahi likha hai — order se pehle WhatsApp par confirm kar lein.",
+          "desc": "4 Zinger Burger, 4 Pcs. Chicken, 1 Large Fries aur 1.5 Litre drink.",
           "variants": [
             [
               "Meal",
               2900
             ]
           ],
-          "image": "images/photos/family-meal.svg"
+          "image": "images/photos/v2-family-meal.svg"
         },
         {
           "id": "wow-meal",
