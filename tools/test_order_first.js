@@ -51,5 +51,6 @@ t("pickup mein area nahi, Mall Road hai",!msg.includes("Area: Mozang")&&msg.incl
 t("validate area",validateOrder({name:"Adil",phone:"0300-1234567",address:"House 1 Mozang",area:"Mozang"}).details.area==="Mozang");
 setOrderType("delivery");
 t("cart pill: count circle + View Cart + total",src.includes("cartPillCount")&&src.includes("<b>View Cart</b>")&&src.includes("cartPillTotal")&&!src.includes("Order karein \u2192"));
+t("pill ek hi: duplicate reference bug nahi",src.includes('querySelectorAll("#cartBar")')&&src.includes("reloadCart")&&src.includes("typeof fdCartBar"));
 console.log("\\n"+pass+" passed, "+fail+" failed");if(fail)process.exit(1);
 `);

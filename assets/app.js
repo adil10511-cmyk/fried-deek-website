@@ -28,6 +28,11 @@ let cart=[]; try{cart=sanitiseCart(JSON.parse(localStorage.getItem("fd_cart")||"
 try{localStorage.setItem("fd_cart",JSON.stringify(cart))}catch(e){}
 const save=()=>{localStorage.setItem("fd_cart",JSON.stringify(cart));renderCount()};
 function renderCount(){const n=cart.reduce((a,c)=>a+c.qty,0);document.querySelectorAll("[data-cart-count]").forEach(e=>e.textContent=n); if(typeof renderCartBar==="function")renderCartBar()}
+/* Dusre page/tab par cart clear ho aur customer back aaye (bfcache) to is
+   page ki purani cart atki reh jati thi -- localStorage se taza cart lo,
+   pill/badge/checkout sab foran sync. */
+function reloadCart(){try{cart=sanitiseCart(JSON.parse(localStorage.getItem("fd_cart")||"[]"))}catch(e){}
+ renderCount(); if(typeof renderCart==="function")renderCart()}
 function toast(t){let e=document.querySelector(".toast");if(!e){e=document.createElement("div");e.className="toast";document.body.append(e)}e.className="toast";e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1800)}
 /* selective removal (Adil: main khud select karun kya remove ho, kya nahi) */
 const cartKey=c=>c.id+"|"+c.v;
@@ -1735,13 +1740,13 @@ function initChat(){
    box.className="chatCards"; r.items.forEach(i=>box.append(itemCard(i))); log.append(box)}
   if(r.chips)setChips(r.chips); scroll()}
  let greeted=false;
- function openChat(){if(window.__deekyPositionPanel)window.__deekyPositionPanel();p.classList.add("open");if(window.__deekyChatState)window.__deekyChatState(true);document.getElementById("botFab")?.classList.add("seen");
+ function openChat(){if(window.__deekyPositionPanel)window.__deekyPositionPanel();p.classList.add("open");renderCartBar();if(window.__deekyChatState)window.__deekyChatState(true);document.getElementById("botFab")?.classList.add("seen");
   if(!greeted){greeted=true;
    botReply(R("Assalam-o-Alaikum! Main Deeky hoon, Fried Deek ka assistant.\nMenu, prices, budget ya recommendation — English ya Roman Urdu mein poochain. Aadha naam bhi chalega; photo dikha kar confirm karke cart mein add kar dunga.",
     [],CHIPS.home))}
   setTimeout(()=>document.getElementById("chatInput")?.focus(),220)}
- document.getElementById("botFab").onclick=()=>{if(window.__deekySuppressClick&&Date.now()<window.__deekySuppressClick)return;if(p.classList.contains("open")){p.classList.remove("open");if(window.__deekyChatState)window.__deekyChatState(false)}else openChat()};
- document.getElementById("chatClose").onclick=()=>{p.classList.remove("open");if(window.__deekyChatState)window.__deekyChatState(false)};
+ document.getElementById("botFab").onclick=()=>{if(window.__deekySuppressClick&&Date.now()<window.__deekySuppressClick)return;if(p.classList.contains("open")){p.classList.remove("open");renderCartBar();if(window.__deekyChatState)window.__deekyChatState(false)}else openChat()};
+ document.getElementById("chatClose").onclick=()=>{p.classList.remove("open");renderCartBar();if(window.__deekyChatState)window.__deekyChatState(false)};
  const clear=document.getElementById("chatClear");
  if(clear)clear.onclick=()=>{log.innerHTML="";CTX.lastItem=null;CTX.lastCat=null;CTX.fdShown=[];CTX.fdPending=null;CTX.fdChangePending=null;
   botReply(R("Chat clear ho gayi. Nayi shuruaat karte hain — aaj kya khana hai?",[],CHIPS.home))};
@@ -1774,7 +1779,8 @@ function fdClearOverlays(){
  document.getElementById("loader")?.classList.add("done");
  const v=document.getElementById("cafeVeil"); if(v){v.classList.remove("show");v.remove()}}
 addEventListener("pagehide",fdClearOverlays);
-addEventListener("pageshow",e=>{if(e.persisted){fdClearOverlays();renderCount()}});
+addEventListener("pageshow",e=>{if(e.persisted){fdClearOverlays();reloadCart()}});
+addEventListener("storage",e=>{if(!e||e.key==="fd_cart")reloadCart()});
 if("IntersectionObserver" in window&&!REDUCED){
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
  document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
@@ -1940,10 +1946,17 @@ function cartBarState(lines){lines=lines||cart;
  const n=lines.reduce((a,c)=>a+c.qty,0);
  const total=lines.reduce((a,c)=>{const i=byId(c.id);return i&&i.variants[c.v]?a+i.variants[c.v][1]*c.qty:a},0);
  return {n,total,show:n>0,label:n?(n+" item"+(n>1?"s":"")+" · "+rs(total)):""}}
-var fdCartBar=null;
+/* renderCount() init par pehle hi pill bana deta hai; yahan null likhne se
+   uska reference mit jata tha aur DUSRI pill ban jati thi -- purani wali
+   cart clear par bhi nazar aati rehti thi, refresh par hi jati thi. */
+var fdCartBar=typeof fdCartBar!=="undefined"?fdCartBar:null;
 function renderCartBar(){
  if(typeof document==="undefined"||!document.body||!document.querySelector("header"))return;
- if(document.body.dataset&&document.body.dataset.page==="checkout.html")return;
+ if(document.body.dataset&&document.body.dataset.page==="checkout.html"){document.body.classList.remove("hasCartBar");return}
+ /* ek hi pill, hamesha: mojooda mile to wohi, extra hon to hata do */
+ const bars=[...document.querySelectorAll("#cartBar")];
+ if(!fdCartBar||!fdCartBar.isConnected)fdCartBar=bars[0]||null;
+ bars.forEach(b=>{if(b!==fdCartBar)b.remove()});
  if(!fdCartBar){
   fdCartBar=document.createElement("a"); fdCartBar.id="cartBar";
   const cafe=document.body.dataset&&document.body.dataset.site==="cafe";
@@ -1954,10 +1967,17 @@ function renderCartBar(){
  fdCartBar.querySelector(".cartPillCount").textContent=st.n;
  fdCartBar.querySelector(".cartPillTotal").textContent=rs(st.total);
  fdCartBar.setAttribute("aria-label","View Cart, "+st.label);
- fdCartBar.classList.toggle("show",st.show);
- document.body.classList.toggle("hasCartBar",st.show)}
+ /* item sheet / area sheet / chatbot khula ho to pill chhup jati hai --
+    overlap nahi. Band karne par, cart mein items hon to, wapas aa jati hai. */
+ const show=st.show&&!fdOverlayOpen();
+ fdCartBar.classList.toggle("show",show);
+ document.body.classList.toggle("hasCartBar",show)}
+function fdOverlayOpen(){
+ if(typeof document==="undefined"||!document.body)return false;
+ return document.body.classList.contains("sheetOpen")
+  ||!!document.querySelector("#chatPanel.open,#cafePanel.open")}
 var fdSheet=null,fdSheetState=null;
-function closeSheet(){if(fdSheet){fdSheet.classList.remove("show");document.body.classList.remove("sheetOpen")}fdSheetState=null}
+function closeSheet(){if(fdSheet){fdSheet.classList.remove("show");document.body.classList.remove("sheetOpen")}fdSheetState=null;renderCartBar()}
 function openSheet(id,presetV){
  const it=byId(id); if(!it||typeof document==="undefined"||!document.querySelector("header"))return null;
  if(!fdSheet){
@@ -1986,7 +2006,7 @@ function openSheet(id,presetV){
  fdSheet.querySelector("h3").textContent=it.name;
  fdSheet.querySelector(".sheetDesc").textContent=it.desc||"";
  paintSheet();
- fdSheet.classList.add("show"); document.body.classList.add("sheetOpen");
+ fdSheet.classList.add("show"); document.body.classList.add("sheetOpen"); renderCartBar();
  return it}
 function paintSheet(){if(!fdSheet||!fdSheetState)return;
  const it=byId(fdSheetState.id); if(!it)return;
@@ -2047,7 +2067,7 @@ function saveAreaChoice(type,area){
  setOrderType(type); renderAreaChip(); return {type,area:savedArea()}}
 function skipArea(){try{localStorage.setItem("fd_area_asked","1")}catch(e){} renderAreaChip()}
 var fdAreaSheet=null,fdAreaType="delivery";
-function closeAreaSheet(){if(fdAreaSheet){fdAreaSheet.classList.remove("show");document.body.classList.remove("sheetOpen")}}
+function closeAreaSheet(){if(fdAreaSheet){fdAreaSheet.classList.remove("show");document.body.classList.remove("sheetOpen")}renderCartBar()}
 function renderAreaChip(){
  if(typeof document==="undefined"||!document.querySelector("header"))return;
  let chip=document.getElementById("areaChip");
@@ -2090,7 +2110,7 @@ function openAreaSheet(manual){
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&fdAreaSheet.classList.contains("show")){skipArea();closeAreaSheet()}})}
  fdAreaSheet.querySelector("#areaInput").value=savedArea();
  paintAreaSheet();
- fdAreaSheet.classList.add("show"); document.body.classList.add("sheetOpen")}
+ fdAreaSheet.classList.add("show"); document.body.classList.add("sheetOpen"); renderCartBar()}
 function paintAreaSheet(){if(!fdAreaSheet)return;
  fdAreaSheet.querySelectorAll("[data-area-type]").forEach(b=>b.classList.toggle("on",b.dataset.areaType===fdAreaType));
  fdAreaSheet.querySelector(".areaDelivery").hidden=fdAreaType!=="delivery";

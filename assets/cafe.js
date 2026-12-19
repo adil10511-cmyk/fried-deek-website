@@ -1197,15 +1197,15 @@ function initCafeChat(){
    log.append(box)}
   if(r.chips)setChips(r.chips);scroll()}
  let greeted=false;
- function openChat(){p.classList.add("open");fab.setAttribute("aria-expanded","true");
+ function openChat(){p.classList.add("open");renderCartBar();fab.setAttribute("aria-expanded","true");
   if(!greeted){greeted=true;
    botReply(CR("Assalam-o-Alaikum! Main Fredez Cafe ka assistant hoon.\nCoffee, iced lattes, matcha, shakes ya desserts — English ya Roman Urdu mein poochain. Pura naam yaad na ho to aadha bhi chalega ('cappu', 'spanis'), photo dikha kar pooch lunga. '3 items recommend karo' ke baad 'teenon add karo' bhi keh sakte hain — hot/iced kabhi khud se nahi chununga.",
     [],CCHIPS.home))}
   setTimeout(()=>document.getElementById("cafeChatInput")?.focus(),220)}
  fab.onclick=()=>p.classList.contains("open")
-  ? (p.classList.remove("open"),fab.setAttribute("aria-expanded","false")) : openChat();
+  ? (p.classList.remove("open"),renderCartBar(),fab.setAttribute("aria-expanded","false")) : openChat();
  document.getElementById("cafeChatClose").onclick=()=>{
-  p.classList.remove("open");fab.setAttribute("aria-expanded","false")};
+  p.classList.remove("open");renderCartBar();fab.setAttribute("aria-expanded","false")};
  const clear=document.getElementById("cafeChatClear");
  if(clear)clear.onclick=()=>{log.innerHTML="";
   botReply(CR("Chat clear ho gayi. Nayi cup se shuru karte hain?",[],CCHIPS.home))};
