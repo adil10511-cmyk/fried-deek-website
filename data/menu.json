@@ -75,14 +75,14 @@
         {
           "id": "jumbo-burger",
           "name": "Jumbo Burger",
-          "desc": "Bare bun mein chicken burger.",
+          "desc": "Patty burger hi hai, bas patty ka size bara — zinger jaisa crunch nahi.",
           "variants": [
             [
               "Burger",
               330
             ]
           ],
-          "image": "images/photos/burger-chicken.svg"
+          "image": "images/photos/v2-jumbo-burger.svg"
         },
         {
           "id": "feast-fillet",
@@ -111,14 +111,14 @@
         {
           "id": "gun-smoke-burger",
           "name": "Gun Smoke Burger",
-          "desc": "Smoky sauce wala loaded chicken burger.",
+          "desc": "2 chicken fillet, grill par cook karke bun mein.",
           "variants": [
             [
               "Burger",
               650
             ]
           ],
-          "image": "images/photos/burger-tower.svg"
+          "image": "images/photos/v2-gun-smoke-burger.svg"
         },
         {
           "id": "double-trouble-beef",
