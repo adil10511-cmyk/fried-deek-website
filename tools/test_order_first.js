@@ -29,7 +29,9 @@ t("sheet add exact qty, koi extra nahi",ids()==="crown-crust|0x1,zinger-burger|0
 cart=[];t("coming soon add refused",addToCartById("stuff-chicken",0,1)===null&&cart.length===0);
 const home=global.__home;
 const cafe=global.__cafe;
-t("home: ek offer strip, carousel nahi",/offerStrip/.test(home)&&!/promoCarousel/.test(home));
+t("home: Top 5 slider, 5 slides",/top5Frame/.test(home)&&(home.match(/top5Slide/g)||[]).length===5);
+t("slider: picks + asal prices",home.includes("Regular Rs. 1,750")&&home.includes("House picks · 5 / 5")&&!home.includes("Best Sellers"));
+t("slider: har slide sheet kholti hai",(home.match(/data-open-item=/g)||[]).length>=10);
 t("home: toggle + search + rail",/data-order-toggle="delivery"/.test(home)&&/data-order-toggle="pickup"/.test(home)&&/id="menuSearch"/.test(home)&&/catRail/.test(home));
 t("home: pura menu (64 cards)",(home.match(/data-item-id=/g)||[]).length===64,(home.match(/data-item-id=/g)||[]).length);
 t("home: Family Meal confirm note",/order se pehle WhatsApp par confirm/.test(home));

@@ -68,6 +68,32 @@ def offer_strip():
             f'<div class="offerStripText"><b>{E(o["title"].title())} · {E(o.get("badge",""))}</b>'
             f'<span>{E(o.get("subtitle",""))}</span></div>{btn}</div></div></section>')
 
+def top5_slider():
+    """Compact slider: menu se 5 House Picks (sales ka daawa nahi). Order-first
+    home wohi hai; ye purane single offer strip ki jagah hai, taake khana
+    neeche na jaye. Tap = item sheet. Dots/arrows/swipe, 8s auto, chhune par band."""
+    picks=['zinger-burger','crown-crust','family-meal','wow-meal','bihari-kabab-pratha']
+    items={i['id']:i for c in cats for i in c['items']}
+    slides=''
+    for n,pid in enumerate(picks):
+        i=items[pid]
+        price=' · '.join(f"{E(l)} Rs. {v:,}" if len(i['variants'])>1 else f"Rs. {v:,}" for l,v in i['variants'])
+        slides+=(f'<article class="promoSlide top5Slide" data-slide="{n}" data-open-item="{i["id"]}" '
+                 f'aria-hidden="{"false" if n==0 else "true"}" aria-label="{E(i["name"])} — {price}">'
+                 f'<div class="top5Text"><span class="top5Chip">House picks · {n+1} / 5</span>'
+                 f'<h2>{E(i["name"])}</h2><p>{E(i["desc"])}</p>'
+                 f'<div class="top5Row"><b>{price}</b>'
+                 f'<button class="btn top5Btn" data-open-item="{i["id"]}">Order karein</button></div></div>'
+                 f'<div class="top5Img"><img src="{i["image"]}" alt="{E(i["name"])} at Fried Deek" '
+                 f'{"fetchpriority=high" if n==0 else "loading=lazy"} width="800" height="600"></div></article>')
+    dots=''.join(f'<button class="promoDot{" active" if n==0 else ""}" data-goto="{n}" aria-label="Pick {n+1}: {E(items[pid]["name"])}"></button>' for n,pid in enumerate(picks))
+    return (f'<section class="top5" aria-label="Menu se 5 House Picks"><div class="wrap">'
+            f'<div class="promoFrame top5Frame" id="promoCarousel"><div class="promoTrack">{slides}</div>'
+            f'<button class="promoArrow prev" aria-label="Pichli pick">‹</button>'
+            f'<button class="promoArrow next" aria-label="Agli pick">›</button>'
+            f'<div class="promoDots">{dots}</div></div></div></section>')
+
+
 def card(i):
     """One menu card: image (webp -> illustrated fallback), name, description,
     size selector when there are variants, price, Add to Cart."""
@@ -224,7 +250,7 @@ cat_rail = ('<nav class="catRail" aria-label="Menu categories"><a href="#house-p
 page('index.html','Fried Deek Lahore | Burgers, Pizza & Free Home Delivery — Order Online',
  'Fried Deek Premium Quality Foods, Mall Road Lahore: Zinger and Tower burgers, Crown Crust pizza, Bihari Kabab Pratha, wings, pasta and free home delivery. Order on WhatsApp 0308-1112238.', f"""
 <h1 class="visuallyHidden">Fried Deek Lahore — Burgers, Pizza and Free Home Delivery</h1>
-{offer_strip()}
+{top5_slider()}
 <section class="orderFirst"><div class="wrap">
 <div class="orderControls">
 <div class="orderToggle" role="group" aria-label="Delivery ya Pickup">

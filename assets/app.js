@@ -1873,7 +1873,9 @@ function initPromo(){
  frame.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;swiping=true;paused=true});
  frame.addEventListener("pointerup",e=>{paused=false; if(!swiping)return; swiping=false;
   const dx=e.clientX-sx,dy=e.clientY-sy;
-  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4){go(dx<0?i+1:i-1);touched=true;stop()}});
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4){go(dx<0?i+1:i-1);touched=true;stop();frame.dataset.swiped=Date.now()}});
+ /* swipe ke baad wala click item sheet na khole */
+ frame.addEventListener("click",e=>{if(Date.now()-(+frame.dataset.swiped||0)<350){e.stopPropagation();e.preventDefault()}},true);
  frame.addEventListener("pointercancel",()=>{swiping=false;paused=false});
  document.addEventListener("visibilitychange",()=>document.hidden?stop():play());
  go(0); play();
