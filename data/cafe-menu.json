@@ -1,562 +1,562 @@
 {
- "cafe": {
-  "name": "FREDEZ CAFE",
-  "project": "A Project by Fried Deek",
-  "tagline": "A Little Coffee, A Lot of Happiness.",
-  "about": "At FREDEZ CAFE, we believe every cup tells a story and every sip creates a memory. Because at FREDEZ CAFE, it's not just about coffee — it's about the moments that stay with you.",
-  "backCover": "Good Coffee Better Moments",
-  "whatsapp": "923014112444",
-  "cellDisplay": "0301-4112444",
-  "restaurantWhatsApp": "923081112238",
-  "landline": "042-37244411",
-  "address": "45-Commercial Building, Mall Road, Near Anarkali, Lahore",
-  "timings": null,
-  "instagram": "https://www.instagram.com/fredezcafe"
- },
- "note": "EDIT ME: Fredez Cafe names, prices (variants [label, price]), descriptions, image paths. printedName = name exactly as printed on the cafe menu. Hot and iced lattes are separate items on purpose. Then run: python3 tools/build.py",
- "categories": [
-  {
-   "id": "hot-coffee",
-   "name": "Hot Coffee",
-   "items": [
-    {
-     "id": "cafe-espresso",
-     "name": "Espresso",
-     "printedName": "Espresso",
-     "desc": "Chota strong coffee shot.",
-     "variants": [
-      [
-       "Regular",
-       320
-      ]
-     ],
-     "image": "images/cafe/espresso.svg"
-    },
-    {
-     "id": "cafe-americano",
-     "name": "Americano",
-     "printedName": "Americano",
-     "desc": "Black coffee, doodh ke baghair.",
-     "variants": [
-      [
-       "Regular",
-       360
-      ]
-     ],
-     "image": "images/cafe/iced-americano.svg"
-    },
-    {
-     "id": "cafe-cappacino",
-     "name": "Cappacino",
-     "printedName": "Cappacino",
-     "desc": "Espresso, garam doodh aur foam.",
-     "variants": [
-      [
-       "Regular",
-       540
-      ]
-     ],
-     "image": "images/cafe/latte-art.svg"
-    },
-    {
-     "id": "cafe-cafe-latte",
-     "name": "Cafe Latte",
-     "printedName": "Cafe Latte",
-     "desc": "Espresso aur garam doodh.",
-     "variants": [
-      [
-       "Regular",
-       490
-      ]
-     ],
-     "image": "images/cafe/specialty-latte.svg"
-    }
-   ]
+  "cafe": {
+    "name": "FREDEZ CAFE",
+    "project": "A Project by Fried Deek",
+    "tagline": "A Little Coffee, A Lot of Happiness.",
+    "about": "At FREDEZ CAFE, we believe every cup tells a story and every sip creates a memory. Because at FREDEZ CAFE, it's not just about coffee — it's about the moments that stay with you.",
+    "backCover": "Good Coffee Better Moments",
+    "whatsapp": "923014112444",
+    "cellDisplay": "0301-4112444",
+    "restaurantWhatsApp": "923081112238",
+    "landline": "042-37244411",
+    "address": "45-Commercial Building, Mall Road, Near Anarkali, Lahore",
+    "timings": null,
+    "instagram": "https://www.instagram.com/fredezcafe"
   },
-  {
-   "id": "specialty-lattes",
-   "name": "Specialty Lattes",
-   "items": [
+  "note": "EDIT ME: Fredez Cafe names, prices (variants [label, price]), descriptions, image paths. printedName = name exactly as printed on the cafe menu. Hot and iced lattes are separate items on purpose. Then run: python3 tools/build.py",
+  "categories": [
     {
-     "id": "cafe-vanilla-latte-hot",
-     "name": "Vanilla Latte (Hot)",
-     "printedName": "Vanilla Latte",
-     "desc": "Vanilla flavour wali garam latte.",
-     "variants": [
-      [
-       "Regular",
-       620
+      "id": "hot-coffee",
+      "name": "Hot Coffee",
+      "items": [
+        {
+          "id": "cafe-espresso",
+          "name": "Espresso",
+          "printedName": "Espresso",
+          "desc": "Chota strong coffee shot.",
+          "variants": [
+            [
+              "Regular",
+              320
+            ]
+          ],
+          "image": "images/cafe/v2-espresso.svg"
+        },
+        {
+          "id": "cafe-americano",
+          "name": "Americano",
+          "printedName": "Americano",
+          "desc": "Black coffee, doodh ke baghair.",
+          "variants": [
+            [
+              "Regular",
+              360
+            ]
+          ],
+          "image": "images/cafe/v2-americano.svg"
+        },
+        {
+          "id": "cafe-cappacino",
+          "name": "Cappacino",
+          "printedName": "Cappacino",
+          "desc": "Espresso, garam doodh aur foam.",
+          "variants": [
+            [
+              "Regular",
+              540
+            ]
+          ],
+          "image": "images/cafe/v2-cappacino.svg"
+        },
+        {
+          "id": "cafe-cafe-latte",
+          "name": "Cafe Latte",
+          "printedName": "Cafe Latte",
+          "desc": "Espresso aur garam doodh.",
+          "variants": [
+            [
+              "Regular",
+              490
+            ]
+          ],
+          "image": "images/cafe/v2-cafe-latte.svg"
+        }
       ]
-     ],
-     "image": "images/cafe/specialty-latte.svg"
     },
     {
-     "id": "cafe-hazelnut-latte-hot",
-     "name": "Hazelnut Latte (Hot)",
-     "printedName": "Hazelnut Latte",
-     "desc": "Hazelnut flavour wali garam latte.",
-     "variants": [
-      [
-       "Regular",
-       620
+      "id": "specialty-lattes",
+      "name": "Specialty Lattes",
+      "items": [
+        {
+          "id": "cafe-vanilla-latte-hot",
+          "name": "Vanilla Latte (Hot)",
+          "printedName": "Vanilla Latte",
+          "desc": "Vanilla flavour wali garam latte.",
+          "variants": [
+            [
+              "Regular",
+              620
+            ]
+          ],
+          "image": "images/cafe/v2-vanilla-latte-hot.svg"
+        },
+        {
+          "id": "cafe-hazelnut-latte-hot",
+          "name": "Hazelnut Latte (Hot)",
+          "printedName": "Hazelnut Latte",
+          "desc": "Hazelnut flavour wali garam latte.",
+          "variants": [
+            [
+              "Regular",
+              620
+            ]
+          ],
+          "image": "images/cafe/v2-hazelnut-latte-hot.svg"
+        },
+        {
+          "id": "cafe-pistachio-latte-hot",
+          "name": "Pistachio Latte (Hot)",
+          "printedName": "Pistachio Latte",
+          "desc": "Pistachio flavour wali garam latte.",
+          "variants": [
+            [
+              "Regular",
+              710
+            ]
+          ],
+          "image": "images/cafe/v2-pistachio-latte-hot.svg"
+        },
+        {
+          "id": "cafe-spanish-latte-hot",
+          "name": "Spanish Latte (Hot)",
+          "printedName": "Spanish Latte",
+          "desc": "Meethi aur creamy garam latte.",
+          "variants": [
+            [
+              "Regular",
+              860
+            ]
+          ],
+          "image": "images/cafe/v2-spanish-latte-hot.svg"
+        },
+        {
+          "id": "cafe-toffee-latte-hot",
+          "name": "Toffee Latte (Hot)",
+          "printedName": "Toffee Latte",
+          "desc": "Toffee flavour wali garam latte.",
+          "variants": [
+            [
+              "Regular",
+              610
+            ]
+          ],
+          "image": "images/cafe/v2-toffee-latte-hot.svg"
+        }
       ]
-     ],
-     "image": "images/cafe/latte-art.svg"
     },
     {
-     "id": "cafe-pistachio-latte-hot",
-     "name": "Pistachio Latte (Hot)",
-     "printedName": "Pistachio Latte",
-     "desc": "Pistachio flavour wali garam latte.",
-     "variants": [
-      [
-       "Regular",
-       710
+      "id": "iced-latte",
+      "name": "Iced Latte",
+      "items": [
+        {
+          "id": "cafe-iced-americano",
+          "name": "Iced Americano",
+          "printedName": "Iced Americano",
+          "desc": "Baraf par black coffee.",
+          "variants": [
+            [
+              "Regular",
+              440
+            ]
+          ],
+          "image": "images/cafe/v2-iced-americano.svg"
+        },
+        {
+          "id": "cafe-iced-latte",
+          "name": "Iced Latte",
+          "printedName": "Iced Latte",
+          "desc": "Espresso, thanda doodh aur baraf.",
+          "variants": [
+            [
+              "Regular",
+              620
+            ]
+          ],
+          "image": "images/cafe/v2-iced-latte.svg"
+        },
+        {
+          "id": "cafe-hazelnut-latte-iced",
+          "name": "Iced Hazelnut Latte",
+          "printedName": "Hazelnut Latte",
+          "desc": "Hazelnut iced latte, Medium ya Large.",
+          "variants": [
+            [
+              "Medium",
+              660
+            ],
+            [
+              "Large",
+              780
+            ]
+          ],
+          "image": "images/cafe/v2-hazelnut-latte-iced.svg"
+        },
+        {
+          "id": "cafe-vanilla-latte-iced",
+          "name": "Iced Vanilla Latte",
+          "printedName": "Vanilla Latte",
+          "desc": "Vanilla iced latte, Medium ya Large.",
+          "variants": [
+            [
+              "Medium",
+              660
+            ],
+            [
+              "Large",
+              780
+            ]
+          ],
+          "image": "images/cafe/v2-vanilla-latte-iced.svg"
+        },
+        {
+          "id": "cafe-spanish-latte-iced",
+          "name": "Iced Spanish Latte",
+          "printedName": "Spanish Latte",
+          "desc": "Meethi creamy iced latte, Medium ya Large.",
+          "variants": [
+            [
+              "Medium",
+              800
+            ],
+            [
+              "Large",
+              900
+            ]
+          ],
+          "image": "images/cafe/v2-spanish-latte-iced.svg"
+        },
+        {
+          "id": "cafe-toffee-latte-iced",
+          "name": "Iced Toffee Latte",
+          "printedName": "Toffee Latte",
+          "desc": "Toffee iced latte, Medium ya Large.",
+          "variants": [
+            [
+              "Medium",
+              580
+            ],
+            [
+              "Large",
+              690
+            ]
+          ],
+          "image": "images/cafe/v2-toffee-latte-iced.svg"
+        },
+        {
+          "id": "cafe-pistachio-latte-iced",
+          "name": "Iced Pistachio Latte",
+          "printedName": "Pistachio Latte",
+          "desc": "Pistachio iced latte, Medium ya Large.",
+          "variants": [
+            [
+              "Medium",
+              760
+            ],
+            [
+              "Large",
+              860
+            ]
+          ],
+          "image": "images/cafe/v2-pistachio-latte-iced.svg"
+        }
       ]
-     ],
-     "image": "images/cafe/specialty-latte.svg"
     },
     {
-     "id": "cafe-spanish-latte-hot",
-     "name": "Spanish Latte (Hot)",
-     "printedName": "Spanish Latte",
-     "desc": "Meethi aur creamy garam latte.",
-     "variants": [
-      [
-       "Regular",
-       860
+      "id": "shakes",
+      "name": "Shakes",
+      "items": [
+        {
+          "id": "cafe-pistachio-blast",
+          "name": "Pistachio Blast",
+          "printedName": "Pistachio Blast",
+          "desc": "Pistachio milkshake.",
+          "variants": [
+            [
+              "Regular",
+              820
+            ]
+          ],
+          "image": "images/cafe/v2-pistachio-blast.svg"
+        },
+        {
+          "id": "cafe-lotus-biscoff-shake",
+          "name": "Lotus Biscoff Shake",
+          "printedName": "Lotus Biscoff",
+          "desc": "Lotus biscuit milkshake.",
+          "variants": [
+            [
+              "Regular",
+              620
+            ]
+          ],
+          "image": "images/cafe/v2-lotus-biscoff-shake.svg"
+        },
+        {
+          "id": "cafe-red-velvet-shake",
+          "name": "Red Velvet Shake",
+          "printedName": "Red Velvet",
+          "desc": "Red velvet milkshake.",
+          "variants": [
+            [
+              "Regular",
+              750
+            ]
+          ],
+          "image": "images/cafe/v2-red-velvet-shake.svg"
+        },
+        {
+          "id": "cafe-oreo-nutella-shake",
+          "name": "OREO Nutella Shake",
+          "printedName": "OREO Nutella",
+          "desc": "OREO aur Nutella milkshake.",
+          "variants": [
+            [
+              "Regular",
+              570
+            ]
+          ],
+          "image": "images/cafe/v2-oreo-nutella-shake.svg"
+        },
+        {
+          "id": "cafe-cloud-berry-shake",
+          "name": "Cloud Berry Shake",
+          "printedName": "Cloud Berry",
+          "desc": "Berry milkshake.",
+          "variants": [
+            [
+              "Regular",
+              720
+            ]
+          ],
+          "image": "images/cafe/v2-cloud-berry-shake.svg"
+        }
       ]
-     ],
-     "image": "images/cafe/latte-art.svg"
     },
     {
-     "id": "cafe-toffee-latte-hot",
-     "name": "Toffee Latte (Hot)",
-     "printedName": "Toffee Latte",
-     "desc": "Toffee flavour wali garam latte.",
-     "variants": [
-      [
-       "Regular",
-       610
+      "id": "mojito",
+      "name": "Mojito",
+      "items": [
+        {
+          "id": "cafe-passion-fruit-mojito",
+          "name": "Passion Fruit Mojito",
+          "printedName": "Passion Fruit",
+          "desc": "Passion fruit mojito, baraf ke saath.",
+          "variants": [
+            [
+              "Regular",
+              430
+            ]
+          ],
+          "image": "images/cafe/v2-passion-fruit-mojito.svg"
+        },
+        {
+          "id": "cafe-strawberry-mojito",
+          "name": "Strawberry Mojito",
+          "printedName": "Strawberry",
+          "desc": "Strawberry mojito, baraf ke saath.",
+          "variants": [
+            [
+              "Regular",
+              610
+            ]
+          ],
+          "image": "images/cafe/v2-strawberry-mojito.svg"
+        },
+        {
+          "id": "cafe-blue-berry-mojito",
+          "name": "Blue Berry Mojito",
+          "printedName": "Blue Berry",
+          "desc": "Blue berry mojito, baraf ke saath.",
+          "variants": [
+            [
+              "Regular",
+              610
+            ]
+          ],
+          "image": "images/cafe/v2-blue-berry-mojito.svg"
+        },
+        {
+          "id": "cafe-peach-mojito",
+          "name": "Peach Mojito",
+          "printedName": "Peach",
+          "desc": "Peach mojito, baraf ke saath.",
+          "variants": [
+            [
+              "Regular",
+              610
+            ]
+          ],
+          "image": "images/cafe/v2-peach-mojito.svg"
+        }
       ]
-     ],
-     "image": "images/cafe/specialty-latte.svg"
+    },
+    {
+      "id": "ice-tea-matcha",
+      "name": "Ice Tea & Matcha",
+      "items": [
+        {
+          "id": "cafe-peach-iced-tea",
+          "name": "Peach Iced Tea",
+          "printedName": "Peach Iced Tea",
+          "desc": "Thandi peach tea.",
+          "variants": [
+            [
+              "Regular",
+              450
+            ]
+          ],
+          "image": "images/cafe/v2-peach-iced-tea.svg"
+        },
+        {
+          "id": "cafe-lychee-iced-tea",
+          "name": "Lychee Iced Tea",
+          "printedName": "Lychee Iced Tea",
+          "desc": "Thandi lychee tea.",
+          "variants": [
+            [
+              "Regular",
+              450
+            ]
+          ],
+          "image": "images/cafe/v2-lychee-iced-tea.svg"
+        },
+        {
+          "id": "cafe-ice-matcha",
+          "name": "Ice Matcha",
+          "printedName": "Ice Matcha",
+          "desc": "Baraf par matcha.",
+          "variants": [
+            [
+              "Regular",
+              960
+            ]
+          ],
+          "image": "images/cafe/v2-ice-matcha.svg"
+        },
+        {
+          "id": "cafe-matcha",
+          "name": "Matcha",
+          "printedName": "Matcha",
+          "desc": "Garam matcha.",
+          "variants": [
+            [
+              "Regular",
+              910
+            ]
+          ],
+          "image": "images/cafe/v2-matcha.svg"
+        },
+        {
+          "id": "cafe-matcha-frappe",
+          "name": "Matcha Frappe",
+          "printedName": "Matcha Frappe",
+          "desc": "Blended thanda matcha frappe.",
+          "variants": [
+            [
+              "Regular",
+              1040
+            ]
+          ],
+          "image": "images/cafe/v2-matcha-frappe.svg"
+        }
+      ]
+    },
+    {
+      "id": "pastry-desserts",
+      "name": "Pastry & Desserts",
+      "items": [
+        {
+          "id": "cafe-sprinkle-donut",
+          "name": "Sprinkle Donut",
+          "printedName": "Sprinkle Donut",
+          "desc": "Glazed donut, sprinkles ke saath.",
+          "variants": [
+            [
+              "Regular",
+              210
+            ]
+          ],
+          "image": "images/cafe/v2-sprinkle-donut.svg"
+        },
+        {
+          "id": "cafe-lotus-donut",
+          "name": "Lotus Donut",
+          "printedName": "Lotus Donut",
+          "desc": "Lotus topping wala donut.",
+          "variants": [
+            [
+              "Regular",
+              320
+            ]
+          ],
+          "image": "images/cafe/v2-lotus-donut.svg"
+        },
+        {
+          "id": "cafe-chocolate-eclair",
+          "name": "Chocolate Éclair",
+          "printedName": "Chocolate Éclair",
+          "desc": "Cream bhari eclair, chocolate upar.",
+          "variants": [
+            [
+              "Regular",
+              360
+            ]
+          ],
+          "image": "images/cafe/v2-chocolate-eclair.svg"
+        },
+        {
+          "id": "cafe-large-lotus-eclair",
+          "name": "Large Lotus Éclair",
+          "printedName": "Large Lotus Éclair",
+          "desc": "Bari eclair, Lotus topping.",
+          "variants": [
+            [
+              "Regular",
+              390
+            ]
+          ],
+          "image": "images/cafe/v2-large-lotus-eclair.svg"
+        },
+        {
+          "id": "cafe-nut-coated-brownie",
+          "name": "Nut Coated Brownie",
+          "printedName": "Nut Coated Brownie",
+          "desc": "Chocolate brownie, nuts ke saath.",
+          "variants": [
+            [
+              "Regular",
+              160
+            ]
+          ],
+          "image": "images/cafe/v2-nut-coated-brownie.svg"
+        },
+        {
+          "id": "cafe-fudge-brownie",
+          "name": "Fudge Brownie",
+          "printedName": "Fudge Brownie",
+          "desc": "Fudge brownie.",
+          "variants": [
+            [
+              "Regular",
+              260
+            ]
+          ],
+          "image": "images/cafe/v2-fudge-brownie.svg"
+        },
+        {
+          "id": "cafe-ny-cheese-cake",
+          "name": "NY Cheese Cake",
+          "printedName": "NY Cheese Cake",
+          "desc": "Baked cheese cake, ek slice.",
+          "variants": [
+            [
+              "Regular",
+              540
+            ]
+          ],
+          "image": "images/cafe/v2-ny-cheese-cake.svg"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "iced-latte",
-   "name": "Iced Latte",
-   "items": [
-    {
-     "id": "cafe-iced-americano",
-     "name": "Iced Americano",
-     "printedName": "Iced Americano",
-     "desc": "Baraf par black coffee.",
-     "variants": [
-      [
-       "Regular",
-       440
-      ]
-     ],
-     "image": "images/cafe/iced-americano.svg"
-    },
-    {
-     "id": "cafe-iced-latte",
-     "name": "Iced Latte",
-     "printedName": "Iced Latte",
-     "desc": "Espresso, thanda doodh aur baraf.",
-     "variants": [
-      [
-       "Regular",
-       620
-      ]
-     ],
-     "image": "images/cafe/iced-latte.svg"
-    },
-    {
-     "id": "cafe-hazelnut-latte-iced",
-     "name": "Iced Hazelnut Latte",
-     "printedName": "Hazelnut Latte",
-     "desc": "Hazelnut iced latte, Medium ya Large.",
-     "variants": [
-      [
-       "Medium",
-       660
-      ],
-      [
-       "Large",
-       780
-      ]
-     ],
-     "image": "images/cafe/iced-latte-caramel.svg"
-    },
-    {
-     "id": "cafe-vanilla-latte-iced",
-     "name": "Iced Vanilla Latte",
-     "printedName": "Vanilla Latte",
-     "desc": "Vanilla iced latte, Medium ya Large.",
-     "variants": [
-      [
-       "Medium",
-       660
-      ],
-      [
-       "Large",
-       780
-      ]
-     ],
-     "image": "images/cafe/iced-latte.svg"
-    },
-    {
-     "id": "cafe-spanish-latte-iced",
-     "name": "Iced Spanish Latte",
-     "printedName": "Spanish Latte",
-     "desc": "Meethi creamy iced latte, Medium ya Large.",
-     "variants": [
-      [
-       "Medium",
-       800
-      ],
-      [
-       "Large",
-       900
-      ]
-     ],
-     "image": "images/cafe/iced-latte-caramel.svg"
-    },
-    {
-     "id": "cafe-toffee-latte-iced",
-     "name": "Iced Toffee Latte",
-     "printedName": "Toffee Latte",
-     "desc": "Toffee iced latte, Medium ya Large.",
-     "variants": [
-      [
-       "Medium",
-       580
-      ],
-      [
-       "Large",
-       690
-      ]
-     ],
-     "image": "images/cafe/iced-latte.svg"
-    },
-    {
-     "id": "cafe-pistachio-latte-iced",
-     "name": "Iced Pistachio Latte",
-     "printedName": "Pistachio Latte",
-     "desc": "Pistachio iced latte, Medium ya Large.",
-     "variants": [
-      [
-       "Medium",
-       760
-      ],
-      [
-       "Large",
-       860
-      ]
-     ],
-     "image": "images/cafe/iced-latte-caramel.svg"
-    }
-   ]
-  },
-  {
-   "id": "shakes",
-   "name": "Shakes",
-   "items": [
-    {
-     "id": "cafe-pistachio-blast",
-     "name": "Pistachio Blast",
-     "printedName": "Pistachio Blast",
-     "desc": "Pistachio milkshake.",
-     "variants": [
-      [
-       "Regular",
-       820
-      ]
-     ],
-     "image": "images/cafe/shake.svg"
-    },
-    {
-     "id": "cafe-lotus-biscoff-shake",
-     "name": "Lotus Biscoff Shake",
-     "printedName": "Lotus Biscoff",
-     "desc": "Lotus biscuit milkshake.",
-     "variants": [
-      [
-       "Regular",
-       620
-      ]
-     ],
-     "image": "images/cafe/shake.svg"
-    },
-    {
-     "id": "cafe-red-velvet-shake",
-     "name": "Red Velvet Shake",
-     "printedName": "Red Velvet",
-     "desc": "Red velvet milkshake.",
-     "variants": [
-      [
-       "Regular",
-       750
-      ]
-     ],
-     "image": "images/cafe/berry-shake.svg"
-    },
-    {
-     "id": "cafe-oreo-nutella-shake",
-     "name": "OREO Nutella Shake",
-     "printedName": "OREO Nutella",
-     "desc": "OREO aur Nutella milkshake.",
-     "variants": [
-      [
-       "Regular",
-       570
-      ]
-     ],
-     "image": "images/cafe/shake.svg"
-    },
-    {
-     "id": "cafe-cloud-berry-shake",
-     "name": "Cloud Berry Shake",
-     "printedName": "Cloud Berry",
-     "desc": "Berry milkshake.",
-     "variants": [
-      [
-       "Regular",
-       720
-      ]
-     ],
-     "image": "images/cafe/berry-shake.svg"
-    }
-   ]
-  },
-  {
-   "id": "mojito",
-   "name": "Mojito",
-   "items": [
-    {
-     "id": "cafe-passion-fruit-mojito",
-     "name": "Passion Fruit Mojito",
-     "printedName": "Passion Fruit",
-     "desc": "Passion fruit mojito, baraf ke saath.",
-     "variants": [
-      [
-       "Regular",
-       430
-      ]
-     ],
-     "image": "images/cafe/mojito.svg"
-    },
-    {
-     "id": "cafe-strawberry-mojito",
-     "name": "Strawberry Mojito",
-     "printedName": "Strawberry",
-     "desc": "Strawberry mojito, baraf ke saath.",
-     "variants": [
-      [
-       "Regular",
-       610
-      ]
-     ],
-     "image": "images/cafe/mojito.svg"
-    },
-    {
-     "id": "cafe-blue-berry-mojito",
-     "name": "Blue Berry Mojito",
-     "printedName": "Blue Berry",
-     "desc": "Blue berry mojito, baraf ke saath.",
-     "variants": [
-      [
-       "Regular",
-       610
-      ]
-     ],
-     "image": "images/cafe/mojito.svg"
-    },
-    {
-     "id": "cafe-peach-mojito",
-     "name": "Peach Mojito",
-     "printedName": "Peach",
-     "desc": "Peach mojito, baraf ke saath.",
-     "variants": [
-      [
-       "Regular",
-       610
-      ]
-     ],
-     "image": "images/cafe/mojito.svg"
-    }
-   ]
-  },
-  {
-   "id": "ice-tea-matcha",
-   "name": "Ice Tea & Matcha",
-   "items": [
-    {
-     "id": "cafe-peach-iced-tea",
-     "name": "Peach Iced Tea",
-     "printedName": "Peach Iced Tea",
-     "desc": "Thandi peach tea.",
-     "variants": [
-      [
-       "Regular",
-       450
-      ]
-     ],
-     "image": "images/cafe/iced-tea.svg"
-    },
-    {
-     "id": "cafe-lychee-iced-tea",
-     "name": "Lychee Iced Tea",
-     "printedName": "Lychee Iced Tea",
-     "desc": "Thandi lychee tea.",
-     "variants": [
-      [
-       "Regular",
-       450
-      ]
-     ],
-     "image": "images/cafe/iced-tea.svg"
-    },
-    {
-     "id": "cafe-ice-matcha",
-     "name": "Ice Matcha",
-     "printedName": "Ice Matcha",
-     "desc": "Baraf par matcha.",
-     "variants": [
-      [
-       "Regular",
-       960
-      ]
-     ],
-     "image": "images/cafe/matcha.svg"
-    },
-    {
-     "id": "cafe-matcha",
-     "name": "Matcha",
-     "printedName": "Matcha",
-     "desc": "Garam matcha.",
-     "variants": [
-      [
-       "Regular",
-       910
-      ]
-     ],
-     "image": "images/cafe/matcha.svg"
-    },
-    {
-     "id": "cafe-matcha-frappe",
-     "name": "Matcha Frappe",
-     "printedName": "Matcha Frappe",
-     "desc": "Blended thanda matcha frappe.",
-     "variants": [
-      [
-       "Regular",
-       1040
-      ]
-     ],
-     "image": "images/cafe/matcha.svg"
-    }
-   ]
-  },
-  {
-   "id": "pastry-desserts",
-   "name": "Pastry & Desserts",
-   "items": [
-    {
-     "id": "cafe-sprinkle-donut",
-     "name": "Sprinkle Donut",
-     "printedName": "Sprinkle Donut",
-     "desc": "Glazed donut, sprinkles ke saath.",
-     "variants": [
-      [
-       "Regular",
-       210
-      ]
-     ],
-     "image": "images/cafe/donut.svg"
-    },
-    {
-     "id": "cafe-lotus-donut",
-     "name": "Lotus Donut",
-     "printedName": "Lotus Donut",
-     "desc": "Lotus topping wala donut.",
-     "variants": [
-      [
-       "Regular",
-       320
-      ]
-     ],
-     "image": "images/cafe/donut.svg"
-    },
-    {
-     "id": "cafe-chocolate-eclair",
-     "name": "Chocolate Éclair",
-     "printedName": "Chocolate Éclair",
-     "desc": "Cream bhari eclair, chocolate upar.",
-     "variants": [
-      [
-       "Regular",
-       360
-      ]
-     ],
-     "image": "images/cafe/eclair.svg"
-    },
-    {
-     "id": "cafe-large-lotus-eclair",
-     "name": "Large Lotus Éclair",
-     "printedName": "Large Lotus Éclair",
-     "desc": "Bari eclair, Lotus topping.",
-     "variants": [
-      [
-       "Regular",
-       390
-      ]
-     ],
-     "image": "images/cafe/eclair.svg"
-    },
-    {
-     "id": "cafe-nut-coated-brownie",
-     "name": "Nut Coated Brownie",
-     "printedName": "Nut Coated Brownie",
-     "desc": "Chocolate brownie, nuts ke saath.",
-     "variants": [
-      [
-       "Regular",
-       160
-      ]
-     ],
-     "image": "images/cafe/brownie.svg"
-    },
-    {
-     "id": "cafe-fudge-brownie",
-     "name": "Fudge Brownie",
-     "printedName": "Fudge Brownie",
-     "desc": "Fudge brownie.",
-     "variants": [
-      [
-       "Regular",
-       260
-      ]
-     ],
-     "image": "images/cafe/brownie.svg"
-    },
-    {
-     "id": "cafe-ny-cheese-cake",
-     "name": "NY Cheese Cake",
-     "printedName": "NY Cheese Cake",
-     "desc": "Baked cheese cake, ek slice.",
-     "variants": [
-      [
-       "Regular",
-       540
-      ]
-     ],
-     "image": "images/cafe/cheesecake.svg"
-    }
-   ]
-  }
- ]
+  ]
 }
