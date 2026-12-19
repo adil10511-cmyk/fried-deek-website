@@ -32,8 +32,8 @@ t("reviews asal link, fake text nahi",F["reviews.html"].includes("248")&&F["revi
 t("contact timings+directions",F["contact.html"].includes("11am")&&F["contact.html"].includes("maps/dir"));
 t("checkout status, order button wohi",F["checkout.html"].includes("data-open-status")&&F["checkout.html"].includes("Order on WhatsApp"));
 t("cafe par restaurant timings NAHI",!F["cafe.html"].includes("data-open-status")&&!F["cafe.html"].includes("Home Delivery <b>4pm"));
-t("slider MEG jaisa size desktop 460 edge-to-edge",F["assets/style.css"].includes("min-height:460px;cursor:pointer")&&F["assets/style.css"].includes("max-width:1380px"));
-t("slider mobile bari photo 232",F["assets/style.css"].includes(".top5Img img{height:232px}"));
+t("slider MEG same size laptop: poori chaudai, 36.5vw ratio",F["assets/style.css"].includes("height:clamp(400px,36.5vw,720px)")&&F["assets/style.css"].includes(".top5 .wrap{max-width:none;padding:0 16px}"));
+t("slider mobile compact 206",F["assets/style.css"].includes(".top5Frame .top5Slide{height:206px}"));
 t("cards wohi 2/row mobile",F["assets/style.css"].includes("grid-template-columns:repeat(2,1fr);gap:12px"));
 console.log("\\n"+pass+" passed, "+fail+" failed");if(fail)process.exit(1);
 `);
