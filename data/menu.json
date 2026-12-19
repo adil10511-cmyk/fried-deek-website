@@ -473,14 +473,14 @@
         {
           "id": "crispy-fun",
           "name": "Crispy Fun",
-          "desc": "3-Pcs. Chicken, 1-Drink 300ml.",
+          "desc": "3 pieces crispy chicken — leg, chest aur thigh. 1 Drink 300ml.",
           "variants": [
             [
               "Meal",
               800
             ]
           ],
-          "image": "images/photos/fried-chicken.svg"
+          "image": "images/photos/v2-crispy-fun.svg"
         },
         {
           "id": "korean-wings",
