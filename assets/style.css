@@ -1118,40 +1118,52 @@ body.hasCartBar .toast{bottom:170px}
 /* siteSwitch bhi nav hai: mobile dropdown wali column/absolute us par nahi */
 @media(max-width:850px){.siteSwitch{position:static;flex-direction:row}}
 
-/* Top 5 House Picks slider — SIZE PURANA BANNER WALA (Adil 2026-12-20:
-   "pehle jo size tha wohi theek tha, bas slider add karne ka kaha tha").
-   Ye sizes 46df990 ke promo carousel se bilkul wohi hain: desktop
-   min-height 350px, photo 272px; tablet 320/240; mobile photo upar
-   full width 128px + text neeche. Cards/header pehle se wohi thay. */
-.top5{padding:22px 0 4px}
-.top5Frame{border-radius:26px}
-.top5Frame .top5Slide{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;
- padding:42px 54px 58px;min-height:350px;cursor:pointer;text-align:left}
-.top5Chip{font:800 .72rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#c5a46d)}
-.top5Text h2{font-family:var(--serif);font-size:clamp(2.1rem,4.4vw,3.5rem);line-height:1.04;letter-spacing:-.01em;margin:.14em 0 .22em}
-.top5Text p{color:var(--muted);font-size:1rem;line-height:1.55;margin:0;max-width:460px;
+/* Top 5 House Picks slider — MEG JAISA SIZE (Adil 2026-12-20:
+   "slider ka size MEG jaisa rakhna tha, jaisa MEG ke slider ka size hai").
+   Proportion MEG wali: wide, kinaron se inset, rounded hero carousel,
+   photo daayein taraf edge-to-edge poori unchai, baayein bara naam aur
+   price pill. Rang, naam, photos aur copy Fried Deek ki apni — MEG ka
+   kaala-peela look ya copy nahi liya. Neeche order-first wohi hai. */
+.top5{padding:18px 0 6px}
+.top5 .wrap{max-width:1380px;padding:0 18px}
+.top5Frame{border-radius:28px}
+.top5Frame .top5Slide{display:grid;grid-template-columns:1fr 1.08fr;gap:0;align-items:stretch;
+ padding:0;min-height:460px;cursor:pointer;text-align:left}
+.top5Text{align-self:center;padding:52px 28px 68px 78px;min-width:0}
+.top5Chip{font:800 .74rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#c5a46d)}
+.top5Text h2{font-family:var(--serif);font-size:clamp(2.8rem,4.8vw,4.4rem);line-height:1.02;letter-spacing:-.01em;margin:.16em 0 .24em}
+.top5Text p{color:var(--muted);font-size:1.05rem;line-height:1.55;margin:0;max-width:470px;
  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.top5Row{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
-.top5Row b{font-size:1.08rem}
-.top5Btn{padding:13px 23px;font-size:.98rem}
-.top5Img{border-radius:20px;overflow:hidden;box-shadow:0 26px 60px rgba(0,0,0,.48),0 0 0 1px var(--line)}
-.top5Img img{width:100%;height:272px;object-fit:cover;display:block}
-@media(min-width:641px) and (max-width:1080px){
- .top5Frame .top5Slide{padding:36px 40px 54px;min-height:320px}
- .top5Img img{height:240px}}
+.top5Row{display:flex;align-items:center;gap:14px;margin-top:26px;flex-wrap:wrap}
+.top5Row b{font-family:var(--serif);font-size:1.12rem;font-weight:800;color:#241505;
+ background:linear-gradient(135deg,var(--gold),var(--caramel));padding:11px 19px;border-radius:999px;
+ box-shadow:0 12px 28px rgba(192,138,78,.28)}
+.top5Btn{padding:15px 27px;font-size:1.02rem}
+.top5Img{border-radius:0;overflow:hidden;box-shadow:none;min-height:460px}
+.top5Img img{width:100%;height:100%;min-height:460px;object-fit:cover;display:block}
+@media(min-width:851px) and (max-width:1080px){
+ .top5Frame .top5Slide{min-height:400px}
+ .top5Text{padding:42px 20px 60px 48px}
+ .top5Text h2{font-size:2.7rem}
+ .top5Img,.top5Img img{min-height:400px}}
 @media(max-width:850px){
  .top5Frame .top5Slide{grid-template-columns:1fr;min-height:0}
- .top5Img{order:-1}
+ .top5Img{order:-1;min-height:0}
+ .top5Img img{height:270px;min-height:0}
+ .top5Text{padding:24px 26px 58px}
+ .top5Text h2{font-size:2.35rem}
  .top5Frame .promoArrow{display:none}}
 @media(max-width:640px){
- .top5{padding:8px 0 0}
- .top5Frame{border-radius:20px}
- .top5Frame .top5Slide{gap:10px;padding:14px 16px 40px}
- .top5Img img{height:128px}
- .top5Text h2{font-size:1.5rem}
- .top5Text p{font-size:.86rem;line-height:1.42}
- .top5Row{margin-top:10px;gap:10px}
- .top5Btn{padding:11px 19px;font-size:.92rem;min-height:44px}
+ .top5{padding:10px 0 2px}
+ .top5 .wrap{padding:0 12px}
+ .top5Frame{border-radius:22px}
+ .top5Img img{height:232px}
+ .top5Text{padding:20px 20px 54px}
+ .top5Text h2{font-size:2rem;margin:.12em 0 .18em}
+ .top5Text p{font-size:.92rem;line-height:1.45}
+ .top5Row{margin-top:16px;gap:10px}
+ .top5Row b{font-size:.98rem;padding:9px 15px}
+ .top5Btn{padding:13px 22px;font-size:.95rem;min-height:46px}
 }
 
 /* Timings + Google (Adil 2026-12-20) — saaf choti lines, khana neeche nahi */
