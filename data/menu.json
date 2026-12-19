@@ -485,14 +485,14 @@
         {
           "id": "korean-wings",
           "name": "Korean Wings",
-          "desc": "8 Korean wings, meethi aur spicy glaze.",
+          "desc": "8 wings, oil mein fry karke hot plate par Bar B Q sauce mein.",
           "variants": [
             [
               "Wings",
               550
             ]
           ],
-          "image": "images/photos/wings.svg"
+          "image": "images/photos/v2-korean-wings.svg"
         },
         {
           "id": "hot-wings",
