@@ -301,7 +301,7 @@ page('about.html','About Fried Deek | Premium Quality Foods, Mall Road Lahore',
 <p class="lead">Fried Deek Mall Road par hai, Anarkali ke qareeb. Menu mein zinger aur chapli burgers, Bihari Kabab Pratha, wings, 14 pizzas, pasta, sandwiches aur family meals hain — aur saath hi Fredez Cafe, jahan coffee aur desserts milte hain.</p>
 <p class="lead">Prices website par wohi hain jo printed menu par hain. Home delivery 4pm – raat 1am hai, charges aur area WhatsApp par confirm kar lein. Order website se cart bana kar WhatsApp par bheja ja sakta hai. Payment pehle online hai, COD nahi — delivery ho ya pickup; account WhatsApp par bheja jayega aur payment ke screenshot ke baad order confirm hoga.</p>
 <div class="notice"><b>Find us:</b> {ADDRESS}<br>{HOURS}<br>WhatsApp 0308-1112238 · Call 042-37244411<br>{GOOGLE_LINE}</div></div>
-<div class="heroImg tilt"><img src="images/photos/v4-zinger-burger.svg" alt="Fried Deek crispy chicken burger" loading="lazy"></div></div></section>''', 'about.html')
+<div class="heroImg tilt"><img src="images/photos/v5-zinger-burger.svg" alt="Fried Deek crispy chicken burger" loading="lazy"></div></div></section>''', 'about.html')
 
 page('reviews.html','Fried Deek Reviews | Share Your Experience',
  'Fried Deek Mall Road Lahore: 4.0 stars and 248 Google reviews. Read the real reviews on Google, or share your own on WhatsApp.', f'''

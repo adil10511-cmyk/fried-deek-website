@@ -14,14 +14,14 @@
         {
           "id": "zinger-burger",
           "name": "Zinger Burger",
-          "desc": "Crispy fried chicken, sauce aur soft bun.",
+          "desc": "Crispy fried chicken, mayo aur soft bun.",
           "variants": [
             [
               "Burger",
               390
             ]
           ],
-          "image": "images/photos/v4-zinger-burger.svg"
+          "image": "images/photos/v5-zinger-burger.svg"
         },
         {
           "id": "chapli-extreme",
@@ -697,7 +697,7 @@
               700
             ]
           ],
-          "image": "images/photos/v4-zinger-burger.svg"
+          "image": "images/photos/v5-zinger-burger.svg"
         },
         {
           "id": "combo-2",
