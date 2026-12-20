@@ -26,7 +26,7 @@
         {
           "id": "chapli-extreme",
           "name": "Chapli Extreme",
-          "desc": "Chicken chapli patty, desi masala.",
+          "desc": "Chicken chapli patty, desi masala, cheese ke saath.",
           "variants": [
             [
               "Burger",
@@ -50,14 +50,14 @@
         {
           "id": "tower-burger",
           "name": "Tower Burger",
-          "desc": "Ek patty aur ek zinger, bara stacked burger.",
+          "desc": "Ek patty aur ek zinger, bara stacked burger. Cheese slice shamil nahi.",
           "variants": [
             [
               "Burger",
               550
             ]
           ],
-          "image": "images/photos/v2-tower-burger.svg"
+          "image": "images/photos/v3-tower-burger.svg"
         },
         {
           "id": "the-fiery-double",
@@ -123,7 +123,7 @@
         {
           "id": "double-trouble-beef",
           "name": "Double Trouble Beef",
-          "desc": "Beef patty burger, single ya double.",
+          "desc": "Beef patty burger cheese ke saath, single ya double.",
           "variants": [
             [
               "Single Patty",
@@ -673,7 +673,7 @@
               2900
             ]
           ],
-          "image": "images/photos/v2-family-meal.svg"
+          "image": "images/photos/v3-family-meal.svg"
         },
         {
           "id": "wow-meal",
@@ -766,7 +766,7 @@
         {
           "id": "double-chapli",
           "name": "Double Chapli",
-          "desc": "Do chapli patties.",
+          "desc": "Do chapli patties, cheese ke saath.",
           "variants": [
             [
               "Regular",
@@ -790,7 +790,7 @@
         {
           "id": "cheese-slice",
           "name": "Cheese Slice",
-          "desc": "Ek cheese slice — burger mein shamil nahi hota, alag se add karein aur checkout note mein burger ka naam likh dein.",
+          "desc": "Ek cheese slice — zinger aur Tower mein shamil nahi hota, alag se add karein aur checkout note mein burger ka naam likh dein.",
           "variants": [
             [
               "Regular",

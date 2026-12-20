@@ -1729,8 +1729,13 @@ function fdHandleBareOrder(raw,q){
    checkout note mein burger ka naam likhta hai. "zinger mein cheese slice
    add karo" = Zinger + Cheese Slice, price alag alag saaf. Sirf "cheese"
    ya "extra cheese" bhi yehi hai; "cheese ke baghair" par cheese kabhi
-   nahi, aur suggestion bhi nahi. The Fiery Double mein ek slice asal mein
-   hai (Adil confirmed) -- wahan manga jaye to extra slice alag se. */
+   nahi, aur suggestion bhi nahi. Adil ne khud check karke confirm kiya
+   (2026-12-20): zinger jitne hain un mein cheese nahi, Tower mein bhi nahi;
+   The Fiery Double, Chapli Extreme, Double Chapli aur Double Trouble Beef
+   mein cheese shamil hai -- wahan manga jaye to slice extra hai. */
+const FD_CHEESE_INCLUDED=new Set(["the-fiery-double","chapli-extreme","double-chapli","double-trouble-beef"]);
+function fdCheeseIncluded(it){return !!it&&FD_CHEESE_INCLUDED.has(it.id)}
+function fdBurgerLike(it){return !!it&&(it.catId==="burgers"||it.id==="double-chapli")}
 function fdHandleCheese(raw,q){
  if(!/\bcheese\b/.test(q))return null;
  const slice=byId("cheese-slice"); if(!slice)return null;
@@ -1740,17 +1745,23 @@ function fdHandleCheese(raw,q){
  if(/\b(lekin|magar)\b[^.]*\b(nahi|mat)\b/.test(q)&&!/\bcheese\b[^.]*\b(nahi|mat)\b/.test(q))return null;
  const noCheese=/\bcheese\b(\s+slice)?\s+(ke\s+)?(baghair|bina|nahi|mat|na)\b|\b(baghair|bina|no|without)\s+cheese\b/.test(q);
  if(!fdAddIntent(q)){
-  if(/\b(hota|hoti|hai|shamil|aata|aati|included)\b/.test(q)&&/\b(zinger|burger)\b/.test(q))
-   return R("Zinger Burger mein cheese slice shamil nahi hota. Chahiye ho to Cheese Slice alag se add hota hai — "+rs(price)+" ka ek slice, kisi bhi burger mein.\n‘Zinger mein cheese slice add karo’ likh dein, main dono cart mein daal dunga. Checkout ke note mein burger ka naam likh dijiyega.\n(The Fiery Double mein ek cheese slice pehle se hota hai.)",
-    [byId("zinger-burger"),slice].filter(Boolean),["Zinger mein cheese slice add karo","Menu dikhao"]);
+  if(/\b(hota|hoti|hai|shamil|aata|aati|included|jata|jati)\b/.test(q)){
+   const named=parseCartItems(raw).found.filter(f=>fdBurgerLike(f.it)&&!f.generic);
+   if(named.length===1){const it=named[0].it;
+    return fdCheeseIncluded(it)
+     ? R(it.name+" mein cheese shamil hai"+(it.id==="the-fiery-double"?" — ek cheese slice pehle se hota hai":"")+". Extra cheese slice chahiye ho to alag se "+rs(price)+" ka add ho jayega, checkout note mein likh dijiyega.",[it,slice],["Menu dikhao"])
+     : R(it.name+" mein cheese slice shamil nahi hota. Chahiye ho to Cheese Slice alag se add hota hai — "+rs(price)+" ka ek slice.\n‘"+it.name+" mein cheese slice add karo’ likh dein, main dono cart mein daal dunga. Checkout ke note mein burger ka naam likh dijiyega.",[it,slice],["Menu dikhao"])}
+   if(/\b(zinger|burger|tower)\b/.test(q))
+    return R("Zinger aur Tower mein cheese slice shamil nahi hota. Chahiye ho to Cheese Slice alag se add hota hai — "+rs(price)+" ka ek slice, kisi bhi burger mein.\n‘Zinger mein cheese slice add karo’ likh dein, main dono cart mein daal dunga. Checkout ke note mein burger ka naam likh dijiyega.\n(The Fiery Double, Chapli Extreme, Double Chapli aur Double Trouble Beef mein cheese pehle se shamil hai.)",
+     [byId("zinger-burger"),slice].filter(Boolean),["Zinger mein cheese slice add karo","Menu dikhao"])}
   return null}
  if(/\b(price|kitna|kitne|kitni|daam|rate)\b/.test(q))return null;
  const {found,unknown}=parseCartItems(raw);
  const OK=new Set("extra baghair bina without cheese slice isko usko isi usi mein par wala wali bhi please bhai yaar".split(" "));
  if(unknown.some(u=>u.split(/\s+/).some(w=>!OK.has(w))))return null; /* uljha jumla: aam raasta */
- const burgers=found.filter(f=>f.it.catId==="burgers");
+ const burgers=found.filter(f=>fdBurgerLike(f.it));
  const cheeseF=found.find(f=>f.it.id==="cheese-slice");
- const others=found.filter(f=>f.it.catId!=="burgers"&&f.it.id!=="cheese-slice");
+ const others=found.filter(f=>!fdBurgerLike(f.it)&&f.it.id!=="cheese-slice");
  const noteFor=names=>"\nCheckout ke note mein likh dein: ‘cheese slice "+names+" mein’ — taake kitchen ko pata ho kis burger mein dalna hai.";
  const addLines=lines=>{const added=[];
   for(const f of lines){addToCartById(f.it.id,f.v||0,f.qty);added.push(f)}
@@ -1766,7 +1777,7 @@ function fdHandleCheese(raw,q){
    [byId("zinger-burger"),byId("patty-burger"),slice].filter(Boolean),["Zinger mein cheese slice add karo","Menu dikhao"]);
  if(!burgers.length){
   /* "isko cheese slice add kar do": cart wala burger */
-  const lines=cart.filter(c=>{const i=byId(c.id);return i&&i.catId==="burgers"});
+  const lines=cart.filter(c=>fdBurgerLike(byId(c.id)));
   if(!lines.length||others.length)return null;
   if(new Set(lines.map(c=>c.id)).size>1)
    return R("Cart mein "+lines.map(c=>byId(c.id).name).join(" aur ")+" hain — cheese slice kis mein dalun? Naam likh dein, maine abhi kuch nahi dala.",[],CHIPS.cart);
@@ -1788,9 +1799,12 @@ function fdHandleCheese(raw,q){
    "\n\nCart total: "+rs(cartTotal())+" · "+deliveryLine()+noteFor(names)+"\nAur kuch add karun, ya checkout karein?",
    [...burgers.map(f=>f.it),slice],CHIPS.cart)}
  const added=addLines([...burgers,{it:slice,v:0,qty:n},...others]);
- const fiery=burgers.some(f=>f.it.id==="the-fiery-double");
- return R("Done! Cheese slice burger mein shamil nahi hota, is liye alag se add kiya hai"+
-  (fiery?" (The Fiery Double mein ek slice pehle se hai, ye extra hai)":"")+
+ const included=burgers.filter(f=>fdCheeseIncluded(f.it));
+ const head=included.length===burgers.length
+  ? "Done! "+included.map(f=>f.it.name).join(" aur ")+" mein cheese pehle se hai, ye slice extra hai, alag se add kiya hai"
+  : "Done! Cheese slice is burger mein shamil nahi hota, is liye alag se add kiya hai"+
+    (included.length?" ("+included.map(f=>f.it.name).join(" aur ")+" mein cheese pehle se hai, wahan ye extra hai)":"");
+ return R(head+
   (burgerQty>1&&n===burgerQty?" — har burger mein ek":"")+":\n"+show(added)+
   "\n\nCart total: "+rs(cartTotal())+" · "+deliveryLine()+noteFor(names)+
   "\nAur kuch add karun, ya checkout karein?",added.map(f=>f.it),CHIPS.cart)}
@@ -2199,12 +2213,15 @@ function setOrderType(t){t=t==="pickup"?"pickup":"delivery";
   if(radios.length){radios.forEach(r=>r.checked=r.value===t); syncOrderType()}}
  return t}
 
-/* cheese slice burger mein shamil nahi (Adil): sheet par choti saaf line */
+/* cheese ka rule Adil ne check karke bataya: zinger/Tower mein nahi,
+   Fiery/Chapli/Double Chapli/Double Trouble mein shamil. Sheet ki saaf line. */
 function fdSheetNote(it){
- if(!it||it.catId!=="burgers"||it.comingSoon)return "";
+ if(!fdBurgerLike(it)||it.comingSoon)return "";
  const s=byId("cheese-slice"),p=s?rs(s.variants[0][1]):"";
- return it.id==="the-fiery-double"
-  ? "Is mein ek cheese slice hai. Extra chahiye to Side Order se Cheese Slice ("+p+") add karein, aur checkout note mein likh dein."
+ if(it.id==="the-fiery-double")
+  return "Is mein ek cheese slice hai. Extra chahiye to Side Order se Cheese Slice ("+p+") add karein, aur checkout note mein likh dein.";
+ return fdCheeseIncluded(it)
+  ? "Is mein cheese shamil hai. Extra cheese slice chahiye to Side Order se Cheese Slice ("+p+") add karein, aur checkout note mein likh dein."
   : "Cheese slice chahiye? Burger mein shamil nahi — Side Order se Cheese Slice ("+p+") alag add karein, aur checkout note mein likh dein ke is burger mein dalna hai."}
 function sheetTotal(id,v,qty){const it=byId(id); if(!it||it.comingSoon||!it.variants[v])return 0;
  return it.variants[v][1]*Math.max(1,Math.min(50,Math.round(qty)||1))}
