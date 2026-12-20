@@ -2213,16 +2213,9 @@ function setOrderType(t){t=t==="pickup"?"pickup":"delivery";
   if(radios.length){radios.forEach(r=>r.checked=r.value===t); syncOrderType()}}
  return t}
 
-/* cheese ka rule Adil ne check karke bataya: zinger/Tower mein nahi,
-   Fiery/Chapli/Double Chapli/Double Trouble mein shamil. Sheet ki saaf line. */
-function fdSheetNote(it){
- if(!fdBurgerLike(it)||it.comingSoon)return "";
- const s=byId("cheese-slice"),p=s?rs(s.variants[0][1]):"";
- if(it.id==="the-fiery-double")
-  return "Is mein ek cheese slice hai. Extra chahiye to Side Order se Cheese Slice ("+p+") add karein, aur checkout note mein likh dein.";
- return fdCheeseIncluded(it)
-  ? "Is mein cheese shamil hai. Extra cheese slice chahiye to Side Order se Cheese Slice ("+p+") add karein, aur checkout note mein likh dein."
-  : "Cheese slice chahiye? Burger mein shamil nahi — Side Order se Cheese Slice ("+p+") alag add karein, aur checkout note mein likh dein ke is burger mein dalna hai."}
+/* Adil (2026-12-20): description/sheet par cheese ki line nahi likhni,
+   sirf photo asal jaisi ho. Bot poochhne par bata deta hai. */
+function fdSheetNote(it){return ""}
 function sheetTotal(id,v,qty){const it=byId(id); if(!it||it.comingSoon||!it.variants[v])return 0;
  return it.variants[v][1]*Math.max(1,Math.min(50,Math.round(qty)||1))}
 function cartBarState(lines){lines=lines||cart;
