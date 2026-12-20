@@ -281,7 +281,7 @@ t("'sab fries' is about fries, not the whole list", ids()==="regular-fries|0x1",
 reset(); r=answerRich("cart mein kya hai?");
 t("'cart mein kya hai?' is a question, not an add", cart.length===0&&/khaali/.test(r.text), r.text);
 reset(); r=answerRich("order kaise karun?");
-t("checkout question intact", /3 steps/.test(r.text), r.text);
+t("checkout question intact", /4 steps/.test(r.text), r.text);
 reset(); r=answerRich("sab se sasta?");
 t("'sab se sasta' is not 'sab add'", cart.length===0&&r.items.length>0, cards(r));
 

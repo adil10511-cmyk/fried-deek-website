@@ -60,7 +60,7 @@ reset(); r=answerRich("500 tak kuch hai bhai?");
 t("budget cards", cart.length===0&&r.items.length>0, r.text);
 reset(); cart=[{id:"zinger-burger",v:0,qty:2}]; r=answerRich("bhai total kitna hua?");
 t("total sawal", /780/.test(r.text)&&cart.length===1, r.text);
-reset(); r=answerRich("order kaise karon bhai"); t("order kaise", /3 steps/.test(r.text), r.text);
+reset(); r=answerRich("order kaise karon bhai"); t("order kaise", /4 steps/.test(r.text), r.text);
 
 console.log("== negation / exclusion / ordinal nahi ==");
 reset(); answerRich("zinger add karo lekin fries nahi");

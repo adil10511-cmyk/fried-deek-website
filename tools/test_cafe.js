@@ -103,9 +103,9 @@ t("message greets Fredez, groups both sections",
   mCafe.includes("2 x Zinger Burger")&&mCafe.includes("Total: Rs. 2,000"), mCafe);
 t("cafe message does NOT promise free delivery", !/Free Home Delivery/.test(mCafe));
 const foodOnly=[{id:"zinger-burger",v:0,qty:1}];
-t("food-only message: home delivery, charges confirm, no free waada + COD",
+t("food-only message: home delivery, charges confirm, no free waada, online payment pehle",
   orderMessage(det,"restaurant",foodOnly).includes("Home Delivery (4pm")&&!/Free/.test(orderMessage(det,"restaurant",foodOnly))&&/delivery charges/.test(orderMessage(det,"restaurant",foodOnly))&&
-  /Cash on Delivery/.test(orderMessage(det,"restaurant",foodOnly)));
+  /Online payment first.*no COD/.test(orderMessage(det,"restaurant",foodOnly))&&/account details/.test(orderMessage(det,"restaurant",foodOnly))&&/screenshot/.test(orderMessage(det,"restaurant",foodOnly)));
 /* selective removal + clear on a mixed cart */
 removeCartLines(["cafe-lotus-donut|0"]);
 t("selective removal leaves food+coffee", cart.length===2&&cartTotal()===1680, ids());
@@ -161,9 +161,9 @@ console.log("\\n== order type: Home Delivery / Pickup ==");
 const food=[{id:"zinger-burger",v:0,qty:1}];
 const mixed=[{id:"zinger-burger",v:0,qty:1},{id:"cafe-espresso",v:0,qty:1}];
 let md=orderMessage({name:"Adil",phone:"0300",orderType:"delivery",address:"House 1, Anarkali"},"restaurant",food);
-t("delivery: type+address+charges confirm (free nahi)+COD",md.includes("ORDER TYPE: HOME DELIVERY")&&md.includes("Address: House 1, Anarkali")&&!/Free/.test(md)&&/delivery charges/.test(md)&&/Cash on Delivery/.test(md)&&!md.includes("Pickup time"),md);
+t("delivery: type+address+charges confirm (free nahi), COD NAHI online pehle",md.includes("ORDER TYPE: HOME DELIVERY")&&md.includes("Address: House 1, Anarkali")&&!/Free/.test(md)&&/delivery charges/.test(md)&&/Online payment first.*no COD/.test(md)&&!/Cash on Delivery/.test(md)&&!md.includes("Pickup time"),md);
 let mp=orderMessage({name:"Adil",phone:"0300",orderType:"pickup",pickupTime:"8:30 PM",address:"SHOULD NOT APPEAR"},"restaurant",food);
-t("pickup: type+branch+time, NO home address, no COD",mp.includes("ORDER TYPE: PICKUP")&&mp.includes("45-Commercial Building, Mall Road, Near Anarkali, Lahore")&&mp.includes("Pickup time: 8:30 PM")&&!mp.includes("SHOULD NOT APPEAR")&&!mp.includes("Cash on Delivery")&&mp.includes("Cash at Pickup"),mp);
+t("pickup: type+branch+time, NO home address, no COD",mp.includes("ORDER TYPE: PICKUP")&&mp.includes("45-Commercial Building, Mall Road, Near Anarkali, Lahore")&&mp.includes("Pickup time: 8:30 PM")&&!mp.includes("SHOULD NOT APPEAR")&&!mp.includes("Cash on Delivery")&&/Online payment first.*no cash at pickup/.test(mp)&&/screenshot/.test(mp),mp);
 t("pickup no time: asks WhatsApp confirm, no invented prep time",
   orderMessage({name:"A",phone:"0",orderType:"pickup"},"restaurant",food).includes("Pickup time: Please confirm on WhatsApp"));
 t("totals unchanged delivery vs pickup",/Total: Rs\. 390/.test(md)&&/Total: Rs\. 390/.test(mp));
@@ -193,12 +193,27 @@ t("checkout HTML has both cards + hidden pickup",(()=>{const h=fs.readFileSync(p
  syncOrderType();
  t("delivery: address required+shown, pickup hidden",els.address.required&&!els.address.disabled&&!els.deliveryFields.hidden&&els.pickupFields.hidden&&els.pickupTime.disabled);
  radios[0].checked=false;radios[1].checked=true;syncOrderType();
- t("pickup: address hidden+NOT required+disabled, time on, cash at pickup",
-   els.deliveryFields.hidden&&!els.address.required&&els.address.disabled&&!els.pickupFields.hidden&&!els.pickupTime.disabled&&/Cash at Pickup/.test(els.paymentNote.innerHTML));
+ t("pickup: address hidden+NOT required+disabled, time on, online payment pehle",
+   els.deliveryFields.hidden&&!els.address.required&&els.address.disabled&&!els.pickupFields.hidden&&!els.pickupTime.disabled&&/pehle online payment/.test(els.paymentNote.innerHTML)&&!/Cash at Pickup/.test(els.paymentNote.innerHTML));
  t("choice remembered",localStorage.getItem("fd_order_type")==="pickup");
  radios[0].checked=true;radios[1].checked=false;syncOrderType();
  t("switch back restores required address",els.address.required&&!els.deliveryFields.hidden);
  document.querySelector=q;document.querySelectorAll=qa;document.getElementById=g})();
+
+/* payment rule (Adil 2026-12-20): delivery + pickup dono par pehle online */
+reset();
+t("Deeky: COD hai? -> nahi, pehle online, account WhatsApp par",/COD nahi/.test(answerRich("COD hai?").text)&&/account/.test(answerRich("COD hai?").text)&&/screenshot/.test(answerRich("COD hai?").text),answerRich("COD hai?").text);
+t("Deeky: cash de dunga pickup par -> online pehle",/pehle online/.test(answerRich("pickup par cash de dunga?").text));
+t("Deeky: account number? -> website par nahi, WhatsApp par",/website par nahi/.test(answerRich("account number batao").text));
+t("Deeky: easypaisa sawal -> account WhatsApp par (koi invented number nahi)",/WhatsApp/.test(answerRich("easypaisa par payment kar dun?").text)&&!/03\d{2}[- ]?\d{7}/.test(answerRich("easypaisa par payment kar dun?").text.replace("0308-1112238","")));
+reset(); let pr=answerRich("zinger add karo, payment online karunga");
+t("Deeky: add wala jumla payment sawal mein nahi rukta",cart.length===1&&cart[0].id==="zinger-burger",pr.text+" | "+ids());
+t("cafe bot: COD hai? -> nahi, pehle online",/COD nahi/.test(cafeAnswer("COD hai?").text)&&/screenshot/.test(cafeAnswer("COD hai?").text),cafeAnswer("COD hai?").text);
+t("cafe bot: pickup cash? -> online pehle",/pehle online/.test(cafeAnswer("pickup par cash chalega?").text));
+t("cafe bot order steps mein payment",/screenshot/.test(cafeAnswer("order kaise karun?").text));
+t("Deeky order steps mein payment, COD nahi",/screenshot/.test(answerRich("order kaise karun?").text)&&!/Cash on Delivery/.test(answerRich("order kaise karun?").text));
+
+
 
 console.log("\\n"+pass+" passed, "+fail+" failed");
 if(fail)process.exitCode=1;

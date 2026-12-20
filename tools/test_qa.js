@@ -99,10 +99,10 @@ t("add with cafe in cart: no free promise", !/Free Home Delivery/.test(r.text), 
 reset(); r=answerRich("zinger add karo");
 t("food-only: home delivery timing, free ka waada nahi", /Home Delivery 4pm/.test(r.text)&&!/Free/.test(r.text), r.text.slice(0,160));
 const mixed=[{id:"cafe-espresso",v:0,qty:1}];
-t("cafe pickup payment = Cash at Pickup (confirm)",
-  /Cash at Pickup \\(please confirm\\)/.test(orderMessage({name:"Adil",phone:"0308-1112238",orderType:"pickup"},"cafe",mixed)));
-t("cafe delivery payment = Cash on Delivery (confirm)",
-  /Cash on Delivery \\(please confirm\\)/.test(orderMessage({name:"Adil",phone:"0308-1112238",orderType:"delivery",address:"House 1, Mall Road"},"cafe",mixed)));
+t("cafe pickup payment = online pehle, cash nahi",
+  /Online payment first.*no cash at pickup/.test(orderMessage({name:"Adil",phone:"0308-1112238",orderType:"pickup"},"cafe",mixed)));
+t("cafe delivery payment = online pehle, COD nahi",
+  /Online payment first.*no COD/.test(orderMessage({name:"Adil",phone:"0308-1112238",orderType:"delivery",address:"House 1, Mall Road"},"cafe",mixed)));
 
 console.log("\\n== checkout validation ==");
 const lines=[{id:"zinger-burger",v:0,qty:1}];

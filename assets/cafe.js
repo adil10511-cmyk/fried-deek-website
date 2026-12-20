@@ -1167,6 +1167,12 @@ function cafeAnswer(raw){
  {const cafePend=cafePendingReply(raw,q); if(cafePend)return cafePend;
   const cafeSub=cafeExclusionReply(raw,q)||cafeSubstitutionReply(raw,q); if(cafeSub)return cafeSub;
   const cafeChg=cafeChangeReply(raw,q); if(cafeChg)return cafeChg}
+ /* payment: cafe par bhi wohi rule (Adil 2026-12-20) -- pehle online,
+    COD/cash nahi, account WhatsApp par. Add wale jumle yahan nahi rukte */
+ if(/\b(cod|cash|payment|pay kar|paisay kaise|paise kaise|easypaisa|easy paisa|jazzcash|jazz cash|bank transfer|account number|account|advance)\b/.test(q)
+    &&!/(\badd\b|daal|dal do|chahiye|chaiye|cart mein|shamil)/.test(q))
+  return CR("Payment pehle online hai, COD nahi \u2014 delivery ho ya pickup, dono par yehi rule hai.\nOrder cafe WhatsApp 0301-4112444 par bhejein, hum account wahin bhejenge (account number website par nahi hai). Online payment karke screenshot bhej dein, phir order confirm ho jayega.",
+   [],CCHIPS.cart,[["Checkout","checkout.html?dest=cafe"]]);
  if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q))
   return CR("Samajh gaya — maine kuch add ya clear nahi kiya, cart waisi hi hai"+
    (cart.length?" (Total: "+rs(cartTotal())+")":" (khaali hai)")+
@@ -1189,7 +1195,7 @@ function cafeAnswer(raw){
   return CR("Bhook bhi lagi hai? Fried Deek restaurant yahin hai — burgers, pizza aur wings. Cart ek hi rahegi, cafe aur khana saath order ho sakta hai.",
    [],CCHIPS.home,[["← Back to Restaurant","index.html"],["Restaurant menu","menu.html"]]);
  if(/(pick ?up|takeaway|take away|khud aa|aa kar le|collect|delivery|deliver|ghar bhej)/.test(q)&&!/order kaise/.test(q))
-  return CR("Checkout par dono options hain, aap khud chunein:\nHome Delivery — apna address likhein. Cafe ki delivery aur charges cafe WhatsApp 0301-4112444 par confirm honge, main baghair confirm kiye promise nahi karunga.\nPickup — address nahi likhna parega. 45-Commercial Building, Mall Road, Near Anarkali, Lahore se le lein, chahein to pickup time bhi likh dein. Order kab ready hoga, cafe WhatsApp par confirm karega.",
+  return CR("Checkout par dono options hain, aap khud chunein:\nHome Delivery — apna address likhein. Cafe ki delivery aur charges cafe WhatsApp 0301-4112444 par confirm honge, main baghair confirm kiye promise nahi karunga.\nPickup — address nahi likhna parega. 45-Commercial Building, Mall Road, Near Anarkali, Lahore se le lein, chahein to pickup time bhi likh dein. Order kab ready hoga, cafe WhatsApp par confirm karega.\nDono par payment pehle online hai, COD nahi — account WhatsApp par milega, screenshot ke baad order confirm hoga.",
    [],CCHIPS.cart,[["Checkout","checkout.html?dest=cafe"]]);
  if(/(timing|\btime\b|khulta|\bband\b|\bopen\b|close|kab khul|hours)/.test(q))
   return CR("Timings website par confirm nahi hain, is liye main ghalat time nahi bataunga. Cafe WhatsApp 0301-4112444 par confirm kar lein.\nAddress: 45-Commercial Building, Mall Road, Near Anarkali, Lahore.",
@@ -1208,7 +1214,7 @@ function cafeAnswer(raw){
   const r=cafeAddReply(raw); if(r)return r}
  if(/(cart|basket|mera order|total kitna|kitna hua|bill)/.test(q))return cafeCartSummary();
  if(/(checkout|order kaise|how.*order|order.*how|order kar)/.test(q))
-  return CR("Order 3 steps mein:\n1. Menu ya is chat se items cart mein add karein (cafe + restaurant ek cart mein aa sakte hain)\n2. Checkout par Home Delivery ya Pickup chunein, naam aur phone likhein (delivery ho to address bhi), aur chunein: Cafe WhatsApp 0301-4112444 ya Restaurant 0308-1112238\n3. 'Order on WhatsApp' dabayein — pura order ready milega",
+  return CR("Order 4 steps mein:\n1. Menu ya is chat se items cart mein add karein (cafe + restaurant ek cart mein aa sakte hain)\n2. Checkout par Home Delivery ya Pickup chunein, naam aur phone likhein (delivery ho to address bhi), aur chunein: Cafe WhatsApp 0301-4112444 ya Restaurant 0308-1112238\n3. 'Order on WhatsApp' dabayein — pura order ready milega\n4. Hum account WhatsApp par bhejenge — online payment aur screenshot ke baad order confirm hoga\nCOD nahi hai, aur pickup par bhi pehle online payment hai",
    [],CCHIPS.cart,[["Checkout","checkout.html?dest=cafe"]]);
  /* budget */
  const num=(q.match(/\b(\d{3,5})\b/)||[])[1];

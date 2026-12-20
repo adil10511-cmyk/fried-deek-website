@@ -211,7 +211,7 @@ def build_cafe(R, cafe):
 <div class="sectionHead"><h2>Address aur contact</h2></div>
 <div class="grid infoGrid">
 <div class="card reveal"><div class="cardBody"><h3>Pata</h3><p>{ADDRESS}</p>
-<p>Aaj ki timings call ya WhatsApp par confirm kar lein.</p><a class="btn ghost" href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
+<p>Aaj ki timings call ya WhatsApp par confirm kar lein.</p><p><b>Payment pehle online hai, COD nahi</b> — delivery ho ya pickup. Account WhatsApp par bheja jayega, payment aur screenshot ke baad order confirm hoga.</p><a class="btn ghost" href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
 <div class="card reveal"><div class="cardBody"><h3>Cafe ka WhatsApp</h3><p class="bigNumber">0301-4112444</p>
 <p>Restaurant: 0308-1112238 · Landline 042-37244411.</p>
 <div class="btns"><a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!" target="_blank" rel="noopener">WhatsApp karein</a>
@@ -226,7 +226,7 @@ def build_cafe(R, cafe):
 <div><h3>Fried Deek</h3><a href="index.html">← Back to Restaurant</a><a href="menu.html">Restaurant menu</a>
 <a href="{CAFE_WA}" target="_blank" rel="noopener">Cafe WhatsApp: 0301-4112444</a>
 <a href="{REST_WA}" target="_blank" rel="noopener">Restaurant: 0308-1112238</a><a href="tel:+924237244411">Call: 042-37244411</a></div></div>
-<div class="wrap"><p>© Fredez Cafe · A Project by Fried Deek. Prices cafe menu se hain; timings WhatsApp par confirm kar lein. Website by Adil.</p><p><small>Tasveerein numaishi hain.</small></p></div></footer>
+<div class="wrap"><p>© Fredez Cafe · A Project by Fried Deek. Prices cafe menu se hain; timings WhatsApp par confirm kar lein. Payment pehle online — COD nahi, account WhatsApp par milega. Website by Adil.</p><p><small>Tasveerein numaishi hain.</small></p></div></footer>
 {CHAT}<script src="assets/menu-data.js"></script><script src="assets/app.js"></script><script src="assets/cafe.js"></script></body></html>'''
     (R / 'cafe.html').write_text(doc)
     return sum(len(c['items']) for c in cats)
