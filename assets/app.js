@@ -1723,6 +1723,78 @@ function fdHandleBareOrder(raw,q){
   found.map(f=>f.it),["Haan, sab add karo","Nahi","Cart dikhao"]);
  fdSetPending(entries,"all",[]); return r}
 
+/* ---- cheese slice (Adil, 2026-12-20) --------------------------------------
+   Zinger mein cheese slice nahi hota. Kisi burger mein cheese chahiye to
+   Cheese Slice side item ALAG se add hota hai (Rs. 50), aur customer
+   checkout note mein burger ka naam likhta hai. "zinger mein cheese slice
+   add karo" = Zinger + Cheese Slice, price alag alag saaf. Sirf "cheese"
+   ya "extra cheese" bhi yehi hai; "cheese ke baghair" par cheese kabhi
+   nahi, aur suggestion bhi nahi. The Fiery Double mein ek slice asal mein
+   hai (Adil confirmed) -- wahan manga jaye to extra slice alag se. */
+function fdHandleCheese(raw,q){
+ if(!/\bcheese\b/.test(q))return null;
+ const slice=byId("cheese-slice"); if(!slice)return null;
+ const price=slice.variants[0][1];
+ /* dusron ka kaam: substitution, removal, clear, price, recommend */
+ if(/\b(jagah|badle|instead|hata|hatao|remove|nikaal|nikal|clear|recommend|suggest)\b/.test(q))return null;
+ if(/\b(lekin|magar)\b[^.]*\b(nahi|mat)\b/.test(q)&&!/\bcheese\b[^.]*\b(nahi|mat)\b/.test(q))return null;
+ const noCheese=/\bcheese\b(\s+slice)?\s+(ke\s+)?(baghair|bina|nahi|mat|na)\b|\b(baghair|bina|no|without)\s+cheese\b/.test(q);
+ if(!fdAddIntent(q)){
+  if(/\b(hota|hoti|hai|shamil|aata|aati|included)\b/.test(q)&&/\b(zinger|burger)\b/.test(q))
+   return R("Zinger Burger mein cheese slice shamil nahi hota. Chahiye ho to Cheese Slice alag se add hota hai — "+rs(price)+" ka ek slice, kisi bhi burger mein.\n‘Zinger mein cheese slice add karo’ likh dein, main dono cart mein daal dunga. Checkout ke note mein burger ka naam likh dijiyega.\n(The Fiery Double mein ek cheese slice pehle se hota hai.)",
+    [byId("zinger-burger"),slice].filter(Boolean),["Zinger mein cheese slice add karo","Menu dikhao"]);
+  return null}
+ if(/\b(price|kitna|kitne|kitni|daam|rate)\b/.test(q))return null;
+ const {found,unknown}=parseCartItems(raw);
+ const OK=new Set("extra baghair bina without cheese slice isko usko isi usi mein par wala wali bhi please bhai yaar".split(" "));
+ if(unknown.some(u=>u.split(/\s+/).some(w=>!OK.has(w))))return null; /* uljha jumla: aam raasta */
+ const burgers=found.filter(f=>f.it.catId==="burgers");
+ const cheeseF=found.find(f=>f.it.id==="cheese-slice");
+ const others=found.filter(f=>f.it.catId!=="burgers"&&f.it.id!=="cheese-slice");
+ const noteFor=names=>"\nCheckout ke note mein likh dein: ‘cheese slice "+names+" mein’ — taake kitchen ko pata ho kis burger mein dalna hai.";
+ const addLines=lines=>{const added=[];
+  for(const f of lines){addToCartById(f.it.id,f.v||0,f.qty);added.push(f)}
+  if(added.length)CTX.lastItem=added[0].it; return added};
+ const show=added=>added.map(f=>"• "+f.qty+" x "+f.it.name+" ("+f.it.variants[f.v||0][0]+") — "+rs(f.it.variants[f.v||0][1]*f.qty)).join("\n");
+ if(noCheese){
+  const keep=[...burgers,...others]; if(!keep.length)return null;
+  const added=addLines(keep);
+  return R("Done! Cheese nahi dala, sirf ye hai:\n"+show(added)+"\n\nCart total: "+rs(cartTotal())+" · "+deliveryLine()+"\nAur kuch add karun, ya checkout karein?",
+   added.map(f=>f.it),CHIPS.cart)}
+ if(burgers.some(f=>f.generic))
+  return R("Kis burger mein cheese slice dalun? Cheese Slice alag se "+rs(price)+" ka hai — burger ka naam likh dein, masalan ‘zinger mein cheese slice add karo’.",
+   [byId("zinger-burger"),byId("patty-burger"),slice].filter(Boolean),["Zinger mein cheese slice add karo","Menu dikhao"]);
+ if(!burgers.length){
+  /* "isko cheese slice add kar do": cart wala burger */
+  const lines=cart.filter(c=>{const i=byId(c.id);return i&&i.catId==="burgers"});
+  if(!lines.length||others.length)return null;
+  if(new Set(lines.map(c=>c.id)).size>1)
+   return R("Cart mein "+lines.map(c=>byId(c.id).name).join(" aur ")+" hain — cheese slice kis mein dalun? Naam likh dein, maine abhi kuch nahi dala.",[],CHIPS.cart);
+  const it=byId(lines[0].id),n=cheeseF&&cheeseF.qtySpecified?cheeseF.qty:lines[0].qty;
+  const added=addLines([{it:slice,v:0,qty:n}]);
+  return R("Done! Cart walay "+it.name+" ke liye cheese slice alag se add kar diya:\n"+show(added)+
+   "\n\nCart total: "+rs(cartTotal())+" · "+deliveryLine()+noteFor(it.name)+"\nAur kuch add karun, ya checkout karein?",
+   [it,slice],CHIPS.cart)}
+ const names=burgers.map(f=>f.it.name).join(" aur ");
+ const burgerQty=burgers.reduce((x,f)=>x+f.qty,0);
+ const n=cheeseF&&cheeseF.qtySpecified?cheeseF.qty:burgerQty;
+ /* "zinger mein cheese slice add karo" aur zinger cart mein pehle se hai:
+    naya burger nahi, sirf slice. "zinger add karo cheese ke saath" = naya. */
+ const into=q.indexOf("mein")>=0&&q.indexOf("mein")<q.indexOf("cheese")&&!/\b(ek aur|aur ek|naya|new|bhi add)\b/.test(q);
+ if(into&&!others.length&&burgers.every(f=>!f.qtySpecified&&cart.some(c=>c.id===f.it.id))){
+  const inCart=burgers.reduce((x,f)=>x+cart.filter(c=>c.id===f.it.id).reduce((y,c)=>y+c.qty,0),0);
+  const added=addLines([{it:slice,v:0,qty:cheeseF&&cheeseF.qtySpecified?cheeseF.qty:inCart}]);
+  return R("Done! Cart walay "+names+" ke liye cheese slice alag se add kar diya, naya burger nahi dala:\n"+show(added)+
+   "\n\nCart total: "+rs(cartTotal())+" · "+deliveryLine()+noteFor(names)+"\nAur kuch add karun, ya checkout karein?",
+   [...burgers.map(f=>f.it),slice],CHIPS.cart)}
+ const added=addLines([...burgers,{it:slice,v:0,qty:n},...others]);
+ const fiery=burgers.some(f=>f.it.id==="the-fiery-double");
+ return R("Done! Cheese slice burger mein shamil nahi hota, is liye alag se add kiya hai"+
+  (fiery?" (The Fiery Double mein ek slice pehle se hai, ye extra hai)":"")+
+  (burgerQty>1&&n===burgerQty?" — har burger mein ek":"")+":\n"+show(added)+
+  "\n\nCart total: "+rs(cartTotal())+" · "+deliveryLine()+noteFor(names)+
+  "\nAur kuch add karun, ya checkout karein?",added.map(f=>f.it),CHIPS.cart)}
+
 function answerRich(raw){
  const q=norm(raw),all=items(),orderable=all.filter(i=>!i.comingSoon&&i.variants[0][1]);
  const remember=list=>{if(list[0]){CTX.lastItem=list[0];CTX.lastCat=list[0].catId}return list};
@@ -1739,7 +1811,7 @@ function answerRich(raw){
  if(/\b(cod|cash|payment|pay kar|paisay kaise|paise kaise|easypaisa|easy paisa|jazzcash|jazz cash|bank transfer|account number|account|advance)\b/.test(q)
     &&!/(\badd\b|daal|dal do|chahiye|chaiye|cart mein|shamil)/.test(q))
   return R("Payment pehle online hai, COD nahi \u2014 delivery ho ya pickup, dono par yehi rule hai.\nOrder WhatsApp par bhejein, hum account wahin bhejenge (account number website par nahi hai). Online payment karke screenshot bhej dein, phir order confirm ho jayega.\nDelivery ho to charges bhi WhatsApp par pehle confirm honge.",[],CHIPS.cart);
- const fdChange=fdHandleChangePending(raw,q)||fdHandleExclusion(raw,q)||fdHandleSubstitution(raw,q)||fdHandleChange(raw,q)||fdHandlePrice(raw,q);
+ const fdChange=fdHandleChangePending(raw,q)||fdHandleCheese(raw,q)||fdHandleExclusion(raw,q)||fdHandleSubstitution(raw,q)||fdHandleChange(raw,q)||fdHandlePrice(raw,q);
  if(fdChange)return fdChange;
  if(isNegated(q)&&!/(hata|remove|nikaal|nikal|delete)/.test(q)){CTX.fdPending=null;
   return R("Samajh gaya — maine kuch add ya clear nahi kiya, cart waisi hi hai"+
@@ -2126,6 +2198,14 @@ function setOrderType(t){t=t==="pickup"?"pickup":"delivery";
   const radios=[...document.querySelectorAll('input[name="orderType"]')];
   if(radios.length){radios.forEach(r=>r.checked=r.value===t); syncOrderType()}}
  return t}
+
+/* cheese slice burger mein shamil nahi (Adil): sheet par choti saaf line */
+function fdSheetNote(it){
+ if(!it||it.catId!=="burgers"||it.comingSoon)return "";
+ const s=byId("cheese-slice"),p=s?rs(s.variants[0][1]):"";
+ return it.id==="the-fiery-double"
+  ? "Is mein ek cheese slice hai. Extra chahiye to Side Order se Cheese Slice ("+p+") add karein, aur checkout note mein likh dein."
+  : "Cheese slice chahiye? Burger mein shamil nahi — Side Order se Cheese Slice ("+p+") alag add karein, aur checkout note mein likh dein ke is burger mein dalna hai."}
 function sheetTotal(id,v,qty){const it=byId(id); if(!it||it.comingSoon||!it.variants[v])return 0;
  return it.variants[v][1]*Math.max(1,Math.min(50,Math.round(qty)||1))}
 function cartBarState(lines){lines=lines||cart;
@@ -2170,7 +2250,7 @@ function openSheet(id,presetV){
   fdSheet=document.createElement("div"); fdSheet.id="itemSheet";
   fdSheet.innerHTML='<div class="sheetBackdrop" data-sheet-close></div><div class="sheetCard" role="dialog" aria-modal="true" aria-label="Item details">'
    +'<button type="button" class="sheetClose" data-sheet-close aria-label="Band karein">×</button>'
-   +'<div class="sheetImg"><img alt=""></div><div class="sheetBody"><h3></h3><p class="sheetDesc"></p>'
+   +'<div class="sheetImg"><img alt=""></div><div class="sheetBody"><h3></h3><p class="sheetDesc"></p><p class="sheetNote"></p>'
    +'<div class="sheetSizes" role="group" aria-label="Size chunein"></div>'
    +'<div class="sheetFoot"><div class="sheetQty"><button type="button" data-sheet-q="-1" aria-label="Ek kam">−</button><b>1</b><button type="button" data-sheet-q="1" aria-label="Ek aur">+</button></div>'
    +'<button type="button" class="sheetAdd"></button></div></div></div>';
@@ -2191,6 +2271,7 @@ function openSheet(id,presetV){
  const img=fdSheet.querySelector(".sheetImg img"); img.src=it.image; img.alt=it.name;
  fdSheet.querySelector("h3").textContent=it.name;
  fdSheet.querySelector(".sheetDesc").textContent=it.desc||"";
+ const sn=fdSheet.querySelector(".sheetNote"); sn.textContent=fdSheetNote(it); sn.style.display=sn.textContent?"":"none";
  paintSheet();
  fdSheet.classList.add("show"); document.body.classList.add("sheetOpen"); renderCartBar();
  return it}
@@ -2238,7 +2319,7 @@ function initOrderFirst(){
   links[0].classList.add("on")}
  renderCartBar()}
 initOrderFirst();
-if(typeof module!=="undefined")Object.assign(module.exports,{savedOrderType,setOrderType,sheetTotal,cartBarState});
+if(typeof module!=="undefined")Object.assign(module.exports,{savedOrderType,setOrderType,sheetTotal,cartBarState,fdSheetNote});
 
 /* ===== Area sheet (Adil approved, Skip ke saath) =====
    Pehli dafa sirf: Delivery ya Pickup? Area free text / qareebi suggestions

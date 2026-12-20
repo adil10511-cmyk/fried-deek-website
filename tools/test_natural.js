@@ -131,6 +131,38 @@ t("cafe budget", cart.length===0&&/600/.test(r.text), r.text);
 reset(); r=cafeAnswer("cappu krdo");
 t("cafe typo card silent nahi", cart.length===0&&/Cappacino/.test(r.text), r.text);
 
+
+console.log("== cheese slice alag se (Adil: zinger mein cheese nahi hota) ==");
+reset(); r=answerRich("zinger mein cheese slice add karo");
+t("zinger+slice alag price", ids()==="cheese-slice|0x1,zinger-burger|0x1"&&cartTotal()===440&&/shamil nahi/.test(r.text)&&/note mein/.test(r.text), ids()+" || "+r.text);
+reset(); answerRich("zinger mein cheese add karo");
+t("sirf cheese bhi slice hai", ids()==="cheese-slice|0x1,zinger-burger|0x1", ids());
+reset(); answerRich("zinger mein extra cheese chahiye");
+t("extra cheese", ids()==="cheese-slice|0x1,zinger-burger|0x1", ids());
+reset(); answerRich("2 zinger mein cheese slice add karo");
+t("2 burger = 2 slice, saaf likha", ids()==="cheese-slice|0x2,zinger-burger|0x2"&&cartTotal()===880, ids());
+reset(); answerRich("2 zinger aur 1 cheese slice add karo");
+t("ek slice manga to ek hi", ids()==="cheese-slice|0x1,zinger-burger|0x2", ids());
+reset(); answerRich("patty burger mein cheese slice daal do");
+t("patty+slice 360", ids()==="cheese-slice|0x1,patty-burger|0x1"&&cartTotal()===360, ids());
+reset(); r=answerRich("zinger cheese ke baghair add karo");
+t("baghair = cheese nahi, suggestion bhi nahi", ids()==="zinger-burger|0x1"&&!/Yeh wala/.test(r.text), ids()+" || "+r.text);
+reset(); cart=[{id:"zinger-burger",v:0,qty:1}]; answerRich("zinger mein cheese slice add karo");
+t("cart walay zinger par sirf slice, naya burger nahi", ids()==="cheese-slice|0x1,zinger-burger|0x1", ids());
+reset(); cart=[{id:"zinger-burger",v:0,qty:1}]; answerRich("isko cheese slice add kar do");
+t("isko = cart wala burger", ids()==="cheese-slice|0x1,zinger-burger|0x1", ids());
+reset(); r=answerRich("zinger mein cheese hota hai?");
+t("sawal: nahi hota, cart khaali", cart.length===0&&/shamil nahi/.test(r.text)&&/50/.test(r.text), r.text);
+reset(); r=answerRich("the fiery double mein cheese slice add karo");
+t("fiery mein pehle se hai, ye extra", /pehle se hai/.test(r.text)&&cart.some(c=>c.id==="cheese-slice"), ids()+" || "+r.text);
+reset(); r=answerRich("burger mein cheese slice add karo");
+t("konsa burger? guess nahi", cart.length===0&&/Kis burger/.test(r.text), r.text);
+reset(); answerRich("zinger add karo lekin fries nahi");
+t("exclusion ab bhi theek", ids()==="zinger-burger|0x1", ids());
+t("sheet note zinger", /shamil nahi/.test(fdSheetNote(byId("zinger-burger"))));
+t("sheet note fiery extra", /ek cheese slice hai/.test(fdSheetNote(byId("the-fiery-double"))));
+t("sheet note pizza par nahi", fdSheetNote(byId("crown-crust"))==="");
+
 console.log(""+pass+" passed, "+fail+" failed");
 if(fail)process.exitCode=1;
 `);

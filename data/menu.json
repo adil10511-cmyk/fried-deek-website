@@ -14,14 +14,14 @@
         {
           "id": "zinger-burger",
           "name": "Zinger Burger",
-          "desc": "Crispy fried chicken, mayo aur soft bun.",
+          "desc": "Crispy fried chicken, sauce aur soft bun. Cheese slice shamil nahi.",
           "variants": [
             [
               "Burger",
               390
             ]
           ],
-          "image": "images/photos/burger-chicken.svg"
+          "image": "images/photos/v4-zinger-burger.svg"
         },
         {
           "id": "chapli-extreme",
@@ -87,7 +87,7 @@
         {
           "id": "feast-fillet",
           "name": "Feast Fillet",
-          "desc": "Chicken fillet burger, mayo ke saath.",
+          "desc": "Chicken fillet burger, sauce ke saath.",
           "variants": [
             [
               "Burger",
@@ -443,7 +443,7 @@
         {
           "id": "zinger-pratha",
           "name": "Zinger Pratha",
-          "desc": "Prathay mein zinger piece, mayo ke saath.",
+          "desc": "Prathay mein zinger piece, sauce ke saath.",
           "variants": [
             [
               "Pratha",
@@ -697,7 +697,7 @@
               700
             ]
           ],
-          "image": "images/photos/burger-chicken.svg"
+          "image": "images/photos/v4-zinger-burger.svg"
         },
         {
           "id": "combo-2",
@@ -790,7 +790,7 @@
         {
           "id": "cheese-slice",
           "name": "Cheese Slice",
-          "desc": "Ek cheese slice, kisi bhi burger mein add kar lein.",
+          "desc": "Ek cheese slice — burger mein shamil nahi hota, alag se add karein aur checkout note mein burger ka naam likh dein.",
           "variants": [
             [
               "Regular",

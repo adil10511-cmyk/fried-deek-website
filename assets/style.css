@@ -1049,6 +1049,7 @@ button[disabled]{opacity:.6;cursor:wait}
 .sheetBody{padding:24px;display:flex;flex-direction:column;gap:10px}
 .sheetBody h3{margin:0;font-size:1.7rem}
 .sheetDesc{color:var(--muted);margin:0;line-height:1.55}
+.sheetNote{color:var(--muted);margin:0;font-size:.86rem;line-height:1.5;border-left:2px solid var(--gold);padding-left:10px}
 .sheetClose{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;
  border:1px solid var(--line);background:rgba(22,16,12,.88);color:var(--cream);font-size:1.3rem;cursor:pointer}
 .sheetSizes{display:grid;gap:8px;margin-top:6px}

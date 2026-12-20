@@ -301,7 +301,7 @@ page('about.html','About Fried Deek | Premium Quality Foods, Mall Road Lahore',
 <p class="lead">Fried Deek Mall Road par hai, Anarkali ke qareeb. Menu mein zinger aur chapli burgers, Bihari Kabab Pratha, wings, 14 pizzas, pasta, sandwiches aur family meals hain — aur saath hi Fredez Cafe, jahan coffee aur desserts milte hain.</p>
 <p class="lead">Prices website par wohi hain jo printed menu par hain. Home delivery 4pm – raat 1am hai, charges aur area WhatsApp par confirm kar lein. Order website se cart bana kar WhatsApp par bheja ja sakta hai. Payment pehle online hai, COD nahi — delivery ho ya pickup; account WhatsApp par bheja jayega aur payment ke screenshot ke baad order confirm hoga.</p>
 <div class="notice"><b>Find us:</b> {ADDRESS}<br>{HOURS}<br>WhatsApp 0308-1112238 · Call 042-37244411<br>{GOOGLE_LINE}</div></div>
-<div class="heroImg tilt"><img src="images/photos/burger-chicken.svg" alt="Fried Deek crispy chicken burger" loading="lazy"></div></div></section>''', 'about.html')
+<div class="heroImg tilt"><img src="images/photos/v4-zinger-burger.svg" alt="Fried Deek crispy chicken burger" loading="lazy"></div></div></section>''', 'about.html')
 
 page('reviews.html','Fried Deek Reviews | Share Your Experience',
  'Fried Deek Mall Road Lahore: 4.0 stars and 248 Google reviews. Read the real reviews on Google, or share your own on WhatsApp.', f'''
@@ -340,7 +340,7 @@ page('checkout.html','Order Online | Fried Deek Checkout',
 <div id="pickupFields" hidden><div class="pickupCard"><div><b>Pickup address</b><p>45-Commercial Building, Mall Road, Near Anarkali, Lahore</p><p><a href="https://www.google.com/maps/dir/?api=1&destination=Fried%20Deek%2C%2045-Commercial%20Building%2C%20Mall%20Road%2C%20Near%20Anarkali%2C%20Lahore" target="_blank" rel="noopener"><b>Google Maps directions →</b></a></p></div></div>
 <label for="pickupTime">Pickup time (optional)</label><input id="pickupTime" name="pickupTime" maxlength="60" placeholder="e.g. 8:30 PM, ya 30 minute baad">
 <p class="orderTypeNote">Restaurant <b>11am – raat 1am</b> khula hai. Pickup par bhi pehle online payment hai; payment ke screenshot ke baad order confirm hoga, aur ready hone ka time restaurant / cafe WhatsApp par batayega.</p></div>
-<label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="2" maxlength="300" placeholder="Spicy kam, drink flavour, landmark…"></textarea>
+<label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="2" maxlength="300" placeholder="Masalan: cheese slice Zinger mein, spicy kam, drink flavour…"></textarea>
 <fieldset class="destBox"><legend>Order kahan bhejein?</legend>
 <label class="destOpt"><input type="radio" name="dest" value="restaurant" checked><span><b>Fried Deek</b><small>Restaurant WhatsApp · 0308-1112238</small></span></label>
 <label class="destOpt cafe"><input type="radio" name="dest" value="cafe"><span><b>Fredez Cafe</b><small>Cafe WhatsApp · 0301-4112444</small></span></label>
