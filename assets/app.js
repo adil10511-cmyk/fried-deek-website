@@ -2206,9 +2206,7 @@ function setOrderType(t){t=t==="pickup"?"pickup":"delivery";
  if(typeof document!=="undefined"){
   document.querySelectorAll("[data-order-toggle]").forEach(b=>{
    const on=b.dataset.orderToggle===t; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false")});
-  const n=document.getElementById("orderToggleNote");
-  if(n)n.textContent=t==="pickup"?"Pickup: 45-Commercial Building, Mall Road, Near Anarkali. Ready kab hoga, WhatsApp par confirm hoga."
-   :"Home Delivery 4pm – raat 1am — charges aur area WhatsApp par confirm kar lein.";
+  /* Adil 2026-12-20: home par charges/address ki line NAHI -- order confirm (checkout) par show hoti hai */
   const radios=[...document.querySelectorAll('input[name="orderType"]')];
   if(radios.length){radios.forEach(r=>r.checked=r.value===t); syncOrderType()}}
  return t}
@@ -2295,8 +2293,8 @@ function paintSheet(){if(!fdSheet||!fdSheetState)return;
  fdSheet.querySelector(".sheetQty").style.display=it.comingSoon?"none":"";
  const add=fdSheet.querySelector(".sheetAdd");
  add.disabled=!!it.comingSoon;
- add.textContent=it.comingSoon?"Coming Soon — jald aa raha hai"
-  :"Cart mein daalo — "+rs(sheetTotal(it.id,fdSheetState.v,fdSheetState.qty))}
+ add.textContent=it.comingSoon?"Coming soon"
+  :"Add to cart — "+rs(sheetTotal(it.id,fdSheetState.v,fdSheetState.qty))}
 function initOrderFirst(){
  if(typeof document==="undefined"||!document.querySelector("header"))return;
  setOrderType(savedOrderType());
@@ -2349,16 +2347,16 @@ function renderAreaChip(){
  if(typeof document==="undefined"||!document.querySelector("header"))return;
  let chip=document.getElementById("areaChip");
  if(!chip){
-  const host=document.querySelector(".orderControls");
+  /* Restaurant home par area/address chip nahi (Adil ne mark karke hataya):
+     area checkout ke address mein badla ja sakta hai. Cafe layout wohi rakha. */
   const cafeSearch=document.body.dataset&&document.body.dataset.site==="cafe"?document.getElementById("menuSearch"):null;
-  if(!host&&!cafeSearch)return;
+  if(!cafeSearch)return;
   chip=document.createElement("button"); chip.type="button"; chip.id="areaChip";
   chip.addEventListener("click",()=>openAreaSheet(true));
-  if(host){const n=document.getElementById("orderToggleNote"); n?n.after(chip):host.append(chip)}
-  else cafeSearch.before(chip)}
+  cafeSearch.before(chip)}
  const t=savedOrderType(),a=savedArea();
- chip.textContent=t==="pickup"?"Pickup · Mall Road, Near Anarkali — Badlein"
-  :a?"Delivery area: "+a+" — Badlein":"Delivery area chunein (optional)"}
+ chip.textContent=t==="pickup"?"Pickup · Mall Road, Near Anarkali — Change"
+  :a?"Delivery area: "+a+" — Change":"Choose delivery area (optional)"}
 function openAreaSheet(manual){
  if(typeof document==="undefined"||!document.querySelector("header"))return;
  fdAreaType=savedOrderType();
@@ -2366,14 +2364,14 @@ function openAreaSheet(manual){
   fdAreaSheet=document.createElement("div"); fdAreaSheet.id="areaSheet";
   const sugg=["Anarkali","Mall Road","Gawalmandi","Lakshmi Chowk","Mozang","Garhi Shahu","Data Darbar","Shimla Pahari"];
   fdAreaSheet.innerHTML='<div class="sheetBackdrop" data-area-skip></div><div class="areaCard" role="dialog" aria-modal="true" aria-label="Delivery ya Pickup">'
-   +'<h3>Order kaise lena hai?</h3><p class="sheetDesc">Area bata dein to checkout asan ho jayega. Na batana ho to Skip kar dein — website phir bhi poori chalegi.</p>'
+   +'<h3>Delivery or pickup?</h3><p class="sheetDesc">Area bata dein to checkout asan ho jayega. Na batana ho to Skip kar dein — website phir bhi poori chalegi.</p>'
    +'<div class="orderToggle areaToggle" role="group"><button type="button" data-area-type="delivery">Home Delivery</button><button type="button" data-area-type="pickup">Pickup</button></div>'
    +'<div class="areaDelivery"><label for="areaInput">Apna area likhein</label>'
    +'<input id="areaInput" maxlength="80" placeholder="Masalan Mozang, Gawalmandi, Anarkali…" autocomplete="off">'
    +'<div class="areaSugg">'+sugg.map(a=>'<button type="button" data-area-sugg="'+a+'">'+a+'</button>').join("")+'</div>'
    +'<p class="areaNote">Ye sirf qareebi areas ki suggestions hain. Aapke area mein delivery ho sakegi ya nahi, ye <b>WhatsApp par confirm</b> ho jayegi — yahan koi wada nahi.</p></div>'
    +'<div class="areaPickup" hidden><p><b>Pickup address</b><br>45-Commercial Building, Mall Road, Near Anarkali, Lahore</p><p class="areaNote">Order kab ready hoga, WhatsApp par confirm hoga.</p></div>'
-   +'<div class="sheetFoot"><button type="button" class="areaSkip" data-area-skip>Skip</button><button type="button" class="sheetAdd" data-area-save>Save karein</button></div></div>';
+   +'<div class="sheetFoot"><button type="button" class="areaSkip" data-area-skip>Skip</button><button type="button" class="sheetAdd" data-area-save>Save</button></div></div>';
   document.body.append(fdAreaSheet);
   fdAreaSheet.addEventListener("click",e=>{
    if(e.target.closest("[data-area-skip]")){skipArea();closeAreaSheet();return}
@@ -2414,12 +2412,12 @@ function fdStatusFor(mins){ /* mins = PKT din ke minutes */
  const m=((mins%1440)+1440)%1440;
  const restaurant=m>=660||m<60;   /* 11:00 - 01:00 */
  const delivery=m>=960||m<60;     /* 16:00 - 01:00 */
- if(delivery)return {restaurant,delivery,cls:"isOpen",
-  text:"Abhi khula hai \u2014 home delivery bhi chal rahi hai (4pm \u2013 raat 1am)."};
- if(restaurant)return {restaurant,delivery,cls:"isOpen",
-  text:"Restaurant khula hai (11am \u2013 raat 1am). Home delivery 4pm se shuru hogi \u2014 abhi pickup ho sakta hai, WhatsApp par confirm kar lein."};
- return {restaurant,delivery,cls:"isClosed",
-  text:"Abhi band hai \u2014 restaurant 11am khulega, home delivery 4pm \u2013 raat 1am. Menu dekh sakte hain, order WhatsApp par confirm hoga."}}
+ if(delivery)return {restaurant,delivery,cls:"isOpen",short:"Open \u00b7 11am\u20131am \u00b7 Delivery 4pm\u20131am",
+  text:"Open now \u2014 home delivery is running (4pm \u2013 1am)."};
+ if(restaurant)return {restaurant,delivery,cls:"isOpen",short:"Open \u00b7 11am\u20131am \u00b7 Delivery from 4pm",
+  text:"Restaurant open (11am \u2013 1am). Home delivery starts at 4pm \u2014 pickup is available now, please confirm on WhatsApp."};
+ return {restaurant,delivery,cls:"isClosed",short:"Closed \u00b7 Opens 11am \u00b7 Delivery 4pm\u20131am",
+  text:"Closed now \u2014 the restaurant opens at 11am, home delivery 4pm \u2013 1am. You can browse the menu; orders are confirmed on WhatsApp."}}
 function fdPktMinutes(now){
  try{const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})
    .formatToParts(now||new Date());
@@ -2432,6 +2430,7 @@ function initOpenStatus(){
  const st=fdStatusFor(fdPktMinutes());
  els.forEach(e=>{e.classList.add(st.cls);
   e.innerHTML='<span class="dot" aria-hidden="true"></span>';
-  e.append(document.createTextNode?document.createTextNode(st.text):st.text)})}
+  const txt=e.dataset&&e.dataset.openStatus==="short"?st.short:st.text;
+  e.append(document.createTextNode?document.createTextNode(txt):txt)})}
 initOpenStatus();
 if(typeof module!=="undefined")Object.assign(module.exports,{fdStatusFor,fdPktMinutes,fdStatusText});

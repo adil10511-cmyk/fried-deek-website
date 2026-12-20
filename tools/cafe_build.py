@@ -42,7 +42,7 @@ def cafe_home_section():
 <div class="cafeHomeText"><h2 class="cafeHomeTitle">Fredez <em>Cafe</em></h2>
 <p class="cafeHomeLead">A Little Coffee, A Lot of Happiness. Hamara apna cafe, yahin Mall Road par — Spanish latte, matcha, shakes aur brownie.</p>
 <div class="cafeHomeChips"><span>Hot &amp; Iced Lattes</span><span>Matcha</span><span>Shakes</span><span>Pastry &amp; Desserts</span></div>
-<div class="btns"><a class="cafeBtn" href="cafe.html" data-cafe-go>Cafe kholein <span aria-hidden="true">→</span></a>
+<div class="btns"><a class="cafeBtn" href="cafe.html" data-cafe-go>Open cafe <span aria-hidden="true">→</span></a>
 <a class="cafeBtn ghost" href="cafe.html#cafe-menu">Cafe menu &amp; prices</a></div></div>
 <a class="cafeHomeImg tilt" href="cafe.html" data-cafe-go aria-label="Open Fredez Cafe">
 <img src="images/cafe/hero-coffee.svg" alt="Fredez Cafe coffee with latte art" loading="lazy" width="800" height="600">
@@ -178,7 +178,7 @@ def build_cafe(R, cafe):
 <div class="heroText"><div class="eyebrow">A Project by Fried Deek · Mall Road, Lahore</div>
 <h1>A Little Coffee,<br><em>A Lot of Happiness.</em></h1>
 <p class="lead">Fried Deek ka cafe — hot aur iced lattes, matcha, shakes, mojitos aur pastry. Mall Road, Anarkali ke qareeb.</p>
-<div class="btns"><a class="btn" href="#cafe-menu">Menu dekhein</a>
+<div class="btns"><a class="btn" href="#cafe-menu">View menu</a>
 <a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp par order</a></div>
 </div>
 <div class="heroImg tilt"><img src="images/cafe/hero-coffee.svg" alt="Fredez Cafe coffee" fetchpriority="high" width="800" height="600">
@@ -189,15 +189,15 @@ def build_cafe(R, cafe):
 <section id="cafe-menu"><div class="wrap">
 <div class="sectionHead"><h2>Cafe menu</h2>
 <p class="lead">Prices menu par likhi hui hain. Latte hot bhi hai, iced Medium ya Large bhi — card par tap karein, size aur quantity wahin chunein. Cafe aur restaurant ek hi cart mein ja sakte hain.</p></div>
-<input class="search" id="menuSearch" type="search" placeholder="Spanish, matcha, donut, mojito…" aria-label="Search the cafe menu"><div id="searchEmpty" class="notice" hidden>Is naam se koi cafe item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>
+<input class="search" id="menuSearch" type="search" placeholder="Spanish, matcha, donut, mojito…" aria-label="Search the cafe menu"><div id="searchEmpty" class="notice" hidden>No cafe item found with that name. Check the spelling, or <button type="button" id="searchClear">clear search</button>.</div>
 {menu}
-<div class="btns centre"><a class="btn" href="checkout.html?dest=cafe">Checkout, cafe ko bhejein</a>
+<div class="btns centre"><a class="btn" href="checkout.html?dest=cafe">Checkout — send to cafe</a>
 <a class="btn ghost" href="menu.html">Restaurant se bhi kuch lein</a></div>
 </div></section>
 
 <section id="about" class="alt"><div class="wrap aboutGrid">
 <div class="heroImg tilt"><img src="images/cafe/latte-art.svg" alt="Latte art at Fredez Cafe" loading="lazy" width="800" height="600"></div>
-<div><h2>Hamara <em>cafe</em></h2>
+<div><h2>Our <em>cafe</em></h2>
 <blockquote class="printedAbout">“{E(info['about'])}”</blockquote>
 <p class="lead">Restaurant aur cafe ek hi address par hain, aur ek hi cart se dono ka order ho sakta hai.</p>
 <div class="btns"><a class="btn ghost" href="index.html">← Back to Restaurant</a></div></div>
@@ -208,21 +208,21 @@ def build_cafe(R, cafe):
 <div class="gallery">{gallery}</div></div></section>
 
 <section id="visit" class="alt"><div class="wrap">
-<div class="sectionHead"><h2>Address aur contact</h2></div>
+<div class="sectionHead"><h2>Address &amp; contact</h2></div>
 <div class="grid infoGrid">
-<div class="card reveal"><div class="cardBody"><h3>Pata</h3><p>{ADDRESS}</p>
+<div class="card reveal"><div class="cardBody"><h3>Address</h3><p>{ADDRESS}</p>
 <p>Aaj ki timings call ya WhatsApp par confirm kar lein.</p><p><b>Payment pehle online hai, COD nahi</b> — delivery ho ya pickup. Account WhatsApp par bheja jayega, payment aur screenshot ke baad order confirm hoga.</p><a class="btn ghost" href="{MAPS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
-<div class="card reveal"><div class="cardBody"><h3>Cafe ka WhatsApp</h3><p class="bigNumber">0301-4112444</p>
+<div class="card reveal"><div class="cardBody"><h3>Cafe WhatsApp</h3><p class="bigNumber">0301-4112444</p>
 <p>Restaurant: 0308-1112238 · Landline 042-37244411.</p>
-<div class="btns"><a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!" target="_blank" rel="noopener">WhatsApp karein</a>
+<div class="btns"><a class="btn green" href="{CAFE_WA}?text=Assalam-o-Alaikum%20Fredez%20Cafe!" target="_blank" rel="noopener">WhatsApp us</a>
 <a class="btn ghost" href="tel:+923014112444">Call</a></div></div></div>
-<div class="card reveal"><div class="cardBody"><h3>Instagram aur Facebook</h3>
+<div class="card reveal"><div class="cardBody"><h3>Instagram &amp; Facebook</h3>
 <p>Nayi drinks aur pastry ki khabar Instagram par milegi.</p>{socials('cafe')}</div></div>
 </div></div></section>
 </main>
 <footer><div class="wrap cols"><div>{LOGO}
 <p>A Little Coffee, A Lot of Happiness. A project by Fried Deek — Premium Quality Foods.</p><p>{ADDRESS}</p>{socials('cafe')}</div>
-<div><h3>Cafe</h3><a href="#cafe-menu">Menu &amp; prices</a><a href="#about">About</a><a href="#gallery">Gallery</a><a href="#visit">Pata</a><a href="checkout.html?dest=cafe">Order online</a></div>
+<div><h3>Cafe</h3><a href="#cafe-menu">Menu &amp; prices</a><a href="#about">About</a><a href="#gallery">Gallery</a><a href="#visit">Address</a><a href="checkout.html?dest=cafe">Order online</a></div>
 <div><h3>Fried Deek</h3><a href="index.html">← Back to Restaurant</a><a href="menu.html">Restaurant menu</a>
 <a href="{CAFE_WA}" target="_blank" rel="noopener">Cafe WhatsApp: 0301-4112444</a>
 <a href="{REST_WA}" target="_blank" rel="noopener">Restaurant: 0308-1112238</a><a href="tel:+924237244411">Call: 042-37244411</a></div></div>

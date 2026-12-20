@@ -89,7 +89,7 @@ def top5_slider():
                  f'<div class="top5Text"><span class="top5Chip">House picks · {n+1} / 5</span>'
                  f'<h2>{E(i["name"])}</h2><p>{E(i["desc"])}</p>'
                  f'<div class="top5Row"><b>{price}</b>'
-                 f'<button class="btn top5Btn" data-open-item="{i["id"]}">Order karein</button></div></div>'
+                 f'<button class="btn top5Btn" data-open-item="{i["id"]}">Order now</button></div></div>'
                  f'<div class="top5Img"><img src="{i["image"]}" alt="{E(i["name"])} at Fried Deek" '
                  f'{"fetchpriority=high" if n==0 else "loading=lazy"} width="800" height="600"></div></article>')
     dots=''.join(f'<button class="promoDot{" active" if n==0 else ""}" data-goto="{n}" aria-label="Pick {n+1}: {E(items[pid]["name"])}"></button>' for n,pid in enumerate(picks))
@@ -107,7 +107,7 @@ def card(i):
     img = (f'<div class="cardImg"><img src="{i["image"]}" alt="{E(i["name"])} at Fried Deek" '
            f'loading="lazy" width="800" height="600">{tag}</div>')
     if i.get('comingSoon'):
-        action = '<div class="priceRow"><div class="price">Jald aa raha hai</div></div>'
+        action = '<div class="priceRow"><div class="price">Coming soon</div></div>'
     elif len(i['variants']) > 1:
         opts = ''.join(f'<option value="{n}">{E(l)} — Rs. {p:,}</option>' for n, (l, p) in enumerate(i['variants']))
         action = (f'<label class="sizeLbl">Size / option<select class="sizeSel" aria-label="{E(i["name"])} size">{opts}</select></label>'
@@ -265,21 +265,19 @@ page('index.html','Fried Deek Lahore | Burgers, Pizza & Home Delivery — Order 
 <div class="orderControls">
 <div class="orderToggle" role="group" aria-label="Delivery ya Pickup">
 <button type="button" data-order-toggle="delivery">Home Delivery</button><button type="button" data-order-toggle="pickup">Pickup</button></div>
-<p class="orderToggleNote" id="orderToggleNote"></p>
-<p class="openStatus" data-open-status>{HOURS}</p>
-<p class="googleRow">{GOOGLE_LINE} <small>(rating Google par badal sakti hai)</small></p>
+<p class="openStatus shortStatus" data-open-status="short"><b>11am – 1am</b> · Delivery <b>4pm – 1am</b></p>
 <input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">
-<div id="searchEmpty" class="notice" hidden>Is naam se koi item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>
+<div id="searchEmpty" class="notice" hidden>No item found with that name. Check the spelling, or <button type="button" id="searchClear">clear search</button>.</div>
 </div>
 {cat_rail}
-<div id="house-picks" data-spy-section><div class="sectionHead homeHead"><h2>House picks</h2><p class="lead">Menu wali prices hain. Item par tap karein, size aur quantity chun kar cart mein daal dein.</p></div><div class="grid">{featured}</div></div>
+<div id="house-picks" data-spy-section><div class="sectionHead homeHead"><h2>House picks</h2><p class="lead">Menu prices. Tap an item to choose its size and quantity.</p></div><div class="grid">{featured}</div></div>
 {home_menu}
 </div></section>
 {cafe_home_section()}
 <section><div class="wrap grid2"><div class="heroImg"><img src="images/photos/v2-pizza-crown-crust.svg" alt="Fried Deek crown crust pizza" loading="lazy"></div>
-<div><h2>Order kaise karein</h2><p class="lead">1. Jo khana hai cart mein daalein.<br>2. Checkout par naam, phone aur pata likhein.<br>3. Pura order WhatsApp mein likha hua khulega, bas Send dabayein.<br>4. Hum account bhejenge — online payment karke screenshot bhejein, phir order confirm hoga.</p><p class="lead">Payment pehle online hai, COD nahi — delivery ho ya pickup. Home Delivery 4pm – raat 1am, charges WhatsApp par confirm honge. Kuch poochna ho to Deeky ko tap karein, ya seedha restaurant ko likhein.</p><div class="btns"><a class="btn" href="checkout.html">Checkout par jayein</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>""", 'index.html')
+<div><h2>How to order</h2><p class="lead">1. Jo khana hai cart mein daalein.<br>2. Checkout par naam, phone aur pata likhein.<br>3. Pura order WhatsApp mein likha hua khulega, bas Send dabayein.<br>4. Hum account bhejenge — online payment karke screenshot bhejein, phir order confirm hoga.</p><p class="lead">Payment pehle online hai, COD nahi — delivery ho ya pickup. Home Delivery 4pm – raat 1am, charges WhatsApp par confirm honge. Kuch poochna ho to Deeky ko tap karein, ya seedha restaurant ko likhein.</p><div class="btns"><a class="btn" href="checkout.html">Go to checkout</a><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!%20Order%20karna%20hai." target="_blank" rel="noopener">WhatsApp Order</a></div></div></div></section>""", 'index.html')
 
-menu_body = '''<section><div class="wrap"><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Pura <em>menu</em></h1><p class="lead">Burgers, pizza, pratha, wings, fries, pasta aur drinks. Prices printed menu wali hain.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu"><div id="searchEmpty" class="notice" hidden>Is naam se koi item nahi mila. Spelling check karein, ya <button type="button" id="searchClear">search clear karein</button>.</div>'''
+menu_body = '''<section><div class="wrap"><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Full <em>menu</em></h1><p class="lead">Burgers, pizza, pratha, wings, fries, pasta and drinks — at printed menu prices.</p><input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu"><div id="searchEmpty" class="notice" hidden>No item found with that name. Check the spelling, or <button type="button" id="searchClear">clear search</button>.</div>'''
 menu_body += '<div class="cats" role="tablist"><button class="tab active" data-filter="all">All</button>' + ''.join(
     f'<button class="tab" data-filter="{c["id"]}">{E(c["name"])}</button>' for c in cats) + '</div>'
 for c in cats:
@@ -309,29 +307,29 @@ page('reviews.html','Fried Deek Reviews | Share Your Experience',
 <p class="lead">Hum jhoote reviews nahi likhte. Asal reviews Google par hain — wahin parh lein, jaisay customers ne likhe hain.</p>
 <p class="googleBig">{GOOGLE_LINE}</p>
 <p class="lead"><small>Ye rating December 2026 mein Google par thi; naye reviews se badal sakti hai.</small></p>
-<div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>WhatsApp par review</h3><p>Bata dein kya order kiya tha aur kaisa laga. Aap ki ijazat se naam aur review yahan laga denge.</p><a class="btn green" href="{WA}?text=Assalam-o-Alaikum!%20Mera%20Fried%20Deek%20review%3A%20" target="_blank" rel="noopener">Review bhejein</a></div></div>
+<div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>Review on WhatsApp</h3><p>Bata dein kya order kiya tha aur kaisa laga. Aap ki ijazat se naam aur review yahan laga denge.</p><a class="btn green" href="{WA}?text=Assalam-o-Alaikum!%20Mera%20Fried%20Deek%20review%3A%20" target="_blank" rel="noopener">Send a review</a></div></div>
 <div class="card tilt reveal"><div class="cardBody"><h3>Google reviews</h3><p>Fried Deek, 45-Commercial Building, Mall Road — 4.0 stars, 248 reviews. Reviews Google par khulte hain, aap apna review bhi wahin de sakte hain.</p><a class="btn" href="{MAPS}" target="_blank" rel="noopener">Google par reviews parhein</a> <a class="btn ghost" href="{DIRECTIONS}" target="_blank" rel="noopener">Directions</a></div></div>
-<div class="card tilt reveal"><div class="cardBody"><h3>Kuch ghalat ho gaya?</h3><p>Fries thandi thin ya drink reh gayi? Seedha likh dein, hum theek karne ki koshish karenge.</p><a class="btn ghost" href="contact.html">Contact us</a></div></div></div></div></section>''', 'reviews.html')
+<div class="card tilt reveal"><div class="cardBody"><h3>Something wrong?</h3><p>Fries thandi thin ya drink reh gayi? Seedha likh dein, hum theek karne ki koshish karenge.</p><a class="btn ghost" href="contact.html">Contact us</a></div></div></div></div></section>''', 'reviews.html')
 
 page('contact.html','Contact Fried Deek Lahore | WhatsApp 0308-1112238, Home Delivery',
  'Contact Fried Deek, Mall Road Near Anarkali Lahore: WhatsApp 0308-1112238 or call 042-37244411 for home delivery 4pm-1am.', f'''
-<section><div class="wrap"><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Rabta <em>karein</em></h1>
-<div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>WhatsApp par order</h3><p>Order aur delivery area confirm karne ke liye sab se asan raasta.</p><p><b>Payment pehle online hai, COD nahi</b> — delivery ho ya pickup. Order WhatsApp par bhejein, hum account bhejenge; payment aur screenshot ke baad order confirm hoga.</p><h3>0308-1112238</h3><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener">WhatsApp karein</a> <a class="btn ghost" href="tel:+923081112238">Call mobile</a></div></div>
-<div class="card tilt reveal"><div class="cardBody"><h3>Restaurant ko call</h3><p>Landline par bhi order ho jata hai.</p><h3>042-37244411</h3><a class="btn" href="tel:+924237244411">Call karein</a></div></div>
-<div class="card tilt reveal"><div class="cardBody"><h3>Pata</h3><p>{ADDRESS}</p><p>Home Delivery 4pm – raat 1am — charges aur area WhatsApp par confirm kar lein.</p><p>{GOOGLE_LINE}</p><a class="btn" href="{DIRECTIONS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
-<div class="card tilt reveal"><div class="cardBody"><h3>Timings</h3><p>Restaurant: <b>11am – raat 1am</b><br>Home Delivery: <b>4pm – raat 1am</b></p><p class="openStatus" data-open-status>{HOURS}</p><p><small>Fredez Cafe ki timings alag hain — cafe WhatsApp 0301-4112444 par confirm kar lein.</small></p></div></div>
-<div class="card tilt reveal"><div class="cardBody"><h3>Instagram aur Facebook</h3><p>Naye items aur offers yahan milenge.</p>{socials('restaurant')}
+<section><div class="wrap"><h1 style="font-size:clamp(1.95rem,5vw,3rem)">Contact <em>us</em></h1>
+<div class="grid infoGrid"><div class="card tilt reveal"><div class="cardBody"><h3>Order on WhatsApp</h3><p>Order aur delivery area confirm karne ke liye sab se asan raasta.</p><p><b>Payment pehle online hai, COD nahi</b> — delivery ho ya pickup. Order WhatsApp par bhejein, hum account bhejenge; payment aur screenshot ke baad order confirm hoga.</p><h3>0308-1112238</h3><a class="btn green" href="{WA}?text=Assalam-o-Alaikum%20Fried%20Deek!" target="_blank" rel="noopener">WhatsApp us</a> <a class="btn ghost" href="tel:+923081112238">Call mobile</a></div></div>
+<div class="card tilt reveal"><div class="cardBody"><h3>Call the restaurant</h3><p>Landline par bhi order ho jata hai.</p><h3>042-37244411</h3><a class="btn" href="tel:+924237244411">Call now</a></div></div>
+<div class="card tilt reveal"><div class="cardBody"><h3>Address</h3><p>{ADDRESS}</p><p>Home Delivery 4pm – raat 1am — charges aur area WhatsApp par confirm kar lein.</p><p>{GOOGLE_LINE}</p><a class="btn" href="{DIRECTIONS}" target="_blank" rel="noopener">Google Maps directions</a></div></div>
+<div class="card tilt reveal"><div class="cardBody"><h3>Opening hours</h3><p>Restaurant: <b>11am – raat 1am</b><br>Home Delivery: <b>4pm – raat 1am</b></p><p class="openStatus" data-open-status>{HOURS}</p><p><small>Fredez Cafe ki timings alag hain — cafe WhatsApp 0301-4112444 par confirm kar lein.</small></p></div></div>
+<div class="card tilt reveal"><div class="cardBody"><h3>Instagram &amp; Facebook</h3><p>Naye items aur offers yahan milenge.</p>{socials('restaurant')}
 <p style="margin-top:14px"><b>Fredez Cafe</b> — coffee, matcha &amp; desserts. Cafe WhatsApp 0301-4112444.</p>{socials('cafe')}
-<a class="btn ghost" href="cafe.html" style="margin-top:14px">Fredez Cafe kholein</a></div></div></div></div></section>''', 'contact.html')
+<a class="btn ghost" href="cafe.html" style="margin-top:14px">Open Fredez Cafe</a></div></div></div></div></section>''', 'contact.html')
 
 page('checkout.html','Order Online | Fried Deek Checkout',
  'Complete your Fried Deek order and send it directly on WhatsApp. Online payment first for delivery and pickup; account details are shared on WhatsApp.', '''
-<section><div class="wrap grid2" style="align-items:start"><div><h1 style="font-size:clamp(1.85rem,5vw,2.6rem)">Aapka <em>order</em></h1><div id="cartItems"></div>
+<section><div class="wrap grid2" style="align-items:start"><div><h1 style="font-size:clamp(1.85rem,5vw,2.6rem)">Your <em>order</em></h1><div id="cartItems"></div>
 <div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div><p class="lead">Cafe aur restaurant dono ek hi cart mein hain. Home Delivery 4pm – raat 1am, charges aur area WhatsApp par confirm honge.</p></div>
-<form id="orderForm" class="card"><div class="cardBody"><h2>Tafseel</h2>
-<fieldset class="orderTypeBox"><legend>Order kaise lena hai?</legend><div class="orderTypeGrid">
-<label class="orderTypeOpt picked"><input type="radio" name="orderType" value="delivery" checked><span><b>Home Delivery</b><small>Ghar par bhejein</small></span></label>
-<label class="orderTypeOpt"><input type="radio" name="orderType" value="pickup"><span><b>Pickup</b><small>Khud aa kar lein</small></span></label>
+<form id="orderForm" class="card"><div class="cardBody"><h2>Your details</h2>
+<fieldset class="orderTypeBox"><legend>Delivery or pickup?</legend><div class="orderTypeGrid">
+<label class="orderTypeOpt picked"><input type="radio" name="orderType" value="delivery" checked><span><b>Home Delivery</b><small>Delivered to you</small></span></label>
+<label class="orderTypeOpt"><input type="radio" name="orderType" value="pickup"><span><b>Pickup</b><small>Collect it yourself</small></span></label>
 </div></fieldset>
 <label for="name">Your name</label><input id="name" name="name" required maxlength="60" autocomplete="name">
 <label for="phone">Phone number</label><input id="phone" name="phone" required type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="03xx-xxxxxxx">
@@ -341,17 +339,17 @@ page('checkout.html','Order Online | Fried Deek Checkout',
 <label for="pickupTime">Pickup time (optional)</label><input id="pickupTime" name="pickupTime" maxlength="60" placeholder="e.g. 8:30 PM, ya 30 minute baad">
 <p class="orderTypeNote">Restaurant <b>11am – raat 1am</b> khula hai. Pickup par bhi pehle online payment hai; payment ke screenshot ke baad order confirm hoga, aur ready hone ka time restaurant / cafe WhatsApp par batayega.</p></div>
 <label for="notes">Notes (optional)</label><textarea id="notes" name="notes" rows="2" maxlength="300" placeholder="Masalan: cheese slice Zinger mein, spicy kam, drink flavour…"></textarea>
-<fieldset class="destBox"><legend>Order kahan bhejein?</legend>
+<fieldset class="destBox"><legend>Send order to</legend>
 <label class="destOpt"><input type="radio" name="dest" value="restaurant" checked><span><b>Fried Deek</b><small>Restaurant WhatsApp · 0308-1112238</small></span></label>
 <label class="destOpt cafe"><input type="radio" name="dest" value="cafe"><span><b>Fredez Cafe</b><small>Cafe WhatsApp · 0301-4112444</small></span></label>
 <p class="destNote" id="destNote"></p></fieldset>
 <p class="openStatus" data-open-status>Restaurant <b>11am – 1am</b> · Home Delivery <b>4pm – 1am</b></p>
-<div id="formError" class="notice" role="alert" hidden></div><p id="paymentNote"><b>Payment:</b> COD nahi hai. Order WhatsApp par bhejein — hum account bhejenge, online payment aur screenshot ke baad order confirm hoga.</p><button class="btn green" id="orderBtn" type="submit" style="justify-content:center">WhatsApp par order bhejein</button>
+<div id="formError" class="notice" role="alert" hidden></div><p id="paymentNote"><b>Payment:</b> COD nahi hai. Order WhatsApp par bhejein — hum account bhejenge, online payment aur screenshot ke baad order confirm hoga.</p><button class="btn green" id="orderBtn" type="submit" style="justify-content:center">Send order on WhatsApp</button>
 <p><small>Is se WhatsApp khulega, pura order likha hua hoga. Account number website par nahi hai — restaurant / cafe WhatsApp par hi bhejege.</small></p></div></form></div></section>
-<div id="success" aria-hidden="true"><div class="successCard"><div class="successTick">✓</div><h2>Order tayyar hai</h2><p>WhatsApp khul raha hai — bas <b>Send</b> dabayein.</p></div></div>''')
+<div id="success" aria-hidden="true"><div class="successCard"><div class="successTick">✓</div><h2>Order ready</h2><p>WhatsApp khul raha hai — bas <b>Send</b> dabayein.</p></div></div>''')
 
 page('404.html','Page Not Found | Fried Deek','This Fried Deek page could not be found. Browse the menu or order on WhatsApp.',
- '<section><div class="wrap"><h1>Ye page <em>nahi mila</em></h1><p class="lead">Link ghalat ho sakta hai. Menu se order kar lein.</p><div class="btns"><a class="btn" href="menu.html">Menu dekhein</a><a class="btn ghost" href="index.html">Home</a></div></div></section>')
+ '<section><div class="wrap"><h1>Page <em>not found</em></h1><p class="lead">Link ghalat ho sakta hai. Menu se order kar lein.</p><div class="btns"><a class="btn" href="menu.html">View menu</a><a class="btn ghost" href="index.html">Home</a></div></div></section>')
 
 cafe_count = build_cafe(R, cafe)
 pages = ['','menu.html','deals.html','cafe.html','about.html','reviews.html','contact.html']  # checkout is noindex

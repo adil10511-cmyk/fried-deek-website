@@ -1182,6 +1182,8 @@ body.hasCartBar .toast{bottom:170px}
 .openStatus.isOpen .dot{background:#2fbf71}
 .openStatus.isClosed .dot{background:#e2231a}
 .googleRow{margin:0;font-size:.88rem;color:var(--muted)}
+/* Home par timing ek short line, saans lene ki jagah (Adil 2026-12-20) */
+.shortStatus{font-size:.86rem;white-space:nowrap;padding:3px 2px 5px}
 .googleLine{color:var(--cream);text-decoration:none;font-weight:700}
 .googleLine span{color:var(--gold,#e3c07f);letter-spacing:1px}
 .googleLine:hover{text-decoration:underline}
