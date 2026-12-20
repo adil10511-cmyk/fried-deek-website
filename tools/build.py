@@ -265,7 +265,7 @@ page('index.html','Fried Deek Lahore | Burgers, Pizza & Home Delivery — Order 
 <div class="orderControls">
 <div class="orderToggle" role="group" aria-label="Delivery ya Pickup">
 <button type="button" data-order-toggle="delivery">Home Delivery</button><button type="button" data-order-toggle="pickup">Pickup</button></div>
-<p class="openStatus shortStatus" data-open-status="short"><b>11am – 1am</b> · Delivery <b>4pm – 1am</b></p>
+<div class="homeMeta"><p class="openStatus shortStatus" data-open-status="short"><b>11am – 1am</b> · Delivery <b>4pm – 1am</b></p><p class="googleRow homeReviews">{GOOGLE_LINE}</p></div>
 <input class="search" id="menuSearch" type="search" placeholder="Search zinger, crown crust, wings, pratha…" aria-label="Search menu">
 <div id="searchEmpty" class="notice" hidden>No item found with that name. Check the spelling, or <button type="button" id="searchClear">clear search</button>.</div>
 </div>

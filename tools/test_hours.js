@@ -26,7 +26,7 @@ a=answerRich("google reviews kitne hain?").text;t("bot reviews 4.0/248, fake nah
 a=answerRich("directions bhejo, rasta kya hai?").text;t("bot directions maps",a.includes("google.com/maps/dir"),a);
 a=answerRich("delivery free hai?").text;t("bot delivery jawab + timing, free waada nahi, charges confirm",a.includes("4pm")&&!/free hai|Free Home/i.test(a)&&/charges/.test(a),a);
 cart=[];a=answerRich("2 zinger add karo").text;t("order ab bhi exact, roka nahi",cart.length===1&&cart[0].qty===2,cart);
-t("home short timing, marked blocks gaye",F["index.html"].includes('data-open-status="short"')&&!F["index.html"].includes("googleRow")&&!F["index.html"].includes('id="orderToggleNote"'));
+t("home short timing + Google reviews ek line, baaki marked blocks gaye",F["index.html"].includes('data-open-status="short"')&&F["index.html"].includes('class="googleRow homeReviews"')&&F["index.html"].includes("<b>4.0</b>")&&!F["index.html"].includes('id="orderToggleNote"'));
 t("short status teeno halat",fdStatusFor(1200).short==="Open \u00b7 11am\u20131am \u00b7 Delivery 4pm\u20131am"&&/Delivery from 4pm$/.test(fdStatusFor(720).short)&&/^Closed/.test(fdStatusFor(540).short),fdStatusFor(720));
 t("checkout par address+timings+payment saaf",F["checkout.html"].includes("45-Commercial Building, Mall Road")&&F["checkout.html"].includes("4pm")&&F["checkout.html"].includes("COD nahi"));
 t("reviews footer/reviews page mein wohi",F["index.html"].includes("248 Google reviews")&&F["reviews.html"].includes("248"));
